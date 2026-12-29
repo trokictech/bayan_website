@@ -1,0 +1,70 @@
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration-color: var(--rule);
+}
+.story-link:hover { color: var(--plum); text-decoration-color: currentColor; }
+.testimonials .stories { margin-bottom: 18px; }
+
+html:has(#story-reader[open]) { overflow: hidden; scrollbar-gutter: stable; }
+#story-reader:not([open]) { display: none; }
+#story-reader {
+  --reading-inset: clamp(22px, 6vw, 52px);
+  width: min(92vw, 680px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  text-align: left;
+  box-shadow: 0 22px 80px #14284030;
+}
+#story-reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#story-reader::backdrop { background: #14284099; }
+.story-heading, .story-controls { display: flex; align-items: center; justify-content: space-between; }
+.story-heading { padding: 14px 14px 0 var(--reading-inset); }
+.story-heading .eyebrow { margin: 0; }
+#story-reader button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font: 650 14px/1.4 Manrope, sans-serif;
+  cursor: pointer;
+}
+#story-reader button:hover { color: var(--plum); }
+#story-reader .story-close { border-radius: 50%; background: var(--paper); }
+.story-body {
+  padding: 16px var(--reading-inset) 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.story-body:focus-visible { outline-offset: -4px; }
+.story-body blockquote {
+  font-size: clamp(22px, 4vw, 29px);
+  letter-spacing: -.02em;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.story-body blockquote::before {
+  content: "“";
+  display: block;
+  height: 36px;
+  color: var(--plum);
+  font-size: 72px;
+  line-height: 1;
+}
+.story-body figcaption { margin-top: 22px; font-size: 15px; color: var(--plum); font-weight: 750; }
+.story-body figcaption span { margin-left: 8px; font-size: 14px; color: var(--text); font-weight: 500; }
+.story-controls { margin-inline: var(--reading-inset); padding-block: 12px; border-top: 1px solid var(--rule); }
+.story-previous .icon { transform: rotate(180deg); }

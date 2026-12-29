@@ -1,0 +1,41 @@
+<svg viewBox="0 0 720 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#dfedf3"/>
+      <stop offset=".72" stop-color="#fcf1ef"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="coast" x2="0" y2="1">
+      <stop stop-color="#82a5b7"/>
+      <stop offset="1" stop-color="#f5f8fb"/>
+    </linearGradient>
+    <linearGradient id="dunes" x2="0" y2="1">
+      <stop stop-color="#a99dc1"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#f7ccb9"/>
+      <stop offset="1" stop-color="#f9e7d3"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#fff9e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v160H0z"/>
+  <circle cx="360" cy="109" r="159" fill="url(#light)"/>
+  <circle cx="360" cy="108" r="58" fill="url(#sun)"/>
+  <g fill="none" stroke="#906087" stroke-width="1">
+    <circle cx="360" cy="108" r="67" stroke-opacity=".55"/>
+    <circle cx="360" cy="108" r="79" stroke-dasharray="1 7" stroke-linecap="round" stroke-opacity=".7"/>
+    <path d="M360 9v12m-34-5 4 10m64-10-4 10m-93 4 8 9m118-9-8 9" stroke-opacity=".65"/>
+  </g>
+  <path d="M0 94Q64 54 131 86T264 102T407 104T558 83T720 89V160H0Z" fill="#e2deeb"/>
+  <path d="M0 63C134 43 201 147 355 115S525 51 720 104V160H0Z" fill="url(#dunes)"/>
+  <path d="M720 51C588 58 557 156 366 122S116 64 0 107V160H720Z" fill="url(#coast)"/>
+  <path d="M0 90Q121 58 295 119T720 85M0 105Q120 71 292 123T720 93" stroke="white" stroke-opacity=".6" fill="none"/>
+  <path d="M0 115C160 58 216 145 370 136S590 79 720 114V160H0Z" fill="url(#dunes)"/>
+  <path d="M0 128C127 84 226 152 359 144S598 83 720 124" stroke="#f4ecf6" stroke-width="1.5" fill="none"/>
+  <path d="M0 123C169 87 287 177 446 139S626 92 720 127V160H0Z" fill="white"/>
+  <path d="M495 48q9-2 14 4 2-7 12-10m12-14q6-1 9 3 2-5 7-6" stroke="#315e75" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+</svg>
