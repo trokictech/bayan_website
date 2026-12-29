@@ -1,0 +1,107 @@
+/* Interior pages */
+.inner h1 { font-size: clamp(48px, 6.1vw, 90px); line-height: 1.02; }
+.inner h2 { font-size: clamp(36px, 3.75vw, 56px); }
+.inner .eyebrow { text-wrap: balance; }
+.inner .closing h2 { max-width: 19em; margin: auto; }
+.inner .closing p { max-width: 36em; margin: 16px auto 28px; }
+.inner .closing .actions { justify-content: center; }
+.inner .closing .text-link { color: white; }
+.inner .closing .text-link:hover { color: var(--lavender); }
+
+/* About, approach and coaching */
+.spread {
+  display: grid;
+  grid-template-columns: 49% 42%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4%;
+  padding-block: clamp(56px, 6vw, 92px);
+}
+.spread.flip { grid-template-columns: 41% 50%; }
+.spread.flip .story-copy { grid-column: 2; grid-row: 1; }
+.story-copy > p:not(.eyebrow) { margin-top: 19px; max-width: 36em; text-wrap: pretty; }
+.story-copy .actions { margin-top: 28px; gap: 12px 24px; }
+.story-copy .actions .button { padding: 17px 24px; }
+.story-copy .note { color: var(--blue); }
+.story-copy > .text-link { margin-top: 14px; }
+.story-copy h2 + p, .story-copy h1 + p { margin-top: 24px; }
+.story-copy h3 { margin-top: 28px; }
+.story-image { display: block; width: 100%; aspect-ratio: 1 / 1.07; object-fit: cover; border-radius: 48% 48% 5px 5px / 44% 44% 5px 5px; }
+.story-image.wide { border-radius: 5px; aspect-ratio: 1.12; }
+.story-image.lake { object-position: 65% center; }
+.story-image.window { object-position: 58% center; }
+.story-image.reading { object-position: 65% center; }
+.spread figcaption { margin-top: 18px; font-size: 13px; color: var(--blue); text-align: center; text-wrap: balance; }
+.paper-white { background: white; }
+.story-section { padding-block: clamp(60px, 7vw, 102px); }
+.story-intro { max-width: 780px; }
+.story-intro > p:not(.eyebrow) { margin-top: 18px; text-wrap: pretty; }
+.story-rows { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; gap: 4.5%; }
+.story-rows > div { padding-top: 26px; border-top: 1px solid var(--rule); }
+.story-rows p { margin-top: 15px; font-size: 16px; }
+.story-rows .eyebrow { margin-top: 0; font-size: 13px; }
+.story-rows .text-link { margin-top: 14px; }
+.essay { display: grid; grid-template-columns: 38% 53%; justify-content: space-between; }
+.essay .story-copy > p:first-child { margin-top: 0; }
+.personal-list { margin: 24px 0 0; padding: 0; list-style: none; }
+.personal-list li { padding: 9px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.personal-list strong { color: var(--plum); margin-right: 6px; }
+.reflection { background: var(--lavender); padding: clamp(48px, 5vw, 80px) 6%; text-align: center; }
+.reflection .eyebrow { justify-content: center; }
+.reflection h2 { max-width: 21em; margin: auto; }
+.reflection p:not(.eyebrow) { max-width: 38em; margin: 20px auto 0; }
+.reflection .text-link { margin-top: 18px; }
+.story-index a { display: flex; gap: 18px; justify-content: space-between; align-items: center; padding: 20px 0; text-decoration: none; border-top: 1px solid var(--rule); font-weight: 650; }
+.story-index a:last-child { border-bottom: 1px solid var(--rule); }
+.story-index span { flex-shrink: 0; font-weight: 550; font-size: 13px; color: var(--blue); }
+.story-index a:hover { text-decoration: underline; }
+.bayan-name { display: block; font: 400 58px/1.4 Georgia, serif; color: var(--plum); margin-bottom: 24px; }
+.guide-art { width: min(82%, 356px); justify-self: center; }
+.guide-art img { width: 100%; height: auto; display: block; box-shadow: 0 16px 44px #48346822, 0 3px 8px #48346817; }
+.page-guide .story-copy h1 { font-size: clamp(46px, 5.2vw, 78px); }
+.peek { padding: 34px clamp(24px, 3vw, 48px); border-left: 3px solid var(--plum); background: var(--paper); }
+.peek blockquote { font-size: clamp(28px, 2.5vw, 38px); line-height: 1.24; }
+.peek p { margin-top: 20px; }
+
+/* Full client stories */
+.voices { display: grid; grid-template-columns: 38% 51%; justify-content: space-between; padding-block: clamp(48px, 5.5vw, 84px) clamp(64px, 8vw, 116px); align-items: start; }
+.voices-heading { position: sticky; top: 32px; }
+.voices-heading img { display: block; width: 100%; border-radius: 5px; margin-top: 30px; height: clamp(230px, 42vh, 490px); object-fit: cover; object-position: 50% 58%; }
+.voice + .voice { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--rule); }
+.voice blockquote { font-size: clamp(25px, 2.15vw, 34px); line-height: 1.35; letter-spacing: -.018em; text-wrap: pretty; }
+.voice blockquote::before { display: block; content: "“"; color: var(--plum); font: 420 82px/1 var(--serif); height: 46px; }
+.voice figcaption { margin-top: 20px; font-weight: 750; font-size: 15px; color: var(--plum); }
+.voice figcaption span { color: var(--text); margin-left: 12px; font-weight: 500; }
+@media (max-width: 1000px) {
+  .spread, .spread.flip { grid-template-columns: 50% 44%; }
+  .spread.flip { grid-template-columns: 43% 51%; }
+  .story-rows { gap: 3%; }
+  .story-index a { font-size: 15px; }
+  .voices { grid-template-columns: 40% 53%; }
+}
+@media (max-width: 800px) {
+  .spread, .spread.flip, .essay, .voices { grid-template-columns: 1fr; gap: 34px; }
+  .spread.flip .story-copy { grid-column: auto; grid-row: 1; }
+  .spread { padding-block: 50px; }
+  .story-section { padding-block: 54px; }
+  .inner .story-copy h1, .voices h1 { font-size: clamp(44px, 10.5vw, 65px); }
+  .inner .story-copy h2 { font-size: clamp(36px, 8vw, 48px); }
+  .story-image { width: min(100%, 420px); margin-inline: auto; }
+  .story-image.wide { aspect-ratio: 1.45; }
+  .story-rows { grid-template-columns: 1fr; gap: 25px; margin-top: 30px; }
+  .story-rows > div { padding-top: 22px; }
+  .story-rows p { margin-top: 10px; }
+  .story-rows .eyebrow { margin-bottom: 10px; }
+  .voices-heading { position: static; }
+  .voices-heading img { height: clamp(180px, 53vw, 260px); margin-top: 22px; }
+  .voice + .voice { margin-top: 30px; padding-top: 30px; }
+  .voice blockquote { font-size: 24px; }
+  .guide-art { max-width: 280px; }
+  .inner .closing .actions { gap: 12px 28px; }
+}
+@media (max-width: 480px) {
+  .story-copy .actions { gap: 12px 20px; }
+  .story-copy .actions .button, .inner .closing .button { font-size: 14px; padding: 16px 20px; gap: 12px; }
+  .story-index a { gap: 10px; }
+  .inner .closing { padding-block: 54px; }
+}

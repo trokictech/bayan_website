@@ -1,0 +1,145 @@
+/* Resource library */
+.reading-intro {
+  display: grid;
+  grid-template-columns: 51% 44%;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: clamp(52px, 6vw, 92px);
+}
+.reading-intro h1 { font-size: clamp(44px, 5.3vw, 76px); }
+.reading-intro h1 em { display: block; }
+.reading-intro h1 + p, .reading-head h1 + p {
+  margin: 22px 0 12px;
+  max-width: 51ch;
+  font-size: clamp(17px, 1.32vw, 20px);
+  text-wrap: pretty;
+}
+.reading-guide {
+  display: grid;
+  grid-template-columns: 39% 54%;
+  align-items: center;
+  justify-content: space-between;
+}
+.reading-guide img {
+  display: block;
+  width: 95%;
+  height: auto;
+  transform: rotate(-5deg);
+  box-shadow: 0 16px 36px #48346821, 0 4px 6px #48346810;
+}
+.reading-guide .eyebrow { font-size: 11px; letter-spacing: .1em; margin-bottom: 12px; }
+.inner .reading-guide h2 { font-size: clamp(25px, 2.35vw, 34px); line-height: 1.12; }
+.reading-guide h2 + p { font-size: 15px; margin: 12px 0 4px; }
+.reading-shelf { background: white; padding-block: clamp(42px, 5vw, 78px); }
+.reading-tools { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+.reading-filters:not([hidden]) { display: flex; gap: clamp(12px, 3vw, 38px); }
+.reading-filters button {
+  background: none;
+  color: var(--blue);
+  font: 650 15px/1.5 Manrope, sans-serif;
+  padding: 9px 2px;
+  border: none;
+  border-block: 2px solid transparent;
+  cursor: pointer;
+}
+.reading-filters button:hover { color: var(--plum); }
+.reading-filters [aria-pressed="true"] { color: var(--plum); border-bottom-color: currentColor; }
+.reading-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reading-list { list-style: none; margin: 28px 0; padding: 0; border-top: 1px solid var(--rule); }
+.reading-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42% 1fr auto;
+  gap: 5%;
+  padding-block: clamp(28px, 3vw, 44px);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+.reading-row h3 { font-size: clamp(28px, 2.65vw, 38px); line-height: 1.1; }
+.reading-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--plum);
+  margin-bottom: 12px;
+}
+.reading-meta span, .reading-meta time { color: var(--blue); font-weight: 550; }
+.reading-meta span::before, .reading-meta time::before { content: "·"; margin-right: 12px; }
+.reading-row p { font-size: 16px; color: var(--text); text-wrap: pretty; }
+.reading-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+.reading-row:hover h3, .reading-row:focus-visible h3 { color: var(--plum); }
+.reading-row:hover .reading-arrow, .reading-row:focus-visible .reading-arrow { background: var(--lavender); border-color: var(--lavender); }
+.reading-note { font-size: 15px; }
+
+/* Article pages */
+.reading-head { padding-block: 32px clamp(42px, 5vw, 80px); text-align: center; }
+.reading-head > a { display: flex; width: fit-content; }
+.reading-back { transform: rotate(180deg); }
+.reading-head .reading-meta { justify-content: center; margin: 24px 0; }
+.inner .reading-head h1 { margin-inline: auto; max-width: 22ch; font-size: clamp(44px, 5.55vw, 82px); }
+.reading-head h1 + p { max-width: 69ch; margin: 24px auto 16px; text-wrap: balance; }
+.reading-head .reading-welcome { color: var(--blue); font-size: 14px; margin: 0 auto; text-wrap: balance; }
+.reading-layout {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 66ch);
+  gap: 9%;
+  padding-block: clamp(44px, 5vw, 80px) clamp(66px, 7vw, 106px);
+  border-top: 1px solid var(--rule);
+}
+.reading-side { align-self: start; }
+.reading-side summary { padding: 14px 0; }
+.reading-side ol { list-style: decimal-leading-zero; padding-left: 1.7em; font-size: 14px; margin: 0 0 20px; }
+.reading-side li::marker, .reading-text li::marker { color: var(--plum); }
+.reading-side a { display: block; padding: 7px; line-height: 1.5; text-decoration: none; font-weight: 550; }
+.reading-side a:hover, .reading-next a:hover { text-decoration: underline; }
+.reading-text section + section { margin-top: clamp(38px, 4vw, 64px); }
+.reading-text section h2 { font-size: clamp(32px, 3vw, 44px); line-height: 1.13; }
+.reading-text section:target h2 { color: var(--plum); }
+.reading-text section p, .reading-text li { line-height: 1.8; margin-top: 16px; font-size: inherit; margin-bottom: 0; text-wrap: pretty; }
+.reading-text ul { margin: 18px 0 0; padding-left: 1.15em; }
+.reading-text li { margin-top: 10px; padding-left: .4em; }
+.reading-next { border-top: 1px solid var(--rule); margin-top: 58px; padding-top: 36px; }
+.reading-next .eyebrow { margin-bottom: 13px; }
+.reading-next a { display: flex; align-items: center; gap: 24px; font: 400 28px/1.2 var(--serif); text-decoration: none; }
+@media (min-width: 801px) and (min-height: 630px) {
+  .reading-side { position: sticky; top: 32px; }
+}
+@media (max-width: 1000px) {
+  .reading-intro { grid-template-columns: 50% 46%; }
+  .reading-guide { grid-template-columns: 35% 58%; }
+  .reading-layout { grid-template-columns: 29% 64%; gap: 7%; }
+}
+@media (max-width: 800px) {
+  .reading-intro, .reading-layout { grid-template-columns: 1fr; gap: 32px; padding-block: 36px 54px; }
+  .reading-intro h1 { font-size: clamp(37px, 11.2vw, 64px); }
+  .reading-guide { grid-template-columns: 31% 63%; padding-top: 28px; border-top: 1px solid var(--rule); }
+  .reading-guide img { width: 88%; justify-self: center; }
+  .reading-tools { gap: 12px; }
+  .reading-row { grid-template-columns: 1fr auto; gap: 12px; }
+  .reading-row p { grid-column: 1 / -1; }
+  .reading-arrow { width: 40px; height: 40px; }
+  .reading-filters button { font-size: 14px; }
+  .reading-head { padding-block: 16px 30px; text-align: left; }
+  .reading-head .reading-meta { justify-content: start; }
+  .inner .reading-head h1 { margin: 0; font-size: clamp(38px, 11.5vw, 52px); }
+  .reading-head h1 + p, .reading-head .reading-welcome { text-wrap: pretty; }
+  .reading-layout { padding-top: 0; border-top: none; }
+}
+@media (max-width: 425px) {
+  .reading-guide h2 + p { display: none; }
+  .reading-guide .eyebrow { letter-spacing: .05em; font-size: 10px; }
+  .reading-filters { width: 100%; justify-content: space-between; gap: 5px; }
+  .reading-filters button { font-size: 13px; }
+  .reading-meta { font-size: 12px; column-gap: 8px; }
+  .reading-meta span::before, .reading-meta time::before { margin-right: 8px; }
+}
