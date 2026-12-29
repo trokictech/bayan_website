@@ -250,20 +250,18 @@ nav a:hover, footer a:not(.brand):hover { text-decoration: underline; }
   align-items: center;
   justify-content: space-between;
 }
-.about-photo {
-  width: 90%;
-  margin: auto;
-  aspect-ratio: 1 / 1.07;
-  border-radius: 46% 46% 6px 6px;
-  overflow: hidden;
-}
 .about-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
-  transform-origin: 47% 29%;
-  transform: scale(1.65);
+  display: block;
+  width: 74%;
+  height: auto;
+  border-radius: 5px;
+  box-shadow: 0 12px 32px #174e7810;
+}
+.about-photo .dunes {
+  width: 52%;
+  margin: -21% 0 0 auto;
+  border: 6px solid var(--paper);
+  box-shadow: 0 16px 38px #174e7814;
 }
 .copy { max-width: 550px; }
 .copy p:not(.eyebrow) { margin-top: 16px; }
@@ -386,7 +384,6 @@ footer a { font-size: 14px; }
   .hero { grid-template-columns: 52% 42%; }
   h1 { font-size: 8.2vw; }
   .about, .guide .wrap { gap: 6%; }
-  .about-photo { width: 100%; aspect-ratio: 1 / 1.3; }
   .offers { padding-block: 0; grid-template-columns: 1fr; }
   .offers article {
     padding: 26px 0;
@@ -435,7 +432,7 @@ footer a { font-size: 14px; }
   }
   .stories figcaption { margin-top: 12px; }
   .about .copy { grid-row: 1; }
-  .about-photo { max-width: 380px; aspect-ratio: 1 / 1.03; }
+  .about-photo { width: min(100%, 420px); margin-inline: auto; }
   .faq { gap: 24px; }
   .faq h2 { margin-bottom: 8px; }
   .guide { padding-block: 58px; }
