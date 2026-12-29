@@ -4,33 +4,33 @@ group: booking
 title: "Coaching sessions and pricing | Simply Bayan"
 description: "Compare one, three or six private Zoom sessions with Jenny, book a free 30-minute discovery call or schedule a remaining package session."
 ---
-<section class="wrap session-intro" aria-labelledby="sessions-title">
-  <div>
-    <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> Sessions &amp; pricing</p>
-    <h1 id="sessions-title">Realign with <em>your purpose.</em></h1>
-    <p class="lead">Unsure where to start? Let’s spend 30 minutes on Zoom talking about what’s on your heart and whether coaching feels right for you.</p>
-    <div class="actions">
-      {% include discovery-button.html url=site.data.offers.introductory.url %}
-      <a class="text-link" href="#sessions">Compare prices <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+<section id="sessions" class="wrap session-choices" aria-labelledby="sessions-title">
+  <div class="session-heading">
+    <div>
+      <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> Sessions &amp; pricing</p>
+      <h1 id="sessions-title">Choose <em>your pace.</em></h1>
+      <p class="lead" id="compare">Each session is a private hour with me on Zoom. Pay once in US dollars.</p>
     </div>
-    <p class="call-details">No payment details required <i></i> No obligation</p>
+    <div class="session-existing" id="returning">
+      <p>Already have a package?</p>
+      <a class="text-link" href="{{ site.data.offers.remaining.url }}">Book your next session <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
   </div>
-  {% include photo.html key="lake" priority=true %}
+  {% include offers.html %}
+  <p class="note">Package sessions do not expire. Unused package sessions can be refunded within {{ site.data.policy.refund_days }} days of purchase. Used and forfeited sessions are excluded. <a href="/terms/">Read booking and refund terms</a></p>
 </section>
 
-<section id="sessions" class="session-choices" aria-labelledby="compare">
+{% include client-quote.html id="nada" %}
+
+<section class="session-intro" aria-labelledby="unsure">
   <div class="wrap">
-    <h2 id="compare">Choose <em>your pace.</em></h2>
-    <p>Each session is a private hour with me on Zoom. Prices are in US dollars, paid once.</p>
-    {% include offers.html %}
-    <p class="note">Package sessions do not expire. Unused package sessions can be refunded within {{ site.data.policy.refund_days }} days of purchase. Used and forfeited sessions are excluded. <a href="/terms/">Read booking and refund terms</a></p>
+    <div>
+      <h2 id="unsure">Unsure where <em>to start?</em></h2>
+      <p class="lead">If you have one decision in mind, a single session is a good place to begin. If you’d like to try something between sessions and talk it through with me, consider a package.</p>
+      <p>We can also spend 30 minutes on Zoom talking about what’s on your heart and whether coaching feels right for you.</p>
+      {% include discovery-button.html %}
+      <p class="call-details">No payment details required <i></i> No obligation</p>
+    </div>
+    {% include photo.html key="lake" lazy=true %}
   </div>
-</section>
-
-<section class="wrap session-existing" aria-labelledby="returning">
-  <div>
-    <h2 id="returning">Already have <em>a package?</em></h2>
-    <p>Schedule your next hour in {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }}.</p>
-  </div>
-  <a class="button" href="{{ site.data.offers.remaining.url }}">Book a remaining session <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
 </section>

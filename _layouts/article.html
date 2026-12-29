@@ -35,20 +35,24 @@ layout: default
         </section>
       {% endfor %}
 
-      {% assign articles = site.pages | where: 'layout', 'article' | sort: 'order' %}
-      {% if articles.size > 1 %}
-        {% for article in articles %}
-          {% if article.url == page.url %}
-            {% assign next_index = forloop.index | modulo: articles.size %}
-            {% assign following = articles[next_index] %}
-            <aside class="reading-next">
-              <p class="eyebrow">Keep reading</p>
-              <a href="{{ following.url }}">{{ following.title | split: ' | ' | first | escape }} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-            </aside>
-            {% break %}
-          {% endif %}
-        {% endfor %}
-      {% endif %}
+      {% assign related_url = '/resources/' | append: page.related_article | append: '/' %}
+      {% assign related = site.pages | where: 'url', related_url | first %}
+      {% assign reflection = site.data.reflections[page.reflection] %}
+      <nav class="reading-next" aria-label="Related reading and reflection">
+        {% if related %}
+          <a class="reading-suggestion" href="{{ related.url }}">
+            <span><span class="eyebrow">Related article · {{ related.minutes }} min</span>{{ related.short_title | escape }}</span>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        {% endif %}
+        {% if reflection %}
+          <a class="reading-suggestion" href="/#reflection-{{ page.reflection }}">
+            <span><span class="eyebrow">One-minute reflection</span>{{ reflection.title | escape }}</span>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        {% endif %}
+        <a class="text-link" href="/resources/#articles"><svg class="icon reading-back" aria-hidden="true"><use href="#arrow"/></svg> All articles</a>
+      </nav>
     </div>
   </div>
 </article>

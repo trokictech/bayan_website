@@ -101,16 +101,26 @@
 .reading-side ol { list-style: decimal-leading-zero; padding-left: 1.7em; font-size: 14px; margin: 0 0 20px; }
 .reading-side li::marker, .reading-text li::marker { color: var(--plum); }
 .reading-side a { display: block; padding: 7px; line-height: 1.5; text-decoration: none; font-weight: 550; }
-.reading-side a:hover, .reading-next a:hover { text-decoration: underline; }
+.reading-side a:hover { text-decoration: underline; }
 .reading-text section + section { margin-top: clamp(38px, 4vw, 64px); }
 .reading-text section h2 { font-size: clamp(32px, 3vw, 44px); line-height: 1.13; }
 .reading-text section:target h2 { color: var(--plum); }
 .reading-text section p, .reading-text li { line-height: 1.8; margin-top: 16px; font-size: inherit; margin-bottom: 0; text-wrap: pretty; }
 .reading-text ul { margin: 18px 0 0; padding-left: 1.15em; }
 .reading-text li { margin-top: 10px; padding-left: .4em; }
-.reading-next { border-top: 1px solid var(--rule); margin-top: 58px; padding-top: 36px; }
-.reading-next .eyebrow { margin-bottom: 13px; }
-.reading-next a { display: flex; align-items: center; gap: 24px; font: 400 28px/1.2 var(--serif); text-decoration: none; }
+.reading-next { border-top: 1px solid var(--rule); margin-top: 48px; }
+.reading-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.reading-suggestion > span { font: 400 clamp(24px, 2.4vw, 30px)/1.2 var(--serif); }
+.reading-suggestion .eyebrow { font-family: var(--sans); margin-bottom: 9px; }
+.reading-next .text-link { margin-top: 14px; }
 @media (min-width: 801px) and (min-height: 630px) {
   .reading-side { position: sticky; top: 32px; }
 }

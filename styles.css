@@ -254,6 +254,31 @@ summary::after { content: "+"; font: 350 26px/1 var(--sans); color: var(--plum);
 details[open] summary::after { content: "−"; }
 details p { padding: 0 5% 24px 0; font-size: 16px; }
 
+/* Featured client stories */
+.client-quote {
+  background: linear-gradient(110deg, #efeaf4, #e9f1f3);
+  padding-block: clamp(38px, 4.2vw, 64px);
+}
+.client-quote figure { max-width: 800px; text-align: center; }
+.client-quote blockquote {
+  font-size: clamp(25px, 2.6vw, 38px);
+  letter-spacing: -.024em;
+  line-height: 1.24;
+}
+.client-quote blockquote::before { content: "“"; color: var(--plum); }
+.client-quote blockquote::after { content: "”"; color: var(--plum); }
+.client-quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 26px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.client-quote strong { color: var(--plum); }
+.client-quote .text-link { font-size: 14px; }
+
 /* Closing invitation and footer */
 .closing { text-align: center; background: var(--navy) var(--brand-gradient); color: white; padding: 76px 6%; }
 .closing .sun { color: var(--lavender); width: 58px; height: 43px; margin-bottom: 18px; }

@@ -55,3 +55,19 @@ document.addEventListener('keydown', event => {
 document.querySelector('.masthead').addEventListener('focusout', event => {
   if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
 });
+
+const sectionMenu = document.querySelector('.section-nav details');
+if (sectionMenu) {
+  document.addEventListener('click', event => {
+    if (!sectionMenu.contains(event.target) || event.target.closest('a')) sectionMenu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sectionMenu.open) {
+      sectionMenu.open = false;
+      sectionMenu.querySelector('summary').focus();
+    }
+  });
+  sectionMenu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !sectionMenu.contains(event.relatedTarget)) sectionMenu.open = false;
+  });
+}

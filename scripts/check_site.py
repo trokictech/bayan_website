@@ -76,12 +76,25 @@ def check(output):
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
             page.errors.append("expected one menu and one booking button in the header")
+        if any(link.startswith("/product/free-30-minute-discovery-session/") for link in page.links):
+            page.errors.append("link to legacy free call page")
+        if url.startswith("/resources/") and url != "/resources/index.html":
+            if html.count('class="reading-suggestion"') != 2:
+                page.errors.append("expected a related article and a reflection")
+        discovery = url in {"/discovery/index.html", "/product/free-30-minute-discovery-session/index.html"}
         for tag, marker in (("header", "masthead"), ("footer", "wrap")):
             matches = re.findall(rf"<{tag}\b[^>]*\b{marker}\b.*?</{tag}>", html, re.S)
             if len(matches) != 1:
                 page.errors.append(f"expected one shared {tag}")
                 continue
             markup = re.sub(r'\s+aria-current="[^"]+"', "", matches[0])
+            if tag == "header" and discovery:
+                # The discovery header goes straight to the same scheduler as the booking card.
+                scheduler = re.search(r'class="booking-summary".*?<a class="button" href="([^"]+)"', html, re.S)
+                if not scheduler or not scheduler[1].startswith("https://") or f'href="{scheduler[1]}"' not in markup:
+                    page.errors.append("discovery header must point to the scheduler")
+                else:
+                    markup = markup.replace(scheduler[1], "/discovery/").replace("Choose a time", "Book a free call")
             markup = " ".join(markup.split())
             if markup != shared.setdefault(tag, markup):
                 page.errors.append(f"inconsistent {tag}")

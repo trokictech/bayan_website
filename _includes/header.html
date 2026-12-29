@@ -6,7 +6,13 @@
   <nav id="navigation" aria-label="Main">
     {% include links.html keys=site.data.navigation.primary %}
   </nav>
-  <a class="button header-call" href="{{ site.data.offers.discovery.url }}"{% if page.url == site.data.offers.discovery.url %} aria-current="page"{% endif %}>
-    Book a free call <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
-  </a>
+  {% if page.offer == 'discovery' %}
+    <a class="button header-call" href="{{ site.live_url }}{{ site.data.offers.discovery.checkout }}">
+      Choose a time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+  {% else %}
+    <a class="button header-call" href="{{ site.data.offers.discovery.url }}">
+      Book a free call <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+  {% endif %}
 </header>

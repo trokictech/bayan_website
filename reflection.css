@@ -1,7 +1,13 @@
 /* A quiet moment between the approach and Jenny's introduction. */
 .practice {
+  position: relative;
   padding-block: clamp(54px, 5.8vw, 88px);
   background: linear-gradient(115deg, #e5f0f1, #eeedf6 72%, #eee7f1);
+}
+.reflection-anchor { position: absolute; top: 0; left: 0; }
+@media (scripting: none) {
+  .practice .wrap { display: block; max-width: 640px; }
+  .practice .reflection-card { display: none; }
 }
 .practice .wrap {
   display: grid;

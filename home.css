@@ -11,11 +11,11 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 }
 .hero h1 { font-size: clamp(76px, 7.7vw, 114px); line-height: .99; }
 .intro .eyebrow { margin-bottom: 32px; }
-.welcome { margin-top: 20px; max-width: 33em; font-size: 16px; line-height: 1.55; }
-.welcome h2 { font: inherit; font-weight: 750; letter-spacing: normal; }
-.welcome a { text-decoration-thickness: 1px; }
-.welcome p { margin-top: 8px; text-wrap: pretty; }
-.intro .actions { margin-top: 24px; }
+.welcome { margin-top: 18px; max-width: 31em; line-height: 1.6; text-wrap: pretty; }
+.welcome a { color: var(--blue); font-weight: 650; text-decoration-thickness: 1px; }
+.welcome a:hover { color: var(--plum); }
+.intro .actions { margin-top: 30px; }
+.section-nav { display: none; }
 
 /* Client stories */
 .testimonials {
@@ -78,6 +78,11 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 .approach h2 { font-size: clamp(35px, 3.9vw, 54px); line-height: 1.1; margin-bottom: 30px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
 .approach-copy p em { font-family: var(--serif); font-size: 1.12em; white-space: nowrap; }
+.meaning { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
+.meaning img { width: clamp(68px, 7.5vw, 108px); height: auto; border-radius: 50% 50% 4px 4px / 37% 37% 4px 4px; }
+.approach-copy .meaning p { margin-top: 0; }
+.meaning a { white-space: nowrap; font-weight: 650; text-decoration-thickness: 1px; }
+.meaning bdi { color: var(--plum); font: 1.4em/1 Georgia, serif; margin-inline: .12em; }
 .approach-copy .foundation { border-top: 1px solid var(--rule); padding-top: 25px; color: var(--ink); }
 .principles { border-top: 1px solid var(--rule); }
 .principles > div {
@@ -102,13 +107,25 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 .copy p:not(.eyebrow) { margin-top: 16px; }
 .copy .actions, .copy > a { margin-top: 23px; }
 .sessions { border-top: 1px solid var(--rule); }
-.sessions > h2 { margin-bottom: 12px; }
+.session-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; align-items: center; }
+.session-links:has(h2) { margin-bottom: 14px; }
+.session-links .text-link { text-align: left; text-wrap: balance; padding-block: 7px 12px; }
 
 /* Guide and common questions */
 .guide { background: white; padding-block: 72px; }
 .guide .wrap { grid-template-columns: 46% 46%; }
 .guide h2 { font-size: clamp(38px, 3.6vw, 56px); }
-.guide img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
+.guide-preview img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.guide-preview img + img {
+  position: absolute;
+  width: 44%;
+  left: 2%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-5deg);
+  border-radius: 1px;
+  box-shadow: 0 14px 32px #291e4452, 0 3px 10px #291e441f;
+}
 .faq { grid-template-columns: 35% 56%; align-items: start; }
 .faq h2 { margin-bottom: 18px; }
 
@@ -127,12 +144,60 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   .about, .guide .wrap { gap: 6%; }
 }
 @media (max-width: 800px) {
-  .section { padding-block: 64px; }
+  .section { padding-block: 44px; }
+  html { scroll-padding-top: 58px; }
+  .section-nav {
+    display: block;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    border-block: 1px solid var(--rule);
+    z-index: 1;
+  }
+  .section-nav .wrap, .section-nav a, .section-nav summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .section-nav .wrap { justify-content: space-between; }
+  .section-nav details { border: 0; }
+  .section-nav summary { padding: 0; }
+  .section-nav summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border: solid var(--plum);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .section-nav details[open] summary::after { content: ""; transform: rotate(225deg); margin-top: 4px; }
+  .section-nav .icon { width: 16px; transform: rotate(-90deg); }
+  .section-nav details div {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    max-height: calc(100dvh - 65px);
+    overflow: auto;
+    background: var(--paper);
+    padding-bottom: 8px;
+    box-shadow: 0 12px 20px #17446917;
+  }
+  .section-nav details a { width: min(88%, 610px); margin: auto; border-top: 1px solid var(--rule); }
+  .section-nav details a:hover { color: var(--plum); }
+  .section-nav + .testimonials { padding-block: 40px; }
   .hero, .approach, .about, .guide .wrap, .faq { grid-template-columns: 1fr; gap: 40px; }
-  .approach-mark { margin-bottom: 6px; }
+  .approach { padding-block: 44px; gap: 30px; }
+  .approach-mark { margin-bottom: 0; }
+  .approach-mark span { width: 44px; height: 44px; }
   .approach h2 { font-size: clamp(31px, 8.7vw, 50px); }
   .principles > div { column-gap: 14px; }
-  .hero { padding: 38px 0 54px; }
+  .hero { padding: 34px 0 38px; }
   .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
   .intro .eyebrow { font-size: 11px; margin-bottom: 23px; }
   .intro .actions { gap: 24px; margin-top: 24px; }
@@ -142,14 +207,15 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   .stories figure + figure {
     border-left: 0;
     border-top: 1px solid var(--rule);
-    margin-top: 26px;
-    padding-top: 28px;
+    margin-top: 18px;
+    padding-top: 20px;
   }
   .stories figcaption { margin-top: 12px; }
   .about .copy { grid-row: 1; }
   .faq { gap: 24px; }
   .faq h2 { margin-bottom: 8px; }
-  .guide { padding-block: 58px; }
+  .guide { padding-block: 44px; }
+  .guide-preview { width: min(93%, 400px); justify-self: center; }
 }
 @media (max-width: 560px) {
   .hero { padding-top: 30px; gap: 33px; }
@@ -162,6 +228,9 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   .intro .button { gap: 10px; padding-inline: 16px; }
   .intro .text-link { gap: 4px; }
   .copy .actions { gap: 15px; justify-content: space-between; }
+  .sessions .offers { margin-top: 20px; }
+  .sessions .offers article { padding-block: 24px; }
+  .faq summary { padding-block: 16px; }
 }
 @media (max-width: 370px) {
   .intro .button { padding-inline: 14px; gap: 8px; }
@@ -171,4 +240,10 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 @media (max-width: 359px) {
   .intro .button .icon { display: none; }
   .intro .button { padding-inline: 13px; }
+}
+@media (max-width: 800px) and (scripting: none) {
+  .section-nav { position: relative; }
+  .section-nav details[open] div { position: static; box-shadow: none; }
+  .section-nav details[open] a { width: 100%; }
+  .section-nav .wrap { align-items: flex-start; }
 }

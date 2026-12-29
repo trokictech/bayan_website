@@ -8,39 +8,8 @@
   const ending = practice.querySelector('.reflection-end');
   const save = ending.querySelector('.save');
   const reading = ending.querySelector('a');
-  const headings = ['Listen to your heart', 'Understand your mind', 'Let yourself grow'];
-  const reflections = {
-    pause: {
-      title: 'A pause before yes',
-      prompts: [
-        'Think of the last time you said yes and wished you hadn’t. What did you need?',
-        'What do you imagine might happen if you took a little longer to answer?',
-        'Next time, try these words. “Let me check what I can take on and get back to you.”'
-      ],
-      link: '/resources/moving-beyond-people-pleasing/#article-section-4',
-      label: 'Practice pausing'
-    },
-    purpose: {
-      title: 'Room for what you love',
-      prompts: [
-        'When did you last lose track of time doing something you loved?',
-        'Whose expectations come to mind when you imagine making time for it again?',
-        'Give that interest fifteen minutes this week. Notice how you feel afterward.'
-      ],
-      link: '/resources/finding-your-purpose-in-midlife/#article-section-4',
-      label: 'Try a small experiment'
-    },
-    trust: {
-      title: 'What’s mine to carry?',
-      prompts: [
-        'Which worry feels heaviest to carry on your own today?',
-        'What part is yours to do, and what can you leave to Allah?',
-        'Name one action you can take today. When it’s done, let that be enough for tonight.'
-      ],
-      link: '/free-guide/#guide-preview',
-      label: 'Read a page of the guide'
-    }
-  };
+  const headings = JSON.parse(practice.dataset.headings);
+  const reflections = JSON.parse(practice.dataset.reflections);
   let step = 0;
 
   function current() {
@@ -69,7 +38,16 @@
     showStep(step + 1);
     if (next.disabled) save.focus({ preventScroll: true });
   });
+  function followTopic() {
+    const match = Array.from(topics.elements).find(input => location.hash === '#reflection-' + input.value);
+    if (!match) return;
+    match.checked = true;
+    showStep(0);
+  }
+
   showStep(0);
+  followTopic();
+  window.addEventListener('hashchange', followTopic);
   topics.hidden = controls.hidden = practice.querySelector('.note').hidden = false;
 
   // Render all three prompts locally so a visitor can take the reflection away.

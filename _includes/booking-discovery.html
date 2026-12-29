@@ -1,13 +1,17 @@
 <div>
   <p class="eyebrow">Can’t find a time?</p>
   <h2 id="booking-info">Let’s find one <em>that works.</em></h2>
-  <p>Send your preferred times and time zone on {{ host }}. Jenny replies within two business days to arrange a time. A request does not reserve an appointment.</p>
-  <a class="text-link" href="{{ site.live_url }}{{ site.data.offers.discovery.request }}">Request another time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <p>Send me your preferred times and time zone on {{ host }}. I’ll reply within two business days to arrange a time. A request does not reserve an appointment.</p>
+  <a class="text-link" href="{{ site.live_url }}{{ offer.request }}">Request another time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
 </div>
 <div>
   <details>
     <summary>What can we talk about?</summary>
-    <p>No need to have it all figured out. {{ offer.conversation | escape }}</p>
+    <p>Tell me about a choice you keep putting off, a change in your life, or something you want more time for. We’ll explore your hopes and see whether coaching feels right for you.</p>
+  </details>
+  <details>
+    <summary>How should I prepare?</summary>
+    <p>Come as you are, even without a clear goal. This is an introduction. It doesn’t include a full coaching session or guarantee a particular outcome. Coaching is separate from therapy and religious counseling.</p>
   </details>
   <details>
     <summary>Do I have to decide during the call?</summary>
@@ -21,15 +25,9 @@
     <summary>What information do I need to share?</summary>
     <p>Your name and email address are used to arrange and deliver your call. Additional notes are optional. Please avoid sensitive health or medical information. Read our <a href="/privacy/">Privacy Policy</a>.</p>
   </details>
-  {% if page.offer == 'introductory' %}
-    <details>
-      <summary>How should I prepare?</summary>
-      <p>Bring your whole self. No finished plan needed. Start with what’s on your heart. Coaching is a reflective partnership, not therapy or religious counselling. You remain the expert on your life.</p>
-    </details>
-    <details>
-      <summary>Can I change my booking?</summary>
-      <p>Reschedule free of charge up to {{ site.data.policy.reschedule_hours }} hours before your session. Changes within {{ site.data.policy.reschedule_hours }} hours, or arrivals more than {{ site.data.policy.grace_minutes }} minutes late, forfeit the session. Emergencies are considered with care.</p>
-    </details>
-    <a class="text-link" href="/terms/">Read booking and refund terms <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-  {% endif %}
+  <details>
+    <summary>Can I change my booking?</summary>
+    <p>Reschedule free of charge up to {{ site.data.policy.reschedule_hours }} hours before your session. Changes within {{ site.data.policy.reschedule_hours }} hours, or arrivals more than {{ site.data.policy.grace_minutes }} minutes late, forfeit the session. Emergencies are considered with care.</p>
+  </details>
+  <a class="text-link" href="/terms/">Read booking and refund terms <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
 </div>

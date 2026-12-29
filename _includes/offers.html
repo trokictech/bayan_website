@@ -4,13 +4,14 @@
     {% unless offer.price %}{% continue %}{% endunless %}
     <article>
       <p class="eyebrow">{{ offer.count }} session{% if offer.count > 1 %}s{% endif %}</p>
-      <h3>{{ offer.name | join: ' ' | escape }}</h3>
       {% if include.compact %}
+        <h3>{{ offer.name | join: ' ' | escape }}</h3>
         <p>{{ offer.short | escape }}</p>
       {% else %}
-        <p>{{ offer.summary | escape }}<span class="session-match">{{ offer.match | escape }}</span></p>
+        <h2>{{ offer.name | join: ' ' | escape }}</h2>
       {% endif %}
       <p class="price">{% include booking-price.html offer=offer %}</p>
+      {% unless include.compact %}<p>{{ offer.summary | escape }}</p>{% endunless %}
       <a class="text-link" href="{{ offer.url }}">View {% if offer.count == 1 %}single session{% else %}{{ offer.count }} sessions{% endif %} <svg class="icon{% if include.compact %} diagonal{% endif %}" aria-hidden="true"><use href="#arrow"/></svg></a>
     </article>
   {% endfor %}

@@ -1,28 +1,41 @@
-<section id="reflection" class="practice" aria-labelledby="reflection-title">
+<section id="reflection" class="practice" aria-labelledby="reflection-title"
+  data-headings="{{ site.data.method | map: 'title' | jsonify | escape }}"
+  data-reflections="{{ site.data.reflections | jsonify | escape }}">
+  {% for item in site.data.reflections %}
+    <span class="reflection-anchor" id="reflection-{{ item[0] }}" aria-hidden="true"></span>
+  {% endfor %}
   <div class="wrap">
     <div>
       <p class="eyebrow">A one-minute reflection</p>
       <h2 id="reflection-title">What’s on <em>your heart?</em></h2>
       <fieldset hidden>
         <legend>Choose the words that feel closest to yours today.</legend>
-        <label><input type="radio" name="topic" value="pause" checked>I say yes too quickly.</label>
-        <label><input type="radio" name="topic" value="purpose">I’ve lost sight of what I want.</label>
-        <label><input type="radio" name="topic" value="trust">I feel responsible for every outcome.</label>
+        {% for item in site.data.reflections %}
+          <label><input type="radio" name="topic" value="{{ item[0] }}"{% if item[0] == 'pause' %} checked{% endif %}>{{ item[1].choice | escape }}</label>
+        {% endfor %}
       </fieldset>
       <p class="note" hidden>No email needed. Your choice stays on this device.</p>
-      <noscript><a class="text-link" href="/resources/">Explore Jenny’s reflections</a></noscript>
+      <noscript>
+        {% for item in site.data.reflections %}
+          <details>
+            <summary>{{ item[1].title | escape }}</summary>
+            {% for question in item[1].prompts %}<p>{{ question | escape }}</p>{% endfor %}
+            <a class="text-link" href="{{ item[1].link }}">{{ item[1].label | escape }}</a>
+          </details>
+        {% endfor %}
+      </noscript>
     </div>
     <div class="reflection-card">
       <img src="/assets/daybreak.svg" width="720" height="160" alt="" loading="lazy">
       <div class="reflection-prompt" aria-live="polite" aria-atomic="true">
-        <h3 class="eyebrow">Listen to your heart</h3>
-        <p>Think of the last time you said yes and wished you hadn’t. What did you need?</p>
+        <h3 class="eyebrow">{{ site.data.method[0].title | escape }}</h3>
+        <p>{{ site.data.reflections.pause.prompts[0] | escape }}</p>
       </div>
       <div class="reflection-controls" hidden>
         <button type="button" class="previous" aria-label="Previous reflection prompt">
           <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         </button>
-        <div class="progress" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="progress" aria-hidden="true">{% for step in site.data.method %}<span></span>{% endfor %}</div>
         <button type="button" class="next" aria-label="Next reflection prompt">
           <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         </button>

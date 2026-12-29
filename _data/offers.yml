@@ -8,9 +8,7 @@ heart:
   count: 1
   price: 95
   short: Talk through one decision or prepare for a difficult conversation.
-  summary: A gentle, focused hour to slow down, listen inward, and reconnect with yourself.
-  match: A good fit for one concern or a decision, with no package commitment.
-  best_for: One concern, a decision, or trying paid coaching without a package.
+  summary: Bring one concern or decision. Take a quiet hour to slow down, listen inward, and hear what you want.
   lead: One private hour to slow down and hear what you want.
   paragraphs:
     - Bring a decision you keep circling or a feeling you can’t quite name. Together, we’ll make space for clarity of heart and mind.
@@ -23,9 +21,7 @@ clarity:
   count: 3
   price: 255
   short: Focus on one goal, try a new approach, and come back to talk through what worked.
-  summary: Bring one priority you’re ready to work on over three conversations.
-  match: Try a small change between sessions and reflect together on what you learned.
-  best_for: One priority, with time to try steps and reflect between conversations.
+  summary: Focus on one goal. Try a small change between sessions and reflect together on what you learned.
   lead: Three sessions to work on one priority, with time to practice in between.
   paragraphs:
     - Sometimes you know what you want to change, but it’s hard to imagine doing things differently. We’ll listen for what you need and choose a small step to try.
@@ -38,9 +34,7 @@ rooted:
   count: 6
   price: 480
   short: Work through a life transition or a pattern you keep returning to over time.
-  summary: Six sessions to explore a recurring pattern or find your footing in a longer transition.
-  match: Take time to reconnect with your values, practice setting boundaries, and build self-trust.
-  best_for: Recurring patterns or a longer transition, with ongoing reflection and support.
+  summary: Explore a recurring pattern or a life transition. Take time to practice setting boundaries and build self-trust.
   lead: Six sessions for a life transition or a pattern you keep returning to.
   paragraphs:
     - You might notice the same pattern with family, at work, and even in the time you set aside for yourself. Six conversations give us room to explore what’s behind it.
@@ -55,11 +49,5 @@ discovery:
   url: /discovery/
   checkout: /discovery#discovery-book
   request: /discovery#discovery-request
-  intro: We’ll explore your hopes, answer your questions, and see how we might work together.
-  conversation: Talk through what’s on your heart, ask questions, and explore fit.
-
-introductory:
-  url: /product/free-30-minute-discovery-session/
-  checkout: /product/free-30-minute-discovery-session
-  intro: A free 30-minute conversation with Coach Jenny to discuss what you need, ask questions, and decide whether coaching is a good fit.
-  conversation: We’ll explore your hopes, answer your questions, and see how we might work together.
+  lead: What’s one thing you wish felt a little easier right now?
+  intro: We can start there. I’ll listen to what’s on your heart, answer your questions, and share how we might work together. You can decide in your own time.

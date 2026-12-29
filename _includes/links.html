@@ -7,7 +7,7 @@
     {% assign current = 'page' %}
   {% elsif page.layout == 'article' and key == 'resources' %}
     {% assign current = 'location' %}
-  {% elsif page.url contains '/product/' and key == 'sessions' %}
+  {% elsif page.url contains '/product/' and page.offer != 'discovery' and key == 'sessions' %}
     {% assign current = 'location' %}
   {% endif %}
   <a href="{{ target }}"{% unless current == '' %} aria-current="{{ current }}"{% endunless %}>{{ link.label | escape }}</a>
