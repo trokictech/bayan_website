@@ -20,11 +20,14 @@
 
 :root {
   --paper: #f4f5f6;
-  --ink: #1c3c4a;
-  --text: #3e505a;
-  --plum: #825874;
-  --lavender: #f1ebf1;
-  --rule: #d3d7db;
+  --ink: #174469;
+  --blue: #396b82;
+  --text: #364861;
+  --indigo: #483468;
+  --plum: #674682;
+  --lavender: #ede9f5;
+  --rule: #ced3e0;
+  --brand-gradient: linear-gradient(65deg, var(--indigo), #364b78 48%, var(--ink));
   --serif: Newsreader, Georgia, serif;
 }
 
@@ -53,7 +56,7 @@ em { color: var(--plum); font-weight: 380; }
 a { color: var(--ink); text-underline-offset: .23em; }
 a:hover { color: var(--plum); }
 button, a, summary { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #b16b3c; outline-offset: 5px; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 5px; }
 .wrap { width: min(84%, 1216px); margin-inline: auto; }
 .section { padding-block: clamp(72px, 8vw, 120px); }
 .skip {
@@ -105,13 +108,14 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 }
 .button {
   color: white;
-  background: var(--ink);
+  background: var(--ink) var(--brand-gradient);
   padding: 19px 28px;
   gap: 21px;
   border-radius: 40px;
 }
-.button:hover { background: #674560; color: white; }
-.text-link { position: relative; gap: 8px; }
+.button:hover { background: var(--indigo); color: white; }
+.text-link { position: relative; gap: 8px; color: var(--blue); }
+.text-link:hover { color: var(--plum); }
 .text-link::after {
   content: "";
   position: absolute;
@@ -172,7 +176,7 @@ nav a:hover, footer a:not(.brand):hover { text-decoration: underline; }
 .call-details {
   display: flex;
   align-items: center;
-  color: #54626b;
+  color: var(--blue);
   font-size: 13.5px;
   font-weight: 550;
   gap: 10px;
@@ -189,7 +193,7 @@ nav a:hover, footer a:not(.brand):hover { text-decoration: underline; }
   content: "";
   position: absolute;
   inset: -15px -16px 14px 15px;
-  border: 1px solid #bb9380;
+  border: 1px solid #877aa7;
   border-radius: inherit;
   z-index: -1;
 }
@@ -308,13 +312,14 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font: 350 26px/1 Manrope, sans-serif; color: var(--plum); }
 details[open] summary::after { content: "−"; }
 details p { padding: 0 5% 24px 0; font-size: 16px; }
-.closing { text-align: center; background: var(--ink); color: white; padding: 76px 6%; }
-.closing .sun { color: #edcfc0; width: 58px; height: 43px; margin-bottom: 18px; }
+.closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding: 76px 6%; }
+.closing .sun { color: var(--lavender); width: 58px; height: 43px; margin-bottom: 18px; }
 .closing h2 { color: white; }
-.closing em { color: #edcfcf; }
+.closing em { color: #ded5f2; }
 .closing p { margin: 12px auto 28px; }
 .closing .button { background: var(--paper); color: var(--ink); }
 .closing .button:hover { background: var(--lavender); color: var(--plum); }
+.closing :focus-visible { outline-color: var(--lavender); }
 footer { padding-block: 38px; flex-wrap: wrap; }
 footer .brand { margin-right: auto; }
 footer .brand img { width: 185px; }
