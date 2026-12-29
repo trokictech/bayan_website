@@ -81,21 +81,24 @@
     canvas.width = 1080;
     canvas.height = 1500;
     const ctx = canvas.getContext('2d');
+    const theme = getComputedStyle(practice);
+    const ink = theme.getPropertyValue('--ink').trim();
+    const serif = theme.getPropertyValue('--serif').trim();
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(art, 0, 0, 1080, 240);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#174e78';
-    ctx.font = 'italic 400 78px Newsreader, Georgia, serif';
+    ctx.fillStyle = ink;
+    ctx.font = 'italic 400 78px ' + serif;
     ctx.fillText(reflection.title, 540, 366, 950);
 
     reflection.prompts.forEach((question, i) => {
       const y = 494 + i * 270;
-      ctx.fillStyle = '#7b4180';
-      ctx.font = '750 25px Manrope, sans-serif';
+      ctx.fillStyle = theme.getPropertyValue('--plum').trim();
+      ctx.font = '750 25px ' + theme.getPropertyValue('--sans').trim();
       ctx.fillText(headings[i].toUpperCase(), 540, y);
-      ctx.fillStyle = '#174e78';
-      ctx.font = '400 49px Newsreader, Georgia, serif';
+      ctx.fillStyle = ink;
+      ctx.font = '400 49px ' + serif;
       const lines = wrapPrompt(ctx, question);
       lines.forEach((line, j) => ctx.fillText(line, 540, y + 75 + j * 58));
     });

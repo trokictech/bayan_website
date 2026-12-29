@@ -1,0 +1,88 @@
+---
+layout: default
+---
+{% assign offer = site.data.offers[page.offer] %}
+{% assign host = site.live_url | split: '//' | last %}
+{% assign remaining_url = site.data.offers.remaining.url %}
+{% if offer.price %}
+  {% assign kind = 'paid' %}
+{% elsif page.offer == 'remaining' %}
+  {% assign kind = 'remaining' %}
+{% else %}
+  {% assign kind = 'call' %}
+{% endif %}
+
+<section class="wrap booking-main" aria-labelledby="booking-title">
+  <a class="text-link booking-back" href="/sessions/"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg> All coaching sessions</a>
+  <div class="booking-body">
+    <div class="booking-copy">
+      {% case kind %}
+      {% when 'paid' %}
+        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> {% if offer.count == 1 %}Individual coaching{% else %}{{ offer.count }} coaching sessions{% endif %}</p>
+        <h1 id="booking-title">{{ offer.name[0] | escape }}<br><em>{{ offer.name[1] | escape }}</em></h1>
+        <p class="lead">{{ offer.lead | escape }}</p>
+        {% for paragraph in offer.paragraphs %}
+          <p>{{ paragraph | escape }}</p>
+        {% endfor %}
+      {% when 'remaining' %}
+        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> Returning clients</p>
+        <h1 id="booking-title">Book your<br><em>next session.</em></h1>
+        <p class="lead">Already purchased {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }}?</p>
+        <p>Use this page to schedule another 60-minute coaching session included in your purchased package. Package sessions do not expire.</p>
+        <p>If you haven’t purchased a package yet, <a href="/sessions/#sessions">compare coaching options</a> or start with a <a href="{{ site.data.offers.discovery.url }}">free discovery call</a>.</p>
+      {% when 'call' %}
+        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> A gentle first step</p>
+        <h1 id="booking-title">Free <em>discovery call</em></h1>
+        <p class="lead">Unsure whether coaching fits? Let’s start with a conversation.</p>
+        <p>{{ offer.intro | escape }} This introductory call doesn’t include a full coaching session or guarantee a particular outcome.</p>
+        <div class="booking-coach">
+          <span>{% include photo.html key="jenny" %}</span>
+          <a class="text-link" href="/about/">Meet Jenny <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      {% endcase %}
+    </div>
+    <aside class="booking-summary" aria-labelledby="schedule">
+      <p class="eyebrow">Booking details</p>
+      {% case kind %}
+      {% when 'paid' %}
+        <h2 id="schedule">{% include booking-price.html offer=offer detail=true %}</h2>
+      {% when 'remaining' %}
+        <h2 id="schedule">Included <span>in your package</span></h2>
+      {% when 'call' %}
+        <h2 id="schedule">Free <span>No obligation</span></h2>
+      {% endcase %}
+      <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg> {% if kind == 'call' %}30{% else %}60{% endif %} minutes <i></i> One-to-one on Zoom</p>
+      {% case kind %}
+      {% when 'paid' %}
+        <p><strong>Best for:</strong> {{ offer.best_for | escape }}</p>
+        {% if offer.count > 1 %}
+          {% assign left = offer.count | minus: 1 %}
+          <p>After your first session, you will receive instructions to schedule the remaining {% case left %}{% when 2 %}two{% when 5 %}five{% else %}{{ left }}{% endcase %} sessions.</p>
+        {% endif %}
+      {% when 'remaining' %}
+        <p>Select an available appointment on {{ host }}, then complete the confirmation to reserve your time.</p>
+      {% when 'call' %}
+        <p>Pick an available day and time in your time zone. Finish the free confirmation to reserve your call.{% if page.offer == 'discovery' %} Details arrive by email.{% endif %}</p>
+      {% endcase %}
+      <a class="button" href="{{ site.live_url }}{{ offer.checkout }}">{% if kind == 'call' %}See available times{% elsif offer.count > 1 %}Choose your first time{% else %}Choose a time{% endif %} <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      {% case kind %}
+      {% when 'paid' %}
+        <p class="note">Secure checkout on {{ host }}.{% if offer.count > 1 %}<br>Already paid? <a href="{{ remaining_url }}">Book a remaining session</a>{% endif %}</p>
+      {% when 'remaining' %}
+        <p class="note">No additional payment is required.</p>
+      {% when 'call' %}
+        <p class="note">Booking continues on {{ host }}.<br>No payment details required.</p>
+      {% endcase %}
+    </aside>
+  </div>
+</section>
+
+<section class="booking-info" aria-labelledby="booking-info">
+  <div class="wrap booking-notes">
+    {% if kind == 'call' %}
+      {% include booking-discovery.html %}
+    {% else %}
+      {% include booking-coaching.html %}
+    {% endif %}
+  </div>
+</section>

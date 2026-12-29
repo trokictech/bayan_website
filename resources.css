@@ -36,7 +36,7 @@
 .reading-filters button {
   background: none;
   color: var(--blue);
-  font: 650 15px/1.5 Manrope, sans-serif;
+  font: 650 15px/1.5 var(--sans);
   padding: 9px 2px;
   border: none;
   border-block: 2px solid transparent;

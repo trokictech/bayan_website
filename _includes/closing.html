@@ -1,0 +1,14 @@
+<section class="closing" aria-labelledby="close-title">
+  <svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg>
+  <h2 id="close-title">{{ include.heading }}</h2>
+  <p>{{ include.text }}</p>
+  {% if include.single %}
+    {% include discovery-button.html %}
+  {% else %}
+    <div class="actions">
+      {% include discovery-button.html %}
+      <a class="text-link" href="/sessions/">Explore coaching sessions <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  {% endif %}
+  {% if include.note %}<p class="note">{{ include.note }}</p>{% endif %}
+</section>

@@ -1,0 +1,56 @@
+---
+layout: default
+---
+{% comment %}The introduction precedes the first h2. Each plain h2 starts a section and a matching contents link.{% endcomment %}
+{% assign parts = content | split: '<h2>' %}
+{% assign sections = parts | shift %}
+{% assign emphasis = page.emphasis | escape %}
+{% capture highlight %}<em>{{ emphasis }}</em>{% endcapture %}
+<article class="reading-article">
+  <header class="wrap reading-head">
+    <a href="/resources/" class="text-link"><svg class="icon reading-back" aria-hidden="true"><use href="#arrow"/></svg> All resources</a>
+    <p class="reading-meta">{{ page.topic | escape }} <span>{{ page.minutes }} min read</span> <time datetime="{{ page.published_on }}">{{ page.published_on | date: '%B %-d, %Y' }}</time></p>
+    <h1>{{ page.title | split: ' | ' | first | escape | replace_first: emphasis, highlight }}</h1>
+    {{ parts | first | strip }}
+    <p class="reading-welcome">Written with Muslim women in mind. Women of all faiths are welcome to use the reflections that fit their lives.</p>
+  </header>
+
+  <div class="wrap reading-layout">
+    <aside class="reading-side">
+      <details open>
+        <summary>In this article</summary>
+        <ol>
+          {% for section in sections %}
+            <li><a href="#article-section-{{ forloop.index0 }}">{{ section | split: '</h2>' | first }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </aside>
+    <div class="reading-text">
+      {% for section in sections %}
+        {% assign body = section | split: '</h2>' %}
+        <section id="article-section-{{ forloop.index0 }}">
+          <h2>{{ body | first }}</h2>
+          {{ body | last | strip }}
+        </section>
+      {% endfor %}
+
+      {% assign articles = site.pages | where: 'layout', 'article' | sort: 'order' %}
+      {% if articles.size > 1 %}
+        {% for article in articles %}
+          {% if article.url == page.url %}
+            {% assign next_index = forloop.index | modulo: articles.size %}
+            {% assign following = articles[next_index] %}
+            <aside class="reading-next">
+              <p class="eyebrow">Keep reading</p>
+              <a href="{{ following.url }}">{{ following.title | split: ' | ' | first | escape }} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </aside>
+            {% break %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</article>
+
+{% include reading-closing.html %}

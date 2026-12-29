@@ -11,6 +11,7 @@
 }
 .session-intro img {
   width: 100%;
+  height: auto;
   aspect-ratio: 1.17;
   object-fit: cover;
   border-radius: 48% 48% 5px 5px / 54% 54% 5px 5px;
@@ -51,7 +52,7 @@
 .booking-summary h2 span {
   display: inline-block;
   margin-left: .4em;
-  font: 600 15px/1.6 Manrope, sans-serif;
+  font: 600 15px/1.6 var(--sans);
   color: var(--blue);
   letter-spacing: normal;
 }
@@ -108,11 +109,7 @@
 @media (max-width: 560px) {
   .session-intro { padding-block: 36px 40px; gap: 28px; }
   .session-intro .actions { gap: 8px 16px; }
-  .session-intro .button, .session-existing .button, .booking-summary .button {
-    font-size: 14px;
-    gap: 12px;
-    padding: 16px;
-  }
+  .session-intro .button, .session-existing .button { padding-inline: 16px; }
   .booking-main h1, .session-intro h1 { font-size: clamp(43px, 11.8vw, 58px); }
   .booking-summary h2 span { font-size: 14px; }
   .booking-summary .call-details { font-size: 13px; gap: 6px; }

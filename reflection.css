@@ -42,7 +42,7 @@
 .reflection-prompt { padding: 18px 8% 0; }
 .reflection-prompt h3 {
   justify-content: center;
-  font-family: Manrope, sans-serif;
+  font-family: var(--sans);
   margin-bottom: 16px;
 }
 .reflection-prompt p {

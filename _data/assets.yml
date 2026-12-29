@@ -1,0 +1,13 @@
+# Shared styles and the menu script load for every page.
+home:
+  styles: [home, stories, reflection]
+  scripts: [stories, reflection]
+editorial:
+  styles: [pages]
+booking:
+  styles: [booking]
+resources:
+  styles: [resources]
+  scripts: [resources]
+details:
+  styles: [details]

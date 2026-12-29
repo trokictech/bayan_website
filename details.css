@@ -67,7 +67,7 @@
 .policy-text h2 span {
   display: block;
   margin-bottom: 12px;
-  font: 750 14px/1.4 Manrope, sans-serif;
+  font: 750 14px/1.4 var(--sans);
   color: var(--plum);
   letter-spacing: .12em;
 }
@@ -95,7 +95,6 @@
 }
 @media (max-width: 560px) {
   .contact-jenny, .policy-layout { padding-block: 38px 58px; }
-  .contact-jenny .button, .policy-layout .button { font-size: 14px; padding: 16px 20px; gap: 12px; }
   .policy-layout .eyebrow { font-size: 10px; gap: 10px; }
   .policy-text .actions { gap: 14px 24px; }
 }

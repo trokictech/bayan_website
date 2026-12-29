@@ -1,0 +1,14 @@
+{% for key in include.keys %}
+  {% assign link = site.data.navigation.links[key] %}
+  {% assign target = link.url %}
+  {% if link.offer %}{% assign target = site.data.offers[link.offer].url %}{% endif %}
+  {% assign current = '' %}
+  {% if page.url == target %}
+    {% assign current = 'page' %}
+  {% elsif page.layout == 'article' and key == 'resources' %}
+    {% assign current = 'location' %}
+  {% elsif page.url contains '/product/' and key == 'sessions' %}
+    {% assign current = 'location' %}
+  {% endif %}
+  <a href="{{ target }}"{% unless current == '' %} aria-current="{{ current }}"{% endunless %}>{{ link.label | escape }}</a>
+{% endfor %}

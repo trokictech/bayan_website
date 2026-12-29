@@ -1,5 +1,40 @@
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigation');
+const release = Number(document.currentScript.dataset.release || 0);
+
+/* Pages caches each URL separately. Revalidate an older page once per navigation,
+   including a page restored with the browser's Back button. */
+window.addEventListener('pageshow', () => {
+  try {
+    const latest = Number(sessionStorage.getItem('bayan-release'));
+    const url = new URL(location.href);
+    if (release < latest && !url.searchParams.has('bayan_rev')) {
+      url.searchParams.set('bayan_rev', latest);
+      location.replace(url);
+      return;
+    }
+    if (release > latest) sessionStorage.setItem('bayan-release', release);
+    if (url.searchParams.has('bayan_rev') && release >= latest) {
+      url.searchParams.delete('bayan_rev');
+      history.replaceState(history.state, '', url);
+    }
+  } catch {
+    /* Navigation also works with browser storage disabled. */
+  }
+});
+
+function markSection() {
+  for (const link of navigation.querySelectorAll('a[href*="#"]')) {
+    if (link.pathname === location.pathname && link.hash === location.hash) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+
+markSection();
+window.addEventListener('hashchange', markSection);
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));

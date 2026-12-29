@@ -39,7 +39,7 @@ html:has(#story-reader[open]) { overflow: hidden; scrollbar-gutter: stable; }
   border: none;
   background: transparent;
   color: var(--blue);
-  font: 650 14px/1.4 Manrope, sans-serif;
+  font: 650 14px/1.4 var(--sans);
   cursor: pointer;
 }
 #story-reader button:hover { color: var(--plum); }

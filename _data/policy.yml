@@ -1,0 +1,4 @@
+# Shared by the FAQ, session listings, booking pages and terms.
+reschedule_hours: 12
+grace_minutes: 15
+refund_days: 30

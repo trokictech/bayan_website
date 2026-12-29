@@ -8,9 +8,10 @@ if (filters) {
     for (const button of filters.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button === selected));
     }
+    const topic = selected.dataset.topic;
     let count = 0;
     for (const entry of entries) {
-      entry.hidden = selected.textContent !== 'All' && selected.textContent !== entry.dataset.topic;
+      entry.hidden = Boolean(topic) && topic !== entry.dataset.topic;
       if (!entry.hidden) count++;
     }
     document.querySelector('.reading-count').textContent = count === 1 ? '1 article' : count + ' articles';

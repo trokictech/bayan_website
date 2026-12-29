@@ -1,0 +1,25 @@
+primary: [about, sessions, resources, questions, guide]
+links:
+  about:        { label: Meet Jenny, url: /about/ }
+  sessions:     { label: Sessions & pricing, url: /sessions/ }
+  resources:    { label: Resources, url: /resources/ }
+  questions:    { label: FAQs, url: /#questions }
+  guide:        { label: Free guide, url: /free-guide/ }
+  approach:     { label: My approach, url: /approach/ }
+  testimonials: { label: Testimonials, url: /testimonials/ }
+  contact:      { label: Contact Jenny, url: /contact/ }
+  coaching:     { label: Coaching for women, url: /coaching-for-women/ }
+  discovery:    { label: Free discovery call, offer: discovery }
+  remaining:    { label: Book a remaining session, offer: remaining }
+  faith:        { label: Faith & mindset, url: /faith-mindset/ }
+  clarity:      { label: "Feeling disconnected?", url: /clarity-call/ }
+  privacy:      { label: Privacy, url: /privacy/ }
+  terms:        { label: Booking terms, url: /terms/ }
+footer:
+  - heading: Simply Bayan
+    links: [about, approach, testimonials, contact]
+  - heading: Coaching
+    links: [coaching, sessions, discovery, remaining]
+  - heading: Explore
+    links: [resources, guide, faith, clarity]
+legal: [questions, privacy, terms]

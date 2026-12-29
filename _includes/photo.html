@@ -1,0 +1,4 @@
+{%- assign photo = site.data.photos[include.key] -%}
+<img src="/assets/{{ photo.file }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt | escape }}"
+  {% if include.class %}class="{{ include.class }}"{% endif %}
+  {% if include.priority %}fetchpriority="high"{% elsif include.lazy %}loading="lazy"{% endif %}>

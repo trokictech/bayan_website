@@ -1,0 +1,50 @@
+sunset:
+  file: jenny-sunset.webp
+  width: 768
+  height: 1042
+  alt: Jenny on the beach, looking out over the water at sunset
+jenny:
+  file: jenny.webp?v=2
+  width: 900
+  height: 1200
+  alt: Jenny smiling beside a palm tree on a rocky beach
+dunes:
+  file: jenny-dunes.webp
+  width: 750
+  height: 750
+  alt: Jenny among the sand dunes at sunset
+guide:
+  file: guide-cover.webp
+  width: 1224
+  height: 1584
+  alt: Guide cover, The Weight You Were Never Meant to Carry
+journal:
+  file: journal.webp
+  width: 768
+  height: 439
+  alt: An open journal, pen and tea by a window
+reading:
+  file: reading.webp
+  width: 1200
+  height: 884
+  alt: A woman pausing to read in the morning light
+lake:
+  file: lake.webp
+  width: 1200
+  height: 686
+  alt: Mist rising over a quiet lake at dawn
+window:
+  file: window.webp
+  width: 1200
+  height: 522
+  alt: A woman taking a quiet moment to reflect by a window
+lantern:
+  file: lantern.webp
+  width: 896
+  height: 1216
+  alt: Hands holding a glowing brass lantern
+reflections:
+  file: reflections.webp
+  width: 896
+  height: 1216
+  alt: An open journal and a cup of tea

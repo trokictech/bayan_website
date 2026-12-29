@@ -1,0 +1,37 @@
+{%- assign release = site.time | date: '%s' -%}
+{%- assign group = page.group | default: 'editorial' -%}
+{%- assign assets = site.data.assets[group] -%}
+{%- assign description = page.description -%}
+{%- if page.offer -%}
+  {%- assign price = site.data.offers[page.offer].price | append: '' -%}
+  {%- assign description = description | replace: '[price]', price -%}
+{%- endif -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="{{ site.robots }}">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ description | escape }}">
+  <link rel="preload" href="/assets/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v={{ release }}">
+  {% for name in assets.styles %}
+  <link rel="stylesheet" href="/{{ name }}.css?v={{ release }}">
+  {% endfor %}
+  <script src="/site.js?v={{ release }}" data-release="{{ release }}" defer></script>
+  {% for name in assets.scripts %}
+  <script src="/{{ name }}.js?v={{ release }}" defer></script>
+  {% endfor %}
+</head>
+<body id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  {% include symbols.html %}
+  {% include header.html %}
+  <main id="main"{% unless group == 'home' %} class="inner"{% endunless %}>
+    {{ content }}
+  </main>
+  {% include footer.html %}
+</body>
+</html>

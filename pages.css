@@ -1,13 +1,3 @@
-/* Interior pages */
-.inner h1 { font-size: clamp(48px, 6.1vw, 90px); line-height: 1.02; }
-.inner h2 { font-size: clamp(36px, 3.75vw, 56px); }
-.inner .eyebrow { text-wrap: balance; }
-.inner .closing h2 { max-width: 19em; margin: auto; }
-.inner .closing p { max-width: 36em; margin: 16px auto 28px; }
-.inner .closing .actions { justify-content: center; }
-.inner .closing .text-link { color: white; }
-.inner .closing .text-link:hover { color: var(--lavender); }
-
 /* About, approach and coaching */
 .spread {
   display: grid;
@@ -21,16 +11,14 @@
 .spread.flip .story-copy { grid-column: 2; grid-row: 1; }
 .story-copy > p:not(.eyebrow) { margin-top: 19px; max-width: 36em; text-wrap: pretty; }
 .story-copy .actions { margin-top: 28px; gap: 12px 24px; }
-.story-copy .actions .button { padding: 17px 24px; }
 .story-copy .note { color: var(--blue); }
 .story-copy > .text-link { margin-top: 14px; }
 .story-copy h2 + p, .story-copy h1 + p { margin-top: 24px; }
 .story-copy h3 { margin-top: 28px; }
-.story-image { display: block; width: 100%; aspect-ratio: 1 / 1.07; object-fit: cover; border-radius: 48% 48% 5px 5px / 44% 44% 5px 5px; }
+.story-image { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.07; object-fit: cover; border-radius: 48% 48% 5px 5px / 44% 44% 5px 5px; }
 .story-image.wide { border-radius: 5px; aspect-ratio: 1.12; }
-.story-image.lake { object-position: 65% center; }
+.story-image.lake, .story-image.reading { object-position: 65% center; }
 .story-image.window { object-position: 58% center; }
-.story-image.reading { object-position: 65% center; }
 .spread figcaption { margin-top: 18px; font-size: 13px; color: var(--blue); text-align: center; text-wrap: balance; }
 .paper-white { background: white; }
 .story-section { padding-block: clamp(60px, 7vw, 102px); }
@@ -73,7 +61,7 @@
 .voice figcaption { margin-top: 20px; font-weight: 750; font-size: 15px; color: var(--plum); }
 .voice figcaption span { color: var(--text); margin-left: 12px; font-weight: 500; }
 @media (max-width: 1000px) {
-  .spread, .spread.flip { grid-template-columns: 50% 44%; }
+  .spread { grid-template-columns: 50% 44%; }
   .spread.flip { grid-template-columns: 43% 51%; }
   .story-rows { gap: 3%; }
   .story-index a { font-size: 15px; }
@@ -97,11 +85,8 @@
   .voice + .voice { margin-top: 30px; padding-top: 30px; }
   .voice blockquote { font-size: 24px; }
   .guide-art { max-width: 280px; }
-  .inner .closing .actions { gap: 12px 28px; }
 }
 @media (max-width: 480px) {
   .story-copy .actions { gap: 12px 20px; }
-  .story-copy .actions .button, .inner .closing .button { font-size: 14px; padding: 16px 20px; gap: 12px; }
   .story-index a { gap: 10px; }
-  .inner .closing { padding-block: 54px; }
 }

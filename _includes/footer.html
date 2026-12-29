@@ -1,0 +1,13 @@
+<footer class="wrap">
+  {% include brand.html %}
+  {% for column in site.data.navigation.footer %}
+  <div>
+    <p class="eyebrow">{{ column.heading | escape }}</p>
+    {% include links.html keys=column.links %}
+  </div>
+  {% endfor %}
+  <div class="footline">
+    <small>© {{ site.title | escape }}</small>
+    {% include links.html keys=site.data.navigation.legal %}
+  </div>
+</footer>

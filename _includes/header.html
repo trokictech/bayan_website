@@ -1,0 +1,12 @@
+<header class="wrap masthead">
+  {% include brand.html %}
+  <button class="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
+    <span></span><span></span>
+  </button>
+  <nav id="navigation" aria-label="Main">
+    {% include links.html keys=site.data.navigation.primary %}
+  </nav>
+  <a class="button header-call" href="{{ site.data.offers.discovery.url }}"{% if page.url == site.data.offers.discovery.url %} aria-current="page"{% endif %}>
+    Book a free call <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+  </a>
+</header>

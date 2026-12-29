@@ -1,0 +1,113 @@
+"""Check a built Simply Bayan site offline with python scripts/check_site.py _site."""
+
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+
+def files(root):
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if not d.startswith((".", "_"))
+                   and d not in {"review", "scripts", "vendor", "node_modules"}]
+        for name in names:
+            path = Path(folder) / name
+            yield "/" + path.relative_to(root).as_posix(), path
+
+
+class Page(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.ids = set()
+        self.links = set()
+        self.errors = []
+        self.tags = []
+        self.feed(html)
+        self.close()
+        for tag in ("title", "description", "main", "h1"):
+            if self.tags.count(tag) != 1:
+                self.errors.append(f"expected one {tag}")
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append(tag)
+        if tag == "meta" and attrs.get("name") == "description" and attrs.get("content", "").strip():
+            self.tags.append("description")
+        if "id" in attrs:
+            if attrs["id"] in self.ids:
+                self.errors.append(f"duplicate id #{attrs['id']}")
+            self.ids.add(attrs["id"])
+        for key in ("href", "src", "action", "poster"):
+            if key in attrs:
+                self.links.add(attrs[key])
+        for key in ("aria-controls", "aria-labelledby", "aria-describedby", "for"):
+            self.links.update("#" + value for value in attrs.get(key, "").split())
+
+
+def check(output):
+    source = Path(__file__).resolve().parents[1]
+    routes = {url for url, _ in files(source) if url.endswith("/index.html")}
+    if "/index.html" not in routes or not output.is_dir():
+        sys.exit(f"Expected source pages and a built site in {output}")
+    built = dict(files(output))
+    pages = {}
+    shared = {}
+    errors = []
+    for url in sorted(routes - built.keys()):
+        errors.append(f"{url}: missing from build")
+    for url, path in built.items():
+        if not url.endswith(".html"):
+            continue
+        if url not in routes:
+            errors.append(f"{url}: unexpected HTML page")
+            continue
+        html = path.read_text(encoding="utf-8")
+        page = pages[url] = Page(html)
+        if "{{" in html or "{%" in html or html.startswith("---"):
+            page.errors.append("unrendered template")
+        version = re.search(r'data-release="(\d+)"', html)
+        if not version or version[1] != shared.setdefault("release", version[1]):
+            page.errors.append("missing or inconsistent build version")
+        else:
+            for asset in ("styles.css", "site.js"):
+                if f"/{asset}?v={version[1]}" not in page.links:
+                    page.errors.append(f"missing or stale {asset}")
+        if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
+            page.errors.append("expected one menu and one booking button in the header")
+        for tag, marker in (("header", "masthead"), ("footer", "wrap")):
+            matches = re.findall(rf"<{tag}\b[^>]*\b{marker}\b.*?</{tag}>", html, re.S)
+            if len(matches) != 1:
+                page.errors.append(f"expected one shared {tag}")
+                continue
+            markup = re.sub(r'\s+aria-current="[^"]+"', "", matches[0])
+            markup = " ".join(markup.split())
+            if markup != shared.setdefault(tag, markup):
+                page.errors.append(f"inconsistent {tag}")
+        errors.extend(f"{url}: {error}" for error in page.errors)
+
+    links = {url: page.links for url, page in pages.items()}
+    for url, path in built.items():
+        if url.endswith(".css"):
+            links[url] = re.findall(r"""url\(['"]?([^'")]+)""", path.read_text(encoding="utf-8"))
+    for url, targets in links.items():
+        for target in targets:
+            ref = urlsplit(urljoin(url, target))
+            if ref.scheme or ref.netloc:
+                continue
+            path = unquote(ref.path)
+            if path.endswith("/"):
+                path += "index.html"
+            if path not in built:
+                errors.append(f"{url}: missing target {target}")
+            elif path in pages and ref.fragment and unquote(ref.fragment) not in pages[path].ids:
+                errors.append(f"{url}: missing fragment {target}")
+
+    if errors:
+        sys.exit("\n".join(sorted(errors)))
+    print(f"Checked {len(pages)} pages, shared layout, metadata, links, fragments and assets.")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1] if len(sys.argv) > 1 else "_site").resolve())

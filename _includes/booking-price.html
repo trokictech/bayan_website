@@ -1,0 +1,10 @@
+{%- assign item = include.offer -%}
+${{ item.price }} <span>
+  {%- if item.count == 1 -%}
+    {%- if include.detail -%}USD{%- else -%}for one hour{%- endif -%}
+  {%- else -%}
+    {%- assign rate = item.price | times: 100.0 | divided_by: item.count | round -%}
+    {%- assign cents = rate | modulo: 100 -%}
+    {% if include.detail %}USD · {% endif %}${{ rate | divided_by: 100 }}{% if cents > 0 %}.{{ cents | prepend: '0' | slice: -2, 2 }}{% endif %} per session
+  {%- endif -%}
+</span>
