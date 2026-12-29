@@ -20,14 +20,15 @@
 
 :root {
   --paper: #f4f5f6;
-  --ink: #174469;
-  --blue: #396b82;
-  --text: #364861;
+  --ink: #165365;
+  --blue: #306d77;
+  --text: #334d59;
   --indigo: #483468;
-  --plum: #674682;
+  --plum: #7b4180;
   --lavender: #ede9f5;
   --rule: #ced3e0;
-  --brand-gradient: linear-gradient(65deg, var(--indigo), #364b78 48%, var(--ink));
+  --navy: #174469;
+  --brand-gradient: linear-gradient(65deg, var(--indigo), #364b78 48%, var(--navy));
   --serif: Newsreader, Georgia, serif;
 }
 
@@ -108,7 +109,7 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 }
 .button {
   color: white;
-  background: var(--ink) var(--brand-gradient);
+  background: var(--navy) var(--brand-gradient);
   padding: 19px 28px;
   gap: 21px;
   border-radius: 40px;
@@ -315,10 +316,10 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font: 350 26px/1 Manrope, sans-serif; color: var(--plum); }
 details[open] summary::after { content: "−"; }
 details p { padding: 0 5% 24px 0; font-size: 16px; }
-.closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding: 76px 6%; }
+.closing { text-align: center; background: var(--navy) var(--brand-gradient); color: white; padding: 76px 6%; }
 .closing .sun { color: var(--lavender); width: 58px; height: 43px; margin-bottom: 18px; }
 .closing h2 { color: white; }
-.closing em { color: #ded5f2; }
+.closing em { color: #ead5f0; }
 .closing p { margin: 12px auto 28px; }
 .closing .button { background: var(--paper); color: var(--ink); }
 .closing .button:hover { background: var(--lavender); color: var(--plum); }
