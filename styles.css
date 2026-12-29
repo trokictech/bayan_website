@@ -130,21 +130,12 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   gap: 28px;
 }
 .masthead { height: 98px; z-index: 2; }
-.brand {
-  display: inline-flex;
-  align-items: center;
-  font: 450 33px/1 var(--serif);
-  letter-spacing: -.052em;
-  white-space: nowrap;
-  text-decoration: none;
-  gap: .24em;
-  padding-top: .15em;
-}
-.mark {
-  width: 1.29em;
-  height: 1.43em;
-  margin-top: -.15em;
-  background: url("assets/simply-bayan.webp") no-repeat 1.4% 44.3% / 383% auto;
+.brand { display: inline-flex; align-items: center; height: 70px; overflow: hidden; }
+.brand img {
+  width: 220px;
+  height: auto;
+  /* Center the artwork within the original logo's uneven transparent margins. */
+  transform: translateY(4%);
 }
 nav { display: flex; align-items: center; gap: clamp(18px, 2.2vw, 36px); }
 nav a, footer a {
@@ -202,21 +193,13 @@ nav a:hover, footer a:not(.brand):hover { text-decoration: underline; }
   border-radius: inherit;
   z-index: -1;
 }
-.portrait > img:first-child {
+.portrait > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
   border-radius: inherit;
-}
-.sprig {
-  width: 39%;
-  height: auto;
-  position: absolute;
-  bottom: -5%;
-  left: -20%;
-  pointer-events: none;
 }
 
 /* Client stories */
@@ -333,7 +316,8 @@ details p { padding: 0 5% 24px 0; font-size: 16px; }
 .closing .button { background: var(--paper); color: var(--ink); }
 .closing .button:hover { background: var(--lavender); color: var(--plum); }
 footer { padding-block: 38px; flex-wrap: wrap; }
-footer .brand { margin-right: auto; font-size: 27px; }
+footer .brand { margin-right: auto; }
+footer .brand img { width: 185px; }
 footer a { font-size: 14px; }
 
 @media (max-width: 1240px) {
@@ -343,12 +327,11 @@ footer a { font-size: 14px; }
 }
 @media (max-width: 1160px) {
   .wrap { width: 89%; }
-  .brand { font-size: 29px; }
+  .brand img { width: 196px; }
   .intro .eyebrow { font-size: 11px; gap: 10px; }
   .intro .actions { gap: 19px; }
   .intro .button { padding: 17px 22px; gap: 14px; }
   .portrait { aspect-ratio: 1 / 1.24; border-radius: 50% 50% 5px 5px / 40% 40% 5px 5px; }
-  .sprig { width: 33%; left: -16%; }
   .offers h3 { font-size: 26px; }
 }
 @media (max-width: 1000px) {
@@ -394,7 +377,6 @@ footer a { font-size: 14px; }
   .intro .welcome { text-wrap: pretty; }
   .hero { grid-template-columns: 52% 42%; }
   h1 { font-size: 8.2vw; }
-  .sprig { left: -14%; }
   .about, .guide .wrap { gap: 6%; }
   .about-photo { width: 100%; aspect-ratio: 1 / 1.3; }
   .offers { padding-block: 0; grid-template-columns: 1fr; }
@@ -434,8 +416,7 @@ footer a { font-size: 14px; }
     border-radius: 50% 50% 5px 5px / 47% 47% 5px 5px;
   }
   .portrait::before { inset: -10px -10px 10px 10px; }
-  .portrait > img:first-child { object-position: center 15%; }
-  .sprig { width: 38%; left: -10%; }
+  .portrait > img { object-position: center 15%; }
   .stories { grid-template-columns: 1fr; max-width: 440px; margin: 30px auto 22px; }
   .stories figure { padding-inline: 0; }
   .stories figure + figure {
@@ -456,7 +437,7 @@ footer a { font-size: 14px; }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .masthead { height: 74px; gap: 8px; }
-  .brand { font-size: clamp(21px, 6.25vw, 28px); }
+  .masthead .brand img { width: clamp(156px, 42vw, 190px); }
   .header-call { font-size: 12px; min-height: 42px; padding: 10px 15px; }
   .header-call .icon { display: none; }
   .hero { padding-top: 30px; gap: 33px; }
@@ -488,7 +469,6 @@ footer a { font-size: 14px; }
 }
 @media (max-width: 359px) {
   .header-call, .intro .button .icon { display: none; }
-  .masthead .brand { font-size: 26px; }
   .intro .button { padding-inline: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
