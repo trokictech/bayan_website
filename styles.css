@@ -164,7 +164,7 @@ nav a:hover, footer a:not(.brand):hover { text-decoration: underline; }
   align-items: center;
   padding: clamp(46px, 4vw, 62px) 1.4% clamp(68px, 5.6vw, 86px) 0;
 }
-.intro .eyebrow { margin-bottom: 32px; }
+.intro .eyebrow { margin-bottom: 32px; text-wrap: balance; }
 .lead {
   margin-top: 22px;
   font-size: clamp(17px, 1.34vw, 20px);
