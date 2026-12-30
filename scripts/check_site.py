@@ -17,6 +17,7 @@ REDIRECTS = {
     "/approach/": "/coaching-for-women/#in-session",
     "/faith-mindset/": "/coaching-for-women/#faith",
     "/clarity-call/": "/about/#my-story",
+    "/contact/": "/#contact",
     "/sessions/": PRICING,
     "/product/heart-and-mind-session1/": "/coaching-for-women/#heart",
     "/product/the-clarity-journey1/": "/coaching-for-women/#clarity",
@@ -147,6 +148,8 @@ def check(output):
                 page.errors.append(f"expected one direct free call link in {tag}")
             if f'href="{PRICING}"' not in markup:
                 page.errors.append(f"missing direct pricing link in {tag}")
+            if tag == "footer" and not re.search(r'<a href="mailto:([^"]+)">\1</a>', markup):
+                page.errors.append("missing visible email address in footer")
             if tag == "header":
                 if markup.count(f'href="{PREPAID_BOOKING}"') != 1:
                     page.errors.append("expected one returning client shortcut in the header")

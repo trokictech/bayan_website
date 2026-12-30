@@ -1,5 +1,9 @@
 {% for key in include.keys %}
   {% assign link = site.data.navigation.links[key] %}
+  {% if link.email %}
+    <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+    {% continue %}
+  {% endif %}
   {% assign target = link.url %}
   {% if link.offer %}{% assign target = site.data.offers[link.offer].checkout | prepend: site.live_url %}{% endif %}
   {% assign path = target | split: '#' | first %}

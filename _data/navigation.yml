@@ -5,7 +5,7 @@ links:
   about:        { label: Meet Jenny, url: /about/ }
   pricing:      { label: Coaching & pricing, url: /coaching-for-women/#pricing }
   resources:    { label: Resources, url: /resources/ }
-  contact:      { label: Contact, url: /contact/ }
+  contact:      { email: true }
   discovery:    { label: Book a free call, offer: discovery }
   privacy:      { label: Privacy, url: /privacy/ }
   terms:        { label: Booking terms, url: /terms/ }
