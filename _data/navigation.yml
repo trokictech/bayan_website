@@ -1,24 +1,12 @@
 primary: [about, coaching, resources]
+footer: [about, coaching, resources, contact, booking]
+legal: [privacy, terms]
 links:
   about:        { label: Meet Jenny, url: /about/ }
   coaching:     { label: Coaching & pricing, url: /coaching-for-women/ }
   pricing:      { label: Sessions & pricing, url: /coaching-for-women/#pricing }
   resources:    { label: Resources, url: /resources/ }
-  articles:     { label: Articles, url: /resources/#articles }
-  questions:    { label: FAQs, url: /#questions }
-  guide:        { label: Free guide, url: /free-guide/ }
-  approach:     { label: My approach, url: /coaching-for-women/#in-session }
-  contact:      { label: Contact Jenny, url: /contact/ }
+  contact:      { label: Contact, url: /contact/ }
   booking:      { label: Book with Jenny, url: /booking/ }
-  faith:        { label: Faith & daily life, url: /coaching-for-women/#faith }
-  bayan:        { label: What Bayan means, url: /about/#bayan }
   privacy:      { label: Privacy, url: /privacy/ }
   terms:        { label: Booking terms, url: /terms/ }
-footer:
-  - heading: Simply Bayan
-    links: [about, bayan, contact]
-  - heading: Coaching
-    links: [approach, faith, pricing, booking]
-  - heading: Resources
-    links: [articles, guide, questions]
-legal: [privacy, terms]
