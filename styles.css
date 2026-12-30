@@ -326,6 +326,7 @@ footer nav {
   padding-top: 12px;
 }
 .footline small { margin-right: auto; }
+.footline > div { display: flex; flex-wrap: wrap; justify-content: center; column-gap: inherit; }
 .footline a { font-size: calc(14px * var(--type-scale)); }
 
 @media (max-width: 1160px) {
@@ -399,6 +400,8 @@ footer nav {
   .about-photo { width: min(100%, 420px); margin-inline: auto; }
   .closing p { max-width: 34em; }
   footer nav { max-width: 360px; }
+  .footline { justify-content: center; column-gap: 18px; }
+  .footline small { order: 1; width: 100%; text-align: center; }
 }
 @media (max-width: 660px) {
   .masthead { flex-wrap: wrap; height: auto; gap: 10px; padding-block: 12px; }
@@ -406,7 +409,6 @@ footer nav {
   .header-actions { width: 100%; order: 2; }
   .header-actions .button { flex: 1; font-size: calc(13px * var(--type-scale)); padding: 12px 6px; }
   .header-actions .icon { width: 17px; height: 17px; }
-  .footline { gap: 0 18px; }
 }
 @media (max-width: 560px) {
   body { font-size: calc(15px * var(--type-scale)); }
@@ -420,10 +422,8 @@ footer nav {
 @media (max-width: 370px) {
   .header-actions .button { font-size: calc(12px * var(--type-scale)); }
   .header-actions .icon { display: none; }
-  footer nav { column-gap: 12px; }
-  footer nav a { font-size: calc(12.5px * var(--type-scale)); }
-  .footline { justify-content: center; }
-  .footline small { width: 100%; text-align: center; }
+  footer nav, .footline { column-gap: 12px; }
+  footer nav a, .footline a { font-size: calc(12.5px * var(--type-scale)); }
 }
 @media (max-width: 900px) and (scripting: none) {
   .menu { display: none; }
