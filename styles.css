@@ -295,7 +295,7 @@ details p { padding: 0 5% 24px 0; font-size: calc(15px * var(--type-scale)); }
 .closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding-inline: 6%; }
 .closing .bayan-mark { width: 58px; margin: 0 auto 24px; filter: brightness(0) invert(1); }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
-.closing em { color: var(--ink); }
+.closing em { color: inherit; }
 .closing p { max-width: 36em; margin: 16px auto 28px; }
 .closing .button { background: var(--paper); color: var(--ink); }
 .closing .button:hover { background: var(--blue-light); color: var(--ink); }
