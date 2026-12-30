@@ -48,11 +48,6 @@
 }
 .principles > div:last-child { flex-grow: 1; align-content: end; padding-bottom: 24px; }
 .principles p { max-width: 26em; }
-.approach::after {
-  content: "";
-  grid-column: 1 / -1;
-  border-top: 1px solid var(--rule);
-}
 
 /* Coach introduction */
 .copy p:not(.eyebrow) { margin-top: 18px; text-wrap: pretty; }

@@ -241,17 +241,15 @@ footer a[aria-current], footer a:not(.brand):hover { color: var(--plum); text-de
   height: 100%;
   object-fit: cover;
 }
-/* Echo the sunset portrait, easing the color around Jenny’s face. */
-.sunset-tint { position: relative; isolation: isolate; }
-.sunset-tint img { filter: saturate(.85) brightness(.97); }
+/* Keep the tint light near Jenny’s face without a masked blend that can render in patches. */
+.sunset-tint { position: relative; }
+.sunset-tint img { filter: saturate(.64) brightness(.975) contrast(1.13); }
 .sunset-tint::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(165deg, #836ca78a, #b6779240 30%, #84639760 65%, #45467d89);
-  mix-blend-mode: color;
-  mask-image: radial-gradient(ellipse 24% 29% at 52% 36%, #0004 12%, black);
+  background: linear-gradient(165deg, #b13dea30, #ff4a460f 30%, #af56ff20 65%, #4852fa3b);
 }
 .portrait { aspect-ratio: 1 / 1.14; }
 .portrait img { object-position: center 30%; }
