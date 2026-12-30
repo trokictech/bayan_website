@@ -63,12 +63,12 @@
   border-top: 1px solid var(--rule);
 }
 
-/* Coach and session options */
+/* Coach introduction */
 .copy p:not(.eyebrow) { margin-top: 18px; text-wrap: pretty; }
 .copy h3, .copy > a { margin-top: 24px; }
-.sessions .copy p { margin-top: 0; max-width: 30em; }
 
 /* Guide and common questions */
+.guide > .wrap { border-top: 1px solid var(--rule); }
 .guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
 .guide-preview > img {
   position: absolute;

@@ -27,7 +27,6 @@ group: home
         <a href="#approach">The Simply Bayan approach</a>
         <a href="#jenny">Meet Jenny</a>
         <a href="#testimonials">Client stories</a>
-        <a href="#sessions">Sessions &amp; pricing</a>
         <a href="#guide">Free guide</a>
         <a href="#questions">Common questions</a>
       </div>
@@ -79,19 +78,8 @@ group: home
 
 {% include testimonials.html %}
 
-<section class="wrap section split sessions" id="sessions" aria-labelledby="pricing">
-  <div>
-    <p class="eyebrow">Coaching &amp; pricing</p>
-    <h2 id="pricing">Working <em>together.</em></h2>
-  </div>
-  <div class="copy">
-    <p>Each session is a private hour with me on Zoom. Individual sessions are ${{ site.data.offers.heart.price }} USD, with three- and six-session packages available.</p>
-    <a class="text-link" href="{{ site.data.navigation.links.pricing.url }}">Explore coaching &amp; pricing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-  </div>
-</section>
-
-<section class="section highlight guide" id="guide" aria-labelledby="read">
-  <div class="wrap split">
+<section class="highlight guide" id="guide" aria-labelledby="read">
+  <div class="wrap section split">
     <div class="copy">
       <p class="eyebrow">Free guide · 8-page PDF</p>
       <h2 id="read">{% include guide-title.html %}</h2>

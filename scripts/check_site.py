@@ -101,6 +101,11 @@ def check(output):
             page.errors.append("incorrect redirect or fallback")
         if ('data-stories=' in html) != (url == "/index.html"):
             page.errors.append("only the homepage should have the story carousel")
+        if url == "/index.html":
+            if page.ids & {"sessions", "pricing"}:
+                page.errors.append("unexpected homepage pricing section")
+            if "/coaching-for-women/#pricing" not in page.links:
+                page.errors.append("missing homepage link to coaching prices")
         if url == "/coaching-for-women/index.html":
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
             if not pricing or f'href="{PREPAID_BOOKING}"' not in pricing[0].rpartition("</article>")[2]:
