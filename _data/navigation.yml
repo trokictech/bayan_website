@@ -1,6 +1,6 @@
 primary: [about, pricing, resources]
-footer: [about, pricing, resources]
-connect: [contact, discovery]
+footer: [about, pricing, resources, discovery]
+connect: [contact]
 legal: [privacy, terms]
 links:
   about:        { label: Meet Jenny, url: /about/ }
