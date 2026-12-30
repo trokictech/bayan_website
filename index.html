@@ -51,14 +51,9 @@ group: home
     <p>I’m here to think with you. Coaching is not religious instruction or counseling.</p>
   </div>
   <div class="principles">
-    <svg class="symbols" aria-hidden="true">
-      <symbol id="sprout" viewBox="0 0 24 24">
-        <path d="M5 21h14m-7 0c2-5-2-7 1-12M12 14C6 15 3 12 3 8c5 0 8 2 9 6Zm1-5c0-4 3-7 8-7-1 5-3 7-8 7Z"/>
-      </symbol>
-    </svg>
     {% for step in site.data.method %}
       <div>
-        <svg class="icon" aria-hidden="true"><use href="#sprout"/></svg>
+        <span class="bayan-mark" aria-hidden="true"></span>
         <h3>{{ step.title | escape }}</h3>
         <p>{{ step.text | escape }}</p>
       </div>
