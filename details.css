@@ -6,7 +6,7 @@
   gap: 11px;
   min-height: 44px;
   color: var(--blue);
-  font-size: clamp(16px, 1.25vw, 18px);
+  font-size: calc(clamp(16px, 1.25vw, 18px) * var(--type-scale));
   font-weight: 700;
   text-decoration-thickness: 1px;
 }
@@ -39,19 +39,19 @@
   padding: 0 12px 0 30px;
   overflow-y: auto;
   list-style: decimal-leading-zero;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
 }
 .policy-index a { display: block; padding: 7px 0 7px 6px; text-decoration: none; }
 .policy-index a:hover { text-decoration: underline; }
 .policy-index a:focus-visible { outline-offset: -2px; }
 .policy-layout li::marker { color: var(--plum); }
 .policy-text { overflow-wrap: anywhere; }
-.inner .policy-text h2 { font-size: clamp(23px, 2.15vw, 30px); line-height: 1.12; margin-bottom: 19px; }
+.inner .policy-text h2 { font-size: calc(clamp(23px, 2.15vw, 30px) * var(--type-scale)); line-height: 1.12; margin-bottom: 19px; }
 .policy-text h2 span {
   display: block;
   margin-bottom: 12px;
-  font: 750 14px/1.4 var(--sans);
-  color: var(--plum);
+  font: 750 calc(14px * var(--type-scale))/1.4 var(--sans);
+  color: var(--teal);
   letter-spacing: .12em;
 }
 .policy-text section {
@@ -76,6 +76,6 @@
   .contact-photo { width: min(90%, 380px); }
 }
 @media (max-width: 560px) {
-  .policy-layout .eyebrow { font-size: 10px; }
+  .policy-layout .eyebrow { font-size: calc(10px * var(--type-scale)); }
   .policy-text .actions { gap: 14px 24px; }
 }
