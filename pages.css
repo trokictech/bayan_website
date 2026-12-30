@@ -5,6 +5,8 @@
 .story-copy .note { color: var(--blue); }
 .story-copy > .text-link { margin-top: 24px; }
 .story-copy h3 { margin-top: 28px; }
+#in-session .split { align-items: baseline; }
+#in-session .principles h3 { align-self: baseline; }
 .spread .portrait img {
   object-position: center 35%;
   transform: scale(1.7);
