@@ -8,10 +8,7 @@
 </div>
 <div>
   <details>
-    {% if kind == 'remaining' %}
-      <summary>How many sessions do I have left?</summary>
-      <p>If you’re unsure, <a href="/contact/">contact me</a> with your order details. I can help you check your remaining sessions before you choose a time.</p>
-    {% elsif offer.count == 1 %}
+    {% if offer.count == 1 %}
       <summary>Do I need to buy more sessions?</summary>
       <p>No. You can book one session without committing to a package.</p>
     {% else %}
@@ -19,30 +16,13 @@
       <p>Choose your first session time during checkout. If you’ve already started your package, <a href="{{ remaining_url }}">book a remaining coaching session</a>. Package sessions do not expire.</p>
     {% endif %}
   </details>
-  <details>
-    <summary>Can I change my booking?</summary>
-    {% if kind == 'remaining' %}
-      <p>You can reschedule at least {{ site.data.policy.reschedule_hours }} hours before your session. Cancellations or rescheduling within {{ site.data.policy.reschedule_hours }} hours of the scheduled start are non-refundable and the booked session is forfeited.</p>
-    {% else %}
-      <p>Reschedule free of charge up to {{ site.data.policy.reschedule_hours }} hours before your session. Cancellations or changes within {{ site.data.policy.reschedule_hours }} hours forfeit the session and are non-refundable. Emergencies are considered with care.</p>
-    {% endif %}
-  </details>
-  <details>
-    <summary>What if I’m running late?</summary>
-    {% if kind == 'remaining' %}
-      <p>There is a {{ site.data.policy.grace_minutes }}-minute grace period for late arrival; the session still ends at its originally scheduled time. If you arrive more than {{ site.data.policy.grace_minutes }} minutes late or miss the session, it is forfeited and non-refundable. Emergency cases will be evaluated accordingly.</p>
-    {% else %}
-      <p>If you're running late, I'll hold our time for {{ site.data.policy.grace_minutes }} minutes, and we'll finish at the scheduled time. If you arrive more than {{ site.data.policy.grace_minutes }} minutes late or miss the session, it is forfeited and non-refundable.</p>
-    {% endif %}
-  </details>
-  <details>
-    {% if offer.count == 1 %}
+  {% if offer.count == 1 %}
+    <details>
       <summary>How does coaching differ from therapy?</summary>
       <p>{{ coaching_scope }}</p>
-    {% else %}
-      <summary>Can I get a refund for unused sessions?</summary>
-      <p>To request a refund for unused package sessions, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> with your order details within {{ site.data.policy.refund_days }} days of purchase. Used and forfeited sessions are excluded. Cancelling an appointment does not automatically issue a refund.</p>
-    {% endif %}
-  </details>
-  <a class="text-link" href="/terms/">Read booking and refund terms <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </details>
+    {% include booking-policies.html %}
+  {% else %}
+    {% include booking-policies.html package=true %}
+  {% endif %}
 </div>

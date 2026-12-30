@@ -1,0 +1,15 @@
+<details>
+  <summary>Can I change my booking?</summary>
+  <p>You can reschedule for free with at least {{ site.data.policy.reschedule_hours }} hours’ notice. If you cancel or reschedule within {{ site.data.policy.reschedule_hours }} hours, you forfeit the appointment. Emergencies are considered with care.</p>
+</details>
+<details>
+  <summary>What if I’m running late?</summary>
+  <p>I’ll hold your time for {{ site.data.policy.grace_minutes }} minutes. We’ll still finish at the scheduled time. If you arrive later or miss the appointment, you forfeit it. Emergencies are considered with care.</p>
+</details>
+{% if include.package %}
+  <details>
+    <summary>Can I get a refund for unused sessions?</summary>
+    <p>To request a refund for unused package sessions, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> with your order details within {{ site.data.policy.refund_days }} days of purchase. Used and forfeited sessions are excluded. Cancelling an appointment does not automatically issue a refund.</p>
+  </details>
+{% endif %}
+<a class="text-link" href="/terms/">Read booking and refund terms <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>

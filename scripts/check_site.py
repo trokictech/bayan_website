@@ -8,6 +8,13 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 
+BOOKING_REDIRECTS = {
+    "/discovery/": "/booking/#discovery",
+    "/product/free-30-minute-discovery-session/": "/booking/#discovery",
+    "/product/book-a-remaining-coaching-session/": "/booking/#returning",
+}
+
+
 def files(root):
     for folder, dirs, names in os.walk(root):
         dirs[:] = [d for d in dirs if not d.startswith((".", "_"))
@@ -79,25 +86,31 @@ def check(output):
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
             page.errors.append("expected one menu and one booking button in the header")
-        if any(link.startswith("/product/free-30-minute-discovery-session/") for link in page.links):
-            page.errors.append("link to legacy free call page")
+        if any(urlsplit(link).path in BOOKING_REDIRECTS and not urlsplit(link).netloc for link in page.links):
+            page.errors.append("link to a retired booking page")
+        redirect = BOOKING_REDIRECTS.get(url.removesuffix("index.html"))
+        if redirect and (f'content="0; url={redirect}"' not in html or redirect not in page.links):
+            page.errors.append("incorrect booking redirect or fallback")
+        if url == "/booking/index.html":
+            for option, endpoint in (("discovery", "/discovery#discovery-book"),
+                                     ("returning", "/product/book-a-remaining-coaching-session")):
+                section = re.search(rf'<section id="{option}".*?</section>', html, re.S)
+                if not section or f'href="https://simplybayan.com{endpoint}"' not in section[0]:
+                    page.errors.append(f"missing {option} calendar")
+            if "https://simplybayan.com/discovery#discovery-request" not in page.links:
+                page.errors.append("missing discovery time request")
         if url.startswith("/resources/") and url != "/resources/index.html":
             if html.count('class="reading-suggestion"') != 1:
                 page.errors.append("expected one related article")
-        discovery = url in {"/discovery/index.html", "/product/free-30-minute-discovery-session/index.html"}
         for tag, marker in (("header", "masthead"), ("footer", "wrap")):
             matches = re.findall(rf"<{tag}\b[^>]*\b{marker}\b.*?</{tag}>", html, re.S)
             if len(matches) != 1:
                 page.errors.append(f"expected one shared {tag}")
                 continue
             markup = re.sub(r'\s+aria-current="[^"]+"', "", matches[0])
-            if tag == "header" and discovery:
-                # The discovery header goes straight to the same scheduler as the booking card.
-                scheduler = re.search(r'class="booking-summary".*?<a class="button" href="([^"]+)"', html, re.S)
-                if not scheduler or not scheduler[1].startswith("https://") or f'href="{scheduler[1]}"' not in markup:
-                    page.errors.append("discovery header must point to the scheduler")
-                else:
-                    markup = markup.replace(scheduler[1], "/discovery/").replace("Choose a time", "Book a free call")
+            booking_link = "/booking/#discovery" if tag == "header" else "/booking/"
+            if f'href="{booking_link}"' not in markup:
+                page.errors.append(f"missing shared booking link in {tag}")
             markup = " ".join(markup.split())
             if markup != shared.setdefault(tag, markup):
                 page.errors.append(f"inconsistent {tag}")

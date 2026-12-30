@@ -22,7 +22,33 @@
 .session-intro .lead { max-width: 29em; }
 .session-intro .lead + p { margin-block: 14px 24px; max-width: 32em; text-wrap: pretty; }
 
-/* Discovery calls and coaching appointments */
+/* Shared appointment choices */
+.booking-links a:first-child { display: none; }
+.booking-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: var(--section-gap) 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.booking-options section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: var(--section-gap);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 22rem;
+}
+.booking-options section:target { border-top-color: var(--plum); }
+.booking-options section:first-child { padding-right: 9%; }
+.booking-options section + section { padding-left: 9%; border-left: 1px solid var(--rule); }
+.booking-options .eyebrow { margin-bottom: 14px; }
+.booking-options h2 { font-size: clamp(34px, 3.25vw, 48px); }
+.booking-options .call-details { margin-top: 10px; font-size: 15px; }
+.booking-options p:not([class]) { margin: 20px 0 28px; max-width: 31em; text-wrap: pretty; }
+.booking-options .button { margin-top: auto; }
+.booking-options .note { margin-top: 12px; }
+
+/* Paid coaching appointments */
 .booking-main { padding-block: 26px var(--section-space); }
 .booking-back { margin-bottom: clamp(32px, 4vw, 64px); }
 .booking-back .icon { transform: rotate(180deg); }
@@ -68,6 +94,7 @@
 .booking-notes h2 { max-width: 12em; }
 .booking-notes > div > p:not(.eyebrow) { margin-top: 18px; max-width: 24em; }
 .booking-notes .text-link { margin-top: 12px; }
+.booking-coach .text-link { margin-top: 0; }
 .booking-notes details p { text-wrap: pretty; }
 .booking-main .text-link, .booking-notes .text-link { max-width: 100%; }
 .booking-main .text-link { font-size: 14px; }
@@ -82,6 +109,14 @@
 @media (max-width: 800px) {
   .session-heading, .booking-body { grid-template-columns: 1fr; }
   .session-heading { gap: 14px; }
+  .booking-links { gap: 4px 20px; }
+  .booking-links a:first-child { display: inline-flex; }
+  .booking-options { grid-template-columns: 1fr; margin-top: 20px; }
+  .booking-options section:first-child { padding-right: 0; }
+  .booking-options section + section { padding-left: 0; border-left: 0; scroll-margin-top: 0; }
+  .booking-options .call-details { font-size: 14px; gap: 8px; flex-wrap: wrap; }
+  .booking-options p:not([class]) { margin-block: 14px 20px; }
+  .booking-options .button { padding-inline: 18px; }
   .session-existing { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; border: 0; padding: 0; }
   .session-intro .photo-arch { aspect-ratio: 1.8; }
   .booking-main { padding-top: 12px; }
@@ -95,6 +130,7 @@
 @media (max-width: 560px) {
   .session-choices { padding-top: 28px; }
   .session-heading .eyebrow { margin-bottom: 14px; }
+  .booking-links { justify-content: space-between; gap: 4px 10px; }
   .session-existing { font-size: 14px; }
   .session-choices .price { margin-block: 8px; }
   .session-intro .button { padding-inline: 16px; }

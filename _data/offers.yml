@@ -42,11 +42,11 @@ rooted:
 
 # Existing clients and introductory calls have no new charge.
 remaining:
-  url: /product/book-a-remaining-coaching-session/
+  url: /booking/#returning
   checkout: /product/book-a-remaining-coaching-session
 
 discovery:
-  url: /discovery/
+  url: /booking/#discovery
   checkout: /discovery#discovery-book
   request: /discovery#discovery-request
   lead: What’s one thing you wish felt a little easier right now?

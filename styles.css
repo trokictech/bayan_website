@@ -335,13 +335,7 @@ footer .eyebrow { margin-bottom: 11px; }
 }
 .footline small { margin-right: auto; }
 footer .brand img { width: 172px; max-width: 100%; }
-footer a, footer summary { font-size: 14px; min-height: 38px; }
-footer details { border: 0; }
-footer summary { padding-block: 6px; gap: 8px; font-weight: 600; line-height: 1.45; }
-footer summary::after { font-size: 20px; }
-footer summary:hover, footer details[open] summary { color: var(--plum); }
-footer details > div { padding-left: 12px; border-left: 1px solid var(--rule); }
-footer details a { padding-block: 6px; }
+footer a { font-size: 14px; min-height: 38px; }
 
 @media (max-width: 1160px) {
   .wrap { width: 89%; }

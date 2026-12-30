@@ -21,7 +21,7 @@ For an editorial page, update the `hero` fields and body in its own file. Both c
 
 For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Faith & Mindset links directly to `/resources/#articles`. Keep existing section order stable where other pages link to numbered sections.
 
-Send visitors to `/discovery/` for free calls. The previous product URL still uses the same discovery offer for bookmarked links. Both pages take visitors directly to the live scheduler from the header and the booking card.
+Use `/booking/` for the shared booking page. The discovery and remaining offers in `_data/offers.yml` link to `#discovery` and `#returning` on that page. The old `/discovery/` and two appointment product URLs redirect there for existing bookmarks. The two calendars and the discovery call time request still use the live Simply Bayan service. The three paid offers use `_layouts/booking.html` for checkout.
 
 ## Check locally
 

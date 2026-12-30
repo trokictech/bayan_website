@@ -1,0 +1,47 @@
+---
+layout: default
+group: booking
+title: "Book a discovery call or coaching session | Simply Bayan"
+description: "Meet Jenny for a free 30-minute discovery call or use your existing coaching package to book a 60-minute session on Zoom."
+---
+{% assign discovery = site.data.offers.discovery %}
+{% assign remaining = site.data.offers.remaining %}
+{% assign host = site.live_url | split: '//' | last %}
+
+<section class="wrap session-choices" aria-labelledby="booking-title">
+  <div class="session-heading">
+    <div>
+      <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>One-to-one on Zoom</p>
+      <h1 id="booking-title">Book time <em>with Jenny.</em></h1>
+    </div>
+    <div class="actions booking-links">
+      <a class="text-link" href="#returning">Returning clients <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="text-link" href="/sessions/">See pricing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+  <div class="booking-options">
+    <section id="discovery" aria-labelledby="discovery-title">
+      <p class="eyebrow">New clients</p>
+      <h2 id="discovery-title">Free discovery call</h2>
+      <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>30 minutes <i></i> No obligation</p>
+      <p>{{ discovery.lead | escape }} {{ discovery.intro | escape }}</p>
+      <a class="button" href="{{ site.live_url }}{{ discovery.checkout }}">Choose a call time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p class="note">No payment details required.</p>
+    </section>
+    <section id="returning" aria-labelledby="returning-title">
+      <p class="eyebrow">Returning clients</p>
+      <h2 id="returning-title">Your next session</h2>
+      <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>60 minutes <i></i> Part of your package</p>
+      <p>Use a session you’ve already paid for in {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }}. We’ll pick up where we left off. Your remaining sessions don’t expire.</p>
+      <a class="button" href="{{ site.live_url }}{{ remaining.checkout }}">Choose a session time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p class="note">No additional payment required.</p>
+    </section>
+  </div>
+  <p class="note">Both calendars open on {{ host }}. Choose a time in your time zone and confirm your booking to receive your Zoom link by email.</p>
+</section>
+
+{% include testimonials.html id="sara" %}
+
+<section class="wrap section split booking-notes" aria-labelledby="booking-info">
+  {% include booking-discovery.html %}
+</section>

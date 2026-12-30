@@ -10,6 +10,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  {% if page.layout == 'booking-redirect' %}
+    {% assign destination = site.data.offers[page.offer].url %}
+    <script>
+      const booking = new URL({{ destination | jsonify }}, location.origin);
+      booking.search = location.search;
+      if (location.hash === '#booking-info') booking.hash = location.hash;
+      location.replace(booking);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url={{ destination }}"></noscript>
+  {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="{{ site.robots }}">
   <title>{{ page.title | escape }}</title>

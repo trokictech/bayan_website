@@ -9,8 +9,7 @@ links:
   approach:     { label: My approach, url: /approach/ }
   contact:      { label: Contact Jenny, url: /contact/ }
   coaching:     { label: Coaching for women, url: /coaching-for-women/ }
-  discovery:    { label: Free discovery call, offer: discovery }
-  remaining:    { label: Book another session, offer: remaining }
+  booking:      { label: Book a call or session, url: /booking/ }
   faith:        { label: Faith & mindset, url: /faith-mindset/ }
   privacy:      { label: Privacy, url: /privacy/ }
   terms:        { label: Booking terms, url: /terms/ }
@@ -18,10 +17,7 @@ footer:
   - heading: Simply Bayan
     links: [about, approach, faith, contact]
   - heading: Coaching
-    links: [coaching, sessions]
-    submenu:
-      label: Book a call or session
-      links: [discovery, remaining]
+    links: [coaching, sessions, booking]
   - heading: Resources
     links: [articles, guide, questions]
 legal: [privacy, terms]
