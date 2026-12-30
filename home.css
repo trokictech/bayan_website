@@ -26,7 +26,7 @@
 .approach-mark span {
   width: 74px;
   aspect-ratio: 124 / 97;
-  background: url("assets/simply-bayan-mark.svg?v=2") no-repeat center / contain;
+  background: url("assets/simply-bayan-mark.svg?v=3") no-repeat center / contain;
 }
 .approach h2 { margin-bottom: 24px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }

@@ -13,9 +13,16 @@ layout: null
     {% include_relative simply-bayan-mark.svg %}
   </svg>
 
-  <rect width="1224" height="14" fill="url(#webJ2mark)"/>
+  <defs>
+    <linearGradient id="guide-band" x1="4%" y1="72%" x2="95%" y2="35%">
+      <stop offset="0%" stop-color="#825583"/>
+      <stop offset="50%" stop-color="#3D416E"/>
+      <stop offset="100%" stop-color="#174E78"/>
+    </linearGradient>
+  </defs>
+  <rect width="1224" height="14" fill="url(#guide-band)"/>
   <svg y="380" width="1224" height="660" overflow="hidden">
-    <rect width="1224" height="660" fill="url(#webJ2mark)"/>
+    <rect width="1224" height="660" fill="url(#guide-band)"/>
     <g fill="white" fill-opacity=".065">
       <circle cx="1084" cy="80" r="300"/>
       <circle cx="140" cy="620" r="220"/>
