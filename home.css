@@ -38,30 +38,27 @@
 .approach-copy .meaning p { margin-top: 0; }
 .meaning a { white-space: nowrap; font-weight: 650; text-decoration-thickness: 1px; }
 .meaning bdi { color: var(--plum); font: 1.4em/1 Georgia, serif; margin-inline: .12em; }
-.principles { display: grid; }
+.principles { display: flex; flex-direction: column; }
 .principles > div {
   display: grid;
+  flex-grow: 2;
   grid-template-columns: auto 1fr;
   align-content: center;
   gap: 12px 22px;
   border-top: 1px solid var(--rule);
   padding-block: 24px;
 }
+/* Share the extra space equally on either side of each divider. */
+.principles > div:first-of-type { flex-grow: 1; align-content: start; padding-top: 40px; }
+.principles > div:last-child { flex-grow: 1; align-content: end; }
 .principles > div .icon { color: var(--plum); width: 24px; height: 24px; margin-top: 3px; }
 .principles p { grid-column: 2; max-width: 26em; font-size: 16px; text-wrap: pretty; }
-.foundation {
+.approach-action {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--section-gap);
   border-top: 1px solid var(--rule);
-  padding-top: 25px;
-  text-wrap: balance;
+  padding-top: 18px;
+  text-align: center;
 }
-.foundation strong { color: var(--ink); }
-.foundation p + p { margin-top: 8px; }
-.foundation .text-link { flex-shrink: 0; }
 
 /* Coach and session options */
 .copy p:not(.eyebrow) { margin-top: 18px; }
@@ -143,7 +140,7 @@
   .section-nav details a:hover { color: var(--plum); }
   .approach-mark .bayan-mark { width: 56px; }
   .principles > div { column-gap: 14px; }
-  .foundation { flex-direction: column; align-items: start; gap: 12px; text-wrap: pretty; }
+  .principles > div:first-of-type { padding-top: 24px; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
   .intro .actions { gap: 24px; margin-top: 24px; }
