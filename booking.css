@@ -28,7 +28,7 @@
 #request-time { scroll-margin-top: 9rem; }
 .booking-notes { align-items: start; }
 .booking-notes h2 { max-width: 12em; }
-.booking-notes .text-link { margin-top: 18px; }
+.booking-notes details + .text-link { margin-top: 18px; }
 .booking-notes details p { text-wrap: pretty; }
 
 @media (max-width: 1100px) {

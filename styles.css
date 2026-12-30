@@ -279,6 +279,13 @@ footer a[aria-current], footer a:not(.brand):hover { color: var(--plum); text-de
 .price span, .note { font: 500 14px/1.7 var(--sans); letter-spacing: normal; }
 
 /* Common questions */
+.faq-contact h3 {
+  margin-top: 28px;
+  font: 650 1em/1.5 var(--sans);
+  letter-spacing: normal;
+}
+.faq-contact p { margin: 6px 0; }
+.faq-contact p a { display: inline-block; }
 details { border-block-end: 1px solid var(--rule); }
 details:first-child { border-block-start: 1px solid var(--rule); }
 summary {
