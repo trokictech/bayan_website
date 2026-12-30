@@ -118,10 +118,9 @@ function showCheckout(array $plan): void
 {
     $count = $plan['count'];
     ?>
-    <section class="chooser" id="checkout" aria-labelledby="checkout-title">
-      <p class="eyebrow">Preview checkout</p>
-      <h2 id="checkout-title"><?= packageName($count) ?></h2>
-      <p><strong>$<?= PLANS[$count][1] ?> USD</strong> · 60 minutes per session</p>
+    <section id="checkout">
+      <h2 id="purchase-title" tabindex="-1"><?= h(PLANS[$count][0]) ?></h2>
+      <p><strong><?= $count ?> <?= $count === 1 ? 'session' : 'sessions' ?> · $<?= PLANS[$count][1] ?> USD</strong></p>
       <p class="note">Simulate payment to activate your package immediately. No card is needed and you won’t be charged.</p>
       <div class="choices">
         <?php actionButton('simulate_payment', 'Simulate payment', $plan['id'], 0, 'button'); ?>
@@ -176,7 +175,7 @@ function showTimes(array $slots, int $available): void
     ?>
     <h2 id="schedule">Schedule a session</h2>
     <?php if (!$available): ?>
-      <p class="note">You have no sessions available to book. <a href="/?view=add">Add sessions</a> to book a time.</p>
+      <p class="note">You have no sessions available to book. <a href="#add-sessions" aria-haspopup="dialog">Add sessions</a> to book a time.</p>
     <?php endif ?>
     <?php if (!$slots): ?>
       <p class="note">There are no open times right now. <a href="mailto:<?= COACH ?>">Ask Jenny about availability</a>.</p>
@@ -258,24 +257,20 @@ function bookingRows(array $bookings, int $client): void
     <?php endforeach;
 }
 
-function purchaseView(PDO $db, array $user, int $choice): void
+function purchaseDialog(array $plans, int $choice, bool $open, string $error): void
 {
-    $plans = plansFor($db, $user['id']);
     $pending = array_search('pending', array_column($plans, 'status'), true);
     ?>
-    <div class="wash">
-      <div class="wrap intro">
-        <a class="text-link" href="/">← Back to my sessions</a>
-        <h1>Add <em>sessions.</em></h1>
-      </div>
-    </div>
-    <div class="wrap dashboard">
+    <dialog id="add-sessions" class="chooser" aria-labelledby="purchase-title"<?= $open ? ' open' : '' ?>>
+      <a href="#my-sessions" class="close-purchase" aria-label="Close dialog">×</a>
+      <p class="eyebrow">Preview checkout</p>
+      <p role="alert" class="notice"<?= $error ? '' : ' hidden' ?>><?= h($error) ?></p>
       <?php if ($pending !== false): ?>
         <?php showCheckout($plans[$pending]); ?>
       <?php else: ?>
-        <section class="chooser">
-          <h2>How many sessions would you like?</h2>
-          <p class="note">Each session lasts 60 minutes. You can review your selection before simulating payment.</p>
+        <section>
+          <h2 id="purchase-title" tabindex="-1">Add <em>sessions.</em></h2>
+          <p class="note">Each session lasts 60 minutes. No payment will be taken.</p>
           <?php formStart('checkout', 'choices'); ?>
             <?php foreach (PLANS as $count => [$name, $price]): ?>
               <label><input type="radio" name="plan" value="<?= $count ?>" <?= $choice === $count ? 'checked' : '' ?> required>
@@ -286,22 +281,23 @@ function purchaseView(PDO $db, array $user, int $choice): void
           </form>
         </section>
       <?php endif ?>
-    </div>
+    </dialog>
+    <script src="/portal.js?v=<?= filemtime(__DIR__ . '/portal.js') ?>" defer></script>
     <?php
 }
 
-function clientView(PDO $db, array $user): void
+function clientView(PDO $db, array $user, int $choice, bool $open, string $error): void
 {
     $id = $user['id'];
     $plans = plansFor($db, $id);
     $balance = balance($db, $id);
     ?>
-    <div class="wash">
+    <div class="wash" id="my-sessions">
       <div class="wrap intro overview">
         <p class="eyebrow">Client preview · <?= h($user['name']) ?></p>
         <div class="session-heading">
           <h1>My <em>sessions.</em></h1>
-          <a class="button returning-client" href="/?view=add"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
+          <a class="button returning-client" href="#add-sessions" aria-haspopup="dialog"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
         </div>
         <p class="note">Preview only. No charges or bookings on Jenny’s live calendar.</p>
         <?php showBalance($balance); ?>
@@ -311,7 +307,7 @@ function clientView(PDO $db, array $user): void
       <section><?php showTimes(openSlots($db), $balance['available']); ?></section>
       <div class="records">
         <section><?php showBookings(bookingsFor($db, $id)); ?></section>
-        <section>
+        <section id="purchases">
           <?php showPackages($plans); ?>
           <?php if (!$plans): ?>
             <details class="remove"><summary>Remove this empty account</summary>
@@ -323,6 +319,7 @@ function clientView(PDO $db, array $user): void
       </div>
     </div>
     <?php
+    purchaseDialog($plans, $choice, $open, $error);
 }
 
 function coachView(PDO $db, int $client): void

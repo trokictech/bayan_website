@@ -129,6 +129,8 @@ if ($user) {
 }
 $notice = $_SESSION['notice'] ?? '';
 $recovery = $_SESSION['recovery'] ?? '';
+$openPurchase = ($user['role'] ?? '') === 'client'
+    && (isset(PLANS[$plan]) || in_array($screen, ['add', 'checkout', 'simulate_payment', 'cancel_checkout'], true));
 unset($_SESSION['notice'], $_SESSION['recovery']);
 ?>
 <!doctype html>
@@ -154,10 +156,10 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   </nav>
 </header>
 <main>
-  <?php if ($error): ?><p role="alert" class="wrap notice"><?= h($error) ?></p><?php endif ?>
+  <?php if ($error && !$openPurchase): ?><p role="alert" class="wrap notice"><?= h($error) ?></p><?php endif ?>
   <?php if ($notice): ?><p role="status" class="wrap notice"><?= h($notice) ?></p><?php endif ?>
   <?php if ($recovery): ?>
-    <div class="wrap notice"><strong>Save your recovery code now.</strong> You’ll need it if you forget your password. It’s shown only once.
+    <div class="wrap notice" id="recovery"><strong>Save your recovery code now.</strong> You’ll need it if you forget your password. It’s shown only once.
       <code><?= h($recovery) ?></code>
     </div>
   <?php endif ?>
@@ -166,10 +168,8 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
       signIn(is_string($screen) ? $screen : 'login', $plan);
   } elseif ($user['role'] === 'coach') {
       coachView($db, $clientId);
-  } elseif (isset(PLANS[$plan]) || in_array($screen, ['add', 'checkout', 'simulate_payment', 'cancel_checkout'], true)) {
-      purchaseView($db, $user, $plan);
   } else {
-      clientView($db, $user);
+      clientView($db, $user, $plan, $openPurchase, $openPurchase ? $error : '');
   }
   ?>
 </main>

@@ -114,10 +114,51 @@ input:not([type=radio]) {
 .day input:focus-visible + span { outline: 3px solid var(--deep-plum); outline-offset: 1px; }
 .day input:disabled + span { color: var(--text); background: transparent; border-color: var(--rule); }
 .day input:disabled { cursor: default; }
-.intro .text-link + h1 { margin-top: 18px; }
-.chooser p { margin-block: 6px 18px; }
+html:has(.chooser:modal) { overflow: hidden; }
+.chooser {
+  width: min(92vw, 500px);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  color: var(--text);
+}
+.chooser::backdrop { background: #14284099; }
+.chooser:target:not([open]) { display: block; position: fixed; inset: 0; overflow: auto; }
+#my-sessions:target ~ .chooser:not(:modal) { display: none; }
+.close-purchase {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+  text-decoration: none;
+  font: 400 1.6rem/1 var(--sans);
+}
+.chooser .eyebrow { margin: 0 38px 14px 0; }
+.chooser h2 { font-size: clamp(28px, 5vw, 36px); outline: none; }
+.chooser section p { margin-block: 8px 18px; }
+.chooser .notice { width: 100%; }
+.chooser[aria-busy] { cursor: wait; }
+.chooser[aria-busy] > * { pointer-events: none; }
 .choices { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.choices label { display: flex; align-items: center; gap: 12px; flex: 1 1 190px; font-weight: 450; cursor: pointer; }
+form.choices { display: grid; gap: 10px; }
+form.choices button { margin-top: 10px; }
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-weight: 450;
+  cursor: pointer;
+}
+.choices label:has(:checked) { border-color: var(--teal); background: #edf6f5; }
+.choices label:hover { border-color: var(--teal); }
 .choices input { flex: none; accent-color: var(--teal); width: 18px; height: 18px; margin: 0; }
 .remove { font-size: .86rem; margin-top: 28px; }
 .remove summary { cursor: pointer; }

@@ -55,7 +55,26 @@ class Browser:
             assert f'<dd id="{key}">{value}</dd>' in html, f"Expected {value} {key}"
 
 
+ADD_SESSIONS = re.compile(r'<dialog\b([^>]*)>(.*?)</dialog>', re.S)
+
+
+def checkout_dialog(html, *, opened):
+    dialogs = ADD_SESSIONS.findall(html)
+    assert len(dialogs) == 1, "Expected a single checkout dialog"
+    attrs, body = dialogs[0]
+    assert 'id="add-sessions"' in attrs
+    assert bool(re.search(r'\sopen(?:\s|=|$)', attrs)) == opened
+    page = ADD_SESSIONS.sub("", html)
+    assert 'id="available"' in page and 'href="#add-sessions"' in page
+    assert 'name="plan"' not in page and "Review package" not in page
+    assert 'value="simulate_payment"' not in page and 'value="cancel_checkout"' not in page
+    token = re.search(r'name="csrf" value="([^"]+)"', page)[1]
+    assert f'name="csrf" value="{token}"' in body
+    return body
+
+
 def section(html, title):
+    html = ADD_SESSIONS.sub("", html)
     blocks = re.split(r"<h2\b[^>]*>", html)[1:]
     for block in blocks:
         heading, body = block.split("</h2>", 1)
@@ -66,13 +85,14 @@ def section(html, title):
 
 def check_dashboard(client, has_package):
     html = client.visit()
-    assert "Review package" not in html and 'name="plan"' not in html
-    assert ("Add more sessions" if has_package else "Add sessions") in html
-    choices = client.visit("/?view=add")
+    assert "Review package" in checkout_dialog(html, opened=False)
+    label = "Add more sessions" if has_package else "Add sessions"
+    assert re.search(r'<a\b[^>]*href="#add-sessions"[^>]*>[^<]*' + label, html)
+    choices = checkout_dialog(client.visit("/?view=add"), opened=True)
     assert "Review package" in choices and 'name="action" value="checkout"' in choices
     for count in (1, 3, 6):
         assert f'name="plan" value="{count}"' in choices
-    selected = client.visit("/?plan=3")
+    selected = checkout_dialog(client.visit("/?plan=3"), opened=True)
     assert "Review package" in selected
     assert re.search(r'<input\b[^>]*name="plan" value="3"[^>]*\bchecked\b', selected)
 
@@ -93,7 +113,8 @@ def check(url, code, db):
     first.post("register", **dict(client, age=""), expected=invalid)
     first.post("register", **dict(client, email="Jenny@simplybayan.com"), expected=invalid)
     registered = first.post("register", **client, plan=3, role="coach")
-    assert 'Simulate payment' in registered and '$255 USD' in registered
+    checkout = checkout_dialog(registered, opened=True)
+    assert 'Simulate payment' in checkout and '$255 USD' in checkout
     recovery = re.search(r"<code>([0-9a-f]+)</code>", registered)[1]
     assert recovery not in first.visit()
     assert 'name="age"' not in registered
@@ -117,6 +138,7 @@ def check(url, code, db):
     coach.post("simulate_payment", id=1, expected=(403,))
     coach.post("cancel_checkout", id=1, expected=(403,))
     paid = first.post("simulate_payment", id=1, plan=6, amount=1)
+    assert "Review package" in checkout_dialog(paid, opened=False)
     assert 'Your package is active' in paid and '$255 USD' in paid
     assert 'Simulate payment' not in paid and 'Simulated payment' in paid
     assert "$255 USD" in section(paid, "Purchase history")
@@ -138,7 +160,8 @@ def check(url, code, db):
     first.post("book", id=1)
     first.balance(3, 1, 2)
     assert "Cancel session" in section(first.visit(), "Upcoming sessions")
-    second.post("checkout", plan=1)
+    review = checkout_dialog(second.post("checkout", plan=1), opened=True)
+    assert 'Simulate payment' in review and '$95 USD' in review
     second.balance(0, 0, 0)
     second.post("simulate_payment", id=2)
     second.balance(1, 0, 1)
@@ -168,7 +191,8 @@ def check(url, code, db):
     assert "Completed" not in section(completed, "Upcoming sessions")
     assert "Completed" in section(completed, "Session history")
     second.post("checkout", plan=6)
-    second.post("cancel_checkout", id=3)
+    closed = second.post("cancel_checkout", id=3)
+    assert "Review package" in checkout_dialog(closed, opened=False)
     second.post("simulate_payment", id=3, expected=invalid)
     second.balance(1, 0, 0, completed=1)
     purchases = section(second.visit(), "Purchase history")
@@ -189,7 +213,8 @@ def check(url, code, db):
     assert 'id="available"' not in first.visit()
     first.post("recover", email=client["email"], code=recovery, password=password, expected=invalid)
     first.post("login", email=client["email"], password=password, expected=invalid)
-    review = first.post("login", email=client["email"], password=new_password, plan=6)
+    login = first.post("login", email=client["email"], password=new_password, plan=6)
+    review = checkout_dialog(login, opened=True)
     assert 'Simulate payment' in review and '$480 USD' in review
     first.post("cancel_checkout", id=5)
     first.balance(3, 0, 3)
