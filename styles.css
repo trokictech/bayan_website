@@ -101,16 +101,27 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 .diagonal { transform: rotate(-45deg); }
 .down { transform: rotate(90deg); }
 .bayan-mark {
+  --mark: url("assets/simply-bayan-mark.svg?v=3");
   display: block;
   width: 74px;
   aspect-ratio: 124 / 97;
-  background: url("assets/simply-bayan-mark.svg?v=3") no-repeat center / contain;
+  background: var(--mark) no-repeat center / contain;
 }
-.eyebrow .bayan-mark { width: 3.25em; flex-shrink: 0; }
+.eyebrow .bayan-mark {
+  flex: none;
+  width: auto;
+  height: .75em;
+  height: 1cap;
+  background: currentColor;
+  -webkit-mask: var(--mark) no-repeat center / contain;
+  mask: var(--mark) no-repeat center / contain;
+  /* Compensate for the clear space around the dots in the SVG. */
+  transform: scale(1.13);
+}
 .eyebrow {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: baseline;
+  gap: .65em;
   color: var(--plum);
   font-size: 12px;
   font-weight: 750;

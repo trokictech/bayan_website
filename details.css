@@ -83,6 +83,6 @@
   .contact-photo { width: min(90%, 380px); }
 }
 @media (max-width: 560px) {
-  .policy-layout .eyebrow { font-size: 10px; gap: 10px; }
+  .policy-layout .eyebrow { font-size: 10px; }
   .policy-text .actions { gap: 14px 24px; }
 }
