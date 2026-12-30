@@ -19,34 +19,49 @@
 .section-nav { display: none; }
 
 /* The Simply Bayan approach */
+.approach { align-items: stretch; row-gap: 0; }
 .approach-mark {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 32px;
+  margin-bottom: var(--section-gap);
 }
 .approach-mark::before, .approach-mark::after { content: ""; width: 42px; height: 1px; background: var(--rule); }
+.approach-copy { display: flex; flex-direction: column; padding-bottom: 24px; }
 .approach h2 { margin-bottom: 24px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
 .approach-copy p em { font-family: var(--serif); font-size: 1.12em; white-space: nowrap; }
-.meaning { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
+.meaning { display: flex; flex-grow: 1; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
 .meaning .photo-arch { flex: 0 0 clamp(68px, 7.5vw, 108px); }
 .approach-copy .meaning p { margin-top: 0; }
 .meaning a { white-space: nowrap; font-weight: 650; text-decoration-thickness: 1px; }
 .meaning bdi { color: var(--plum); font: 1.4em/1 Georgia, serif; margin-inline: .12em; }
-.approach-copy .foundation { border-top: 1px solid var(--rule); padding-top: 25px; color: var(--ink); }
-.principles { border-top: 1px solid var(--rule); }
+.principles { display: grid; }
 .principles > div {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-content: center;
   gap: 12px 22px;
-  border-bottom: 1px solid var(--rule);
-  padding-block: clamp(24px, 2.25vw, 34px);
+  border-top: 1px solid var(--rule);
+  padding-block: 24px;
 }
 .principles > div .icon { color: var(--plum); width: 24px; height: 24px; margin-top: 3px; }
 .principles p { grid-column: 2; max-width: 26em; font-size: 16px; text-wrap: pretty; }
-.principles .text-link { margin-top: 18px; }
+.foundation {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  border-top: 1px solid var(--rule);
+  padding-top: 25px;
+  text-wrap: balance;
+}
+.foundation strong { color: var(--ink); }
+.foundation p + p { margin-top: 8px; }
+.foundation .text-link { flex-shrink: 0; }
 
 /* Coach and session options */
 .copy p:not(.eyebrow) { margin-top: 18px; }
@@ -128,6 +143,7 @@
   .section-nav details a:hover { color: var(--plum); }
   .approach-mark .bayan-mark { width: 56px; }
   .principles > div { column-gap: 14px; }
+  .foundation { flex-direction: column; align-items: start; gap: 12px; text-wrap: pretty; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
   .intro .actions { gap: 24px; margin-top: 24px; }
