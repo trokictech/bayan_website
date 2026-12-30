@@ -198,19 +198,18 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   object-position: center 30%;
   border-radius: inherit;
 }
-.about-photo img {
-  display: block;
+.about-photo .portrait {
   width: 74%;
-  height: auto;
-  border-radius: 5px;
-  box-shadow: 0 12px 32px #174e7810;
+  margin: 0;
+  isolation: isolate;
 }
+.about-photo .portrait::before { inset: -2.6% -3% 2.6% 3%; }
+.about-photo .portrait > img { object-position: center 60%; }
 .about-photo .dunes {
   width: 52%;
-  margin: -21% 0 0 auto;
-  border: 6px solid var(--paper);
-  box-shadow: 0 16px 38px #174e7814;
+  margin: -23% 0 0 auto;
 }
+.about-photo .dunes > img { box-shadow: 0 0 0 clamp(3px, .35vw, 5px) var(--paper); }
 
 /* Coaching options */
 .offers {
