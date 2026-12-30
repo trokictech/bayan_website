@@ -6,7 +6,10 @@
   <nav id="navigation" aria-label="Main">
     {% include links.html keys=site.data.navigation.primary %}
   </nav>
-  <a class="button header-call" href="{{ site.data.navigation.links.booking.url }}"{% if page.url == site.data.navigation.links.booking.url %} aria-current="page"{% endif %}>
-    {{ site.data.navigation.links.booking.label }} <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
-  </a>
+  <div class="header-actions">
+    <a class="button header-call" href="{{ site.data.navigation.links.booking.url }}"{% if page.url == site.data.navigation.links.booking.url %} aria-current="page"{% endif %}>
+      {{ site.data.navigation.links.booking.label }} <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    {% include returning-button.html label="Returning clients" %}
+  </div>
 </header>

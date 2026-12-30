@@ -20,6 +20,7 @@ REDIRECTS = {
     "/product/free-30-minute-discovery-session/": "/booking/#discovery",
     "/product/book-a-remaining-coaching-session/": "/booking/#returning",
 }
+PREPAID_BOOKING = "https://simplybayan.com/product/book-a-remaining-coaching-session"
 
 
 def files(root):
@@ -92,7 +93,7 @@ def check(output):
                 if f"/{asset}?v={version[1]}" not in page.links:
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
-            page.errors.append("expected one menu and one booking button in the header")
+            page.errors.append("expected one menu and one Book with Jenny button in the header")
         if any(urlsplit(link).path in REDIRECTS and not urlsplit(link).netloc for link in page.links):
             page.errors.append("link to a retired page")
         redirect = REDIRECTS.get(url.removesuffix("index.html"))
@@ -101,6 +102,9 @@ def check(output):
         if ('data-stories=' in html) != (url == "/index.html"):
             page.errors.append("only the homepage should have the story carousel")
         if url == "/coaching-for-women/index.html":
+            pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
+            if not pricing or f'href="{PREPAID_BOOKING}"' not in pricing[0].rpartition("</article>")[2]:
+                page.errors.append("missing prepaid scheduling link below the offers")
             for path, target in REDIRECTS.items():
                 if path.startswith("/product/") and target.startswith("/coaching-for-women/"):
                     key = urlsplit(target).fragment
@@ -131,6 +135,8 @@ def check(output):
             if 'href="/booking/"' not in markup:
                 page.errors.append(f"missing shared booking link in {tag}")
             if tag == "header":
+                if markup.count(f'href="{PREPAID_BOOKING}"') != 1:
+                    page.errors.append("expected one returning client shortcut in the header")
                 nav = re.search(r'<nav id="navigation".*?</nav>', markup, re.S)
                 if not nav or re.findall(r'href="([^"]+)"', nav[0]) != ["/about/", "/coaching-for-women/", "/resources/"]:
                     page.errors.append("unexpected primary navigation")
