@@ -1,6 +1,5 @@
 /* Discovery, new purchases and prepaid sessions */
 .session-choices { padding-block: clamp(36px, 4vw, 66px) var(--section-space); }
-.session-heading h1 { font-size: clamp(48px, 5.3vw, 78px); }
 .booking-links { display: none; }
 .booking-options {
   display: grid;
@@ -21,9 +20,9 @@
 .booking-options section:not(:last-child) { padding-right: var(--column-inset); }
 .booking-options section + section { padding-left: var(--column-inset); border-left: 1px solid var(--rule); }
 .booking-options .eyebrow { margin-bottom: 14px; }
-.booking-options h2 { font-size: clamp(28px, 2.55vw, 38px); }
+.booking-options h2 { font-size: clamp(22px, 2vw, 28px); }
 .booking-options .call-details { margin-top: 10px; font-size: 14px; gap: 8px; flex-wrap: wrap; }
-.booking-options p:not([class]) { margin: 20px 0 28px; font-size: 16px; text-wrap: pretty; }
+.booking-options p:not([class]) { margin: 20px 0 28px; font-size: 15px; text-wrap: pretty; }
 .booking-options .note { margin-top: 16px; text-wrap: pretty; }
 #request-time { scroll-margin-top: 9rem; }
 .booking-notes { align-items: start; }
@@ -32,7 +31,7 @@
 .booking-notes details p { text-wrap: pretty; }
 
 @media (max-width: 1100px) {
-  .booking-options .button { padding: 16px 18px; gap: 12px; font-size: 14px; }
+  .booking-options .button { padding: 16px 18px; gap: 12px; }
 }
 @media (max-width: 900px) {
   .session-choices { width: min(88%, 610px); }
@@ -41,14 +40,13 @@
   .booking-options section { display: block; }
   .booking-options section:not(:last-child) { padding-right: 0; }
   .booking-options section + section { padding-left: 0; border-left: 0; scroll-margin-top: 0; }
-  .booking-options h2 { font-size: clamp(30px, 7vw, 38px); }
+  .booking-options h2 { font-size: clamp(23px, 5.5vw, 28px); }
   .booking-options p:not([class]) { margin-block: 14px 20px; }
   .booking-options .note { margin-top: 12px; }
 }
 @media (max-width: 560px) {
   .session-choices { padding-top: 28px; }
   .session-heading .eyebrow { margin-bottom: 14px; font-size: 11px; }
-  .session-heading h1 { font-size: clamp(43px, 11.8vw, 58px); }
   .booking-links { justify-content: space-between; gap: 4px 10px; }
   .booking-links a { font-size: 13px; }
 }
