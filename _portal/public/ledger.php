@@ -111,27 +111,35 @@ function seedPreviewTimes(PDO $db): void
     if (($_SERVER['SERVER_NAME'] ?? '') !== PREVIEW_HOST) {
         return;
     }
-    $seeded = "SELECT 1 FROM preview_slots WHERE starts > ?
+    $today = new DateTimeImmutable('today', new DateTimeZone('America/Los_Angeles'));
+    $last = $today->modify('+90 days');
+    if ($last->format('N') > 5) {
+        $last = $last->modify('previous Friday');
+    }
+    $through = $last->setTime(15, 0)->getTimestamp();
+    $seeded = "SELECT 1 FROM preview_slots WHERE starts = ?
         UNION ALL SELECT 1 FROM slots WHERE starts NOT IN (SELECT starts FROM preview_slots) LIMIT 1";
-    if (ledgerQuery($db, $seeded, [time()])->fetchColumn()) {
+    if (ledgerQuery($db, $seeded, [$through])->fetchColumn()) {
         return;
     }
-    ledgerWrite($db, function () use ($db, $seeded) {
-        if (ledgerQuery($db, $seeded, [time()])->fetchColumn()) {
+    ledgerWrite($db, function () use ($db, $seeded, $through, $today, $last) {
+        if (ledgerQuery($db, $seeded, [$through])->fetchColumn()) {
             return;
         }
-        /* Keep the sample times beyond the 12-hour cancellation window. */
-        $day = new DateTimeImmutable('+2 days', new DateTimeZone('America/Los_Angeles'));
-        for ($i = 0; $i < 6; $i++) {
+        /* Markers survive removal so extending the calendar never reopens a deleted time. */
+        $mark = $db->prepare('INSERT OR IGNORE INTO preview_slots (starts) VALUES (?)');
+        $add = $db->prepare('INSERT INTO slots (starts) VALUES (?)');
+        for ($day = $today->modify('+2 days'); $day <= $last; $day = $day->modify('+1 day')) {
             if ($day->format('N') > 5) {
-                $day = $day->modify('next Monday');
+                continue;
             }
             foreach ([9, 12, 15] as $hour) {
                 $starts = $day->setTime($hour, 0)->getTimestamp();
-                ledgerQuery($db, 'INSERT INTO slots (starts) VALUES (?)', [$starts]);
-                ledgerQuery($db, 'INSERT INTO preview_slots (starts) VALUES (?)', [$starts]);
+                $mark->execute([$starts]);
+                if ($mark->rowCount()) {
+                    $add->execute([$starts]);
+                }
             }
-            $day = $day->modify('+1 day');
         }
     });
 }

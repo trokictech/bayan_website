@@ -97,6 +97,27 @@ def check_dashboard(client, has_package):
     assert re.search(r'<input\b[^>]*name="plan" value="3"[^>]*\bchecked\b', selected)
 
 
+def check_future_month(coach, client):
+    day = date.today() + timedelta(days=40)
+    coach.post("add_slot", starts=f"{day}T11:00")
+    marker = f'class="day" data-date="{day}"'
+    available = section(client.visit(), "Schedule a session")
+    assert 'class="calendar"' in available and marker in available
+    times = available.split(marker, 1)[1].split("</div>", 1)[0]
+    slot = re.search(r'type="radio" name="id" value="(\d+)"', times)[1]
+    client.post("book", id=slot)
+    client.balance(3, 1, 2)
+    booked = client.visit()
+    assert marker not in section(booked, "Schedule a session")
+    upcoming = section(booked, "Upcoming sessions")
+    assert f"{day:%a, %b} {day.day}, {day.year}" in upcoming and "11:00 am" in upcoming
+    booking = re.search(r'name="id" value="(\d+)"', upcoming)[1]
+    client.post("cancel", id=booking)
+    client.balance(3, 0, 3)
+    restored = section(client.visit(), "Schedule a session")
+    assert marker in restored and f'name="id" value="{slot}"' in restored
+
+
 def check(url, code, db):
     first, second, coach = Browser(url), Browser(url), Browser(url)
     password = secrets.token_urlsafe(24)
@@ -218,6 +239,7 @@ def check(url, code, db):
     assert 'Simulate payment' in review and '$480 USD' in review
     first.post("cancel_checkout", id=5)
     first.balance(3, 0, 3)
+    check_future_month(coach, first)
     coach.post("logout")
     coach.post("activate", code=code, password=password, expected=forbidden)
     empty = Browser(url)

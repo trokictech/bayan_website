@@ -95,20 +95,55 @@ check(balance($db, 1)['completed'] === 2 && balance($db, 1)['available'] === 5);
 
 /* The sample calendar belongs only to the temporary preview. */
 $sampleDb = new PDO('sqlite::memory:');
+$sampleDb->exec("PRAGMA foreign_keys = ON;
+    CREATE TABLE users (id INTEGER PRIMARY KEY, role TEXT);
+    INSERT INTO users VALUES (1, 'client')");
 ledgerInit($sampleDb);
 $_SERVER['SERVER_NAME'] = 'example.invalid';
 seedPreviewTimes($sampleDb);
 check(openSlots($sampleDb) === []);
+check($sampleDb->query("SELECT COUNT(*) FROM preview_slots")->fetchColumn() === 0);
 $_SERVER['SERVER_NAME'] = PREVIEW_HOST;
+
+$today = new DateTimeImmutable('today', new DateTimeZone('America/Los_Angeles'));
+$expected = [];
+for ($i = 2; $i <= 90; $i++) {
+    $day = $today->modify("+$i days");
+    if ($day->format('N') <= 5) {
+        foreach ([9, 12, 15] as $hour) {
+            $expected[] = $day->setTime($hour, 0)->getTimestamp();
+        }
+    }
+}
+
+/* Upgrade the original six weekdays, including one deleted and one reserved hour. */
+foreach (array_slice($expected, 0, 18) as $starts) {
+    ledgerQuery($sampleDb, 'INSERT INTO preview_slots (starts) VALUES (?)', [$starts]);
+    ledgerQuery($sampleDb, 'INSERT INTO slots (starts) VALUES (?)', [$starts]);
+}
+removeSlot($sampleDb, 1);
+startCheckout($sampleDb, 1, 1);
+finishPreviewCheckout($sampleDb, 1, 1, true);
+bookSlot($sampleDb, 1, 2);
 seedPreviewTimes($sampleDb);
+$changes = $sampleDb->query('SELECT total_changes()')->fetchColumn();
 seedPreviewTimes($sampleDb);
+check($sampleDb->query('SELECT total_changes()')->fetchColumn() === $changes);
 $samples = openSlots($sampleDb);
-check(count($samples) === 18 && array_sum(array_column($samples, 'sample')) === 18);
-check($samples[0]['starts'] > time() + 12 * 3600);
-removeSlot($sampleDb, $samples[0]['id']);
+check(array_column($samples, 'starts') === array_slice($expected, 2));
+check(array_sum(array_column($samples, 'sample')) === count($samples));
+check($samples[0]['id'] === 3 && balance($sampleDb, 1)['scheduled'] === 1);
+changeBooking($sampleDb, 1, 'cancelled', 1);
+check(openSlots($sampleDb)[0]['id'] === 2 && balance($sampleDb, 1)['available'] === 1);
+
+/* Simulate the next weekday rolling into the window. */
+$lastDay = $expected[count($expected) - 3];
+ledgerQuery($sampleDb, 'DELETE FROM slots WHERE starts >= ?', [$lastDay]);
+ledgerQuery($sampleDb, 'DELETE FROM preview_slots WHERE starts >= ?', [$lastDay]);
+removeSlot($sampleDb, 3);
 seedPreviewTimes($sampleDb);
-check(count(openSlots($sampleDb)) === 17);
-addSlot($sampleDb, $samples[0]['starts']);
+check(array_column(openSlots($sampleDb), 'starts') === [$expected[1], ...array_slice($expected, 3)]);
+addSlot($sampleDb, $expected[0]);
 check(openSlots($sampleDb)[0]['sample'] === 0);
 seedPreviewTimes($db);
 check($db->query("SELECT COUNT(*) FROM preview_slots")->fetchColumn() === 0);

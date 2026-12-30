@@ -158,12 +158,71 @@ function showCoachTimes(array $slots): void
       <button class="button">Add time</button>
     </form>
     <?php if (!$slots): ?><p>Add a time for clients to choose.</p><?php endif ?>
-    <?php foreach ($slots as $slot): ?>
+    <?php
+    $samples = [];
+    foreach ($slots as $slot) {
+        if ($slot['sample']) {
+            $samples[date('F Y', $slot['starts'])][] = $slot;
+        } else {
+            coachTime($slot);
+        }
+    }
+    foreach ($samples as $month => $times): ?>
+      <details>
+        <summary>Sample times · <?= $month ?></summary>
+        <?php foreach ($times as $slot) coachTime($slot); ?>
+      </details>
+    <?php endforeach;
+}
+
+function coachTime(array $slot): void
+{
+    ?>
       <div class="row">
-        <strong><?= date('D, M j, Y · g:i a T', $slot['starts']) ?><?= $slot['sample'] ? ' · Sample' : '' ?></strong>
+        <strong><?= date('D, M j, Y · g:i a T', $slot['starts']) ?></strong>
         <?php actionButton('remove_slot', 'Remove', $slot['id']); ?>
       </div>
-    <?php endforeach;
+    <?php
+}
+
+function showCalendar(array $days): void
+{
+    /* Use the same Pacific dates as the time rows, regardless of the browser's time zone. */
+    $months = [];
+    foreach (array_keys($days) as $date) {
+        $months[substr($date, 0, 7)] = true;
+    }
+    ?>
+    <div class="time-views" role="group" aria-label="View availability" hidden>
+      <button type="button" aria-pressed="true">Next available</button>
+      <button type="button" aria-pressed="false">Calendar</button>
+    </div>
+    <div class="calendar" hidden>
+      <div class="month-nav">
+        <button type="button" aria-label="Previous month">‹</button>
+        <strong aria-live="polite"></strong>
+        <button type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <?php foreach (['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $day): ?><span><?= $day ?></span><?php endforeach ?>
+      </div>
+      <?php foreach ($months as $month => $_):
+          $first = new DateTimeImmutable($month . '-01'); ?>
+        <div class="month" data-month="<?= $first->format('F Y') ?>" hidden>
+          <?= str_repeat('<span></span>', (int)$first->format('w')) ?>
+          <?php for ($n = 1; $n <= (int)$first->format('t'); $n++):
+              $date = sprintf('%s-%02d', $month, $n); ?>
+            <?php if (isset($days[$date])): ?>
+              <button type="button" data-date="<?= $date ?>" aria-pressed="false"
+                aria-label="<?= date('l, F j, Y', $days[$date][0]['starts']) ?>"><?= $n ?></button>
+            <?php else: ?>
+              <span><?= $n ?></span>
+            <?php endif ?>
+          <?php endfor ?>
+        </div>
+      <?php endforeach ?>
+    </div>
+    <?php
 }
 
 function showTimes(array $slots, int $available): void
@@ -182,9 +241,10 @@ function showTimes(array $slots, int $available): void
     <?php else: ?>
       <p class="note">60 minutes · Pacific time<?= array_sum(array_column($slots, 'sample')) ? ' · Sample times for testing' : '' ?></p>
       <?php formStart('book', 'times'); ?>
+        <?php showCalendar($days); ?>
         <fieldset aria-labelledby="schedule" <?= $available ? '' : 'disabled' ?>>
-          <?php foreach ($days as $times): ?>
-            <div class="day">
+          <?php foreach ($days as $date => $times): ?>
+            <div class="day" data-date="<?= $date ?>">
               <strong><?= date('D, M j', $times[0]['starts']) ?></strong>
               <div>
                 <?php foreach ($times as $slot): ?>
