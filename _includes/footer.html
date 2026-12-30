@@ -4,6 +4,12 @@
   <div>
     <p class="eyebrow">{{ column.heading | escape }}</p>
     {% include links.html keys=column.links %}
+    {% if column.submenu %}
+    <details>
+      <summary>{{ column.submenu.label | escape }}</summary>
+      <div>{% include links.html keys=column.submenu.links %}</div>
+    </details>
+    {% endif %}
   </div>
   {% endfor %}
   <div class="footline">

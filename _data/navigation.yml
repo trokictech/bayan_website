@@ -18,7 +18,10 @@ footer:
   - heading: Simply Bayan
     links: [about, approach, faith, contact]
   - heading: Coaching
-    links: [coaching, sessions, discovery, remaining]
+    links: [coaching, sessions]
+    submenu:
+      label: Book a call or session
+      links: [discovery, remaining]
   - heading: Resources
     links: [articles, guide, questions]
 legal: [privacy, terms]
