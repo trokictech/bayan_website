@@ -293,7 +293,7 @@ details p { padding: 0 5% 24px 0; font-size: 16px; }
 
 /* Closing invitation and footer */
 .closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding-inline: 6%; }
-.closing .bayan-mark { width: 58px; margin: 0 auto 24px; filter: brightness(0) invert(1); }
+.closing .bayan-mark { width: 58px; margin: 0 auto 24px; filter: contrast(.54) brightness(1.8); }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
 .closing em { color: var(--berry-light); }
 .closing p { max-width: 36em; margin: 16px auto 28px; }
