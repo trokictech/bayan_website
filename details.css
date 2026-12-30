@@ -20,12 +20,6 @@
 .contact-photo {
   justify-self: center;
   width: min(100%, 480px);
-  aspect-ratio: 1 / 1.12;
-}
-.contact-photo img {
-  object-position: center 39%;
-  transform: scale(1.85);
-  transform-origin: 51% 33%;
 }
 
 /* Booking terms and privacy */
