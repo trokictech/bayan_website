@@ -65,7 +65,7 @@ blockquote { font-weight: 480; }
 h1 { font-size: calc(clamp(34px, 4.1vw, 56px) * var(--type-scale)); line-height: 1.06; }
 h2 { font-size: calc(clamp(26px, 2.7vw, 38px) * var(--type-scale)); line-height: 1.1; }
 h3 { font-size: calc(clamp(21px, 1.9vw, 26px) * var(--type-scale)); }
-strong { color: var(--teal); }
+strong { color: var(--ink); }
 em { color: var(--teal); font-weight: 380; }
 a { color: var(--ink); text-underline-offset: .23em; }
 a:hover { color: var(--plum); }

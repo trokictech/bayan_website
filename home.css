@@ -36,7 +36,7 @@
 .meaning { display: flex; flex-grow: 1; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
 .meaning .photo-arch { flex: 0 0 clamp(68px, 7.5vw, 108px); }
 .approach-copy .meaning p { margin-top: 0; }
-.bayan-name { white-space: nowrap; color: var(--teal); font-weight: 650; }
+.bayan-name { white-space: nowrap; color: var(--ink); font-weight: 650; }
 .meaning bdi { font: 1.4em/1 var(--sans); margin-inline: .12em; }
 .principles { display: flex; flex-direction: column; }
 .principles > div {
