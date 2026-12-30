@@ -21,9 +21,9 @@ Edit Jenny’s approach and the meaning of Bayan in the homepage `index.html`. H
 
 For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 
-Free calls and purchases use Hostinger appointment checkout links configured in `_data/offers.yml`. Keep the corresponding appointment products visible on the Payment links channel. Coaching & pricing links to `/coaching-for-women/#pricing`, where `_includes/offers.html` renders the three purchase options. Keep `/booking/` as a redirect for old bookmarks only.
+Free calls use the live Hostinger appointment link configured in `_data/offers.yml`. Keep the discovery call visible on the Payment links channel. Keep `/booking/` as a redirect for old bookmarks only.
 
-Returning clients and old prepaid bookmarks go to `/client/`. Its registration and session history use fictional examples. Changes last only for the page view. Keep real records out of this static build. Live scheduling needs authenticated access, verified purchases and a server-side balance check. Move the paid checkout age question only when registration is live.
+Returning clients, `/client/` and old prepaid bookmarks go to the separate Hostinger preview configured as `remaining.url` in `_data/offers.yml`. At `/coaching-for-women/#pricing`, `_includes/offers.html` adds `?plan=1`, `?plan=3` or `?plan=6` to this URL. Clients give their age once at registration. Jenny confirms package requests before clients can schedule. The portal saves accounts and session balances separately from the live store and does not take payments. Deploy `_portal/` separately from Jekyll. Keep client data and credentials out of Git and the static site.
 
 Hostinger checkout rejects frames. Shared checkout links request a separate window with a native link fallback. The guide form supports a dialog and loads only on request. In Reach, “Simply Bayan - Free guide” redirects to `https://bayan.trokic.tech/assets/free-guide.pdf`. Its “Hostinger AI Builder free guide form” tag feeds the existing “Free Guide Sign Up” segment. When changing domains, review the form redirect, PDF links on page 8, checkout terms URL and preview privacy notices.
 
@@ -39,4 +39,18 @@ python scripts/check_site.py _site
 python -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. Booking and payment links open live Hostinger checkout. Avoid submitting real transactions while testing.
+Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. The guide form and discovery checkout are live. Avoid submitting them while testing.
+
+## Client portal preview
+
+Use PHP 8.3+ with PDO SQLite and Python 3. From the repository root, run the following checks and build the upload.
+
+```sh
+php _portal/tests/ledger.php
+python _portal/tests/flow.py
+python _portal/package.py
+```
+
+Deploy the contents of `_site/portal/portal.zip` directly at the temporary site's `public_html` root. Keep the sibling `private` directory holding SQLite data outside the web root. Only the setup code's hash goes into the archive. Keep the local `_portal/private/coach-setup.txt` confidential. The coach uses it once to choose a password. Each account gets a single-use recovery code to save privately.
+
+Test with fictional adults only. Jenny adds times in Pacific time and opens each client to confirm a request. Each scheduled hour reserves one credit from the oldest available package. After the start time Jenny records completion or forfeiture. An eligible cancellation releases that credit. The preview does not verify email ownership, sync orders, send reminders or reserve Zoom meetings. Keep live purchases separate until these integrations are ready.

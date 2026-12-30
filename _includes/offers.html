@@ -7,7 +7,7 @@
       <h3 id="{{ entry[0] }}-name">{{ offer.name | join: ' ' | escape }}</h3>
       <p class="price">{% include booking-price.html offer=offer %}</p>
       <p>{{ offer.summary | escape }}</p>
-      <a class="button" href="{{ offer.checkout }}" {% include checkout-attributes.html %}>Purchase {{ offer.count }} session{% if offer.count > 1 %}s{% endif %} <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="button" href="{{ site.data.offers.remaining.url }}?plan={{ offer.count }}">Choose {{ offer.count }} session{% if offer.count > 1 %}s{% endif %} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       <details>
         <summary>What we can work on</summary>
         {% for paragraph in offer.paragraphs %}

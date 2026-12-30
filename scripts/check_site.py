@@ -12,13 +12,9 @@ from urllib.parse import unquote, urljoin, urlsplit
 CHECKOUT = "https://checkout.hostinger.com/l/"
 FREE_CALL = CHECKOUT + "free-discovery-call-simply-bayan"
 REQUEST_TIME = "mailto:jenny@simplybayan.com?subject=Discovery%20call%20availability"
-CLIENT_AREA = "/client/"
+CLIENT_AREA = "https://worthy-royalblue-yak-24.hostingersite.com/"
 GUIDE_SIGNUP = "https://reach-forms.hostingerusercontent.com/form/ea9985d3-4fe5-4b19-a990-542e013109b6"
-PURCHASES = {
-    "heart": CHECKOUT + "simply-bayan-coaching-703oqd",
-    "clarity": CHECKOUT + "simply-bayan-coaching-nweuz0",
-    "rooted": CHECKOUT + "simply-bayan-coaching-ok60ff",
-}
+PLANS = {"heart": 1, "clarity": 3, "rooted": 6}
 PRICING = "/coaching-for-women/#pricing"
 REDIRECTS = {
     "/approach/": "/coaching-for-women/#in-session",
@@ -31,6 +27,7 @@ REDIRECTS = {
     "/product/rooted-in-yourself1/": "/coaching-for-women/#rooted",
     "/booking/": FREE_CALL,
     "/discovery/": FREE_CALL,
+    "/client/": CLIENT_AREA,
     "/product/free-30-minute-discovery-session/": FREE_CALL,
     "/product/book-a-remaining-coaching-session/": CLIENT_AREA,
 }
@@ -62,8 +59,13 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         self.tags.append(tag)
         if tag == "a" and attrs.get("href", "").startswith(CHECKOUT):
+            if attrs["href"] != FREE_CALL:
+                self.errors.append("only discovery calls should open live checkout")
             if "data-checkout" not in attrs or attrs.get("target") != "_blank" or "noopener" not in attrs.get("rel", "").split():
                 self.errors.append("checkout should open separately from the site")
+        if tag == "a" and attrs.get("href", "").startswith(CLIENT_AREA):
+            if "data-checkout" in attrs or "target" in attrs:
+                self.errors.append("client portal should open in the same tab")
         if tag == "meta" and attrs.get("name") == "description" and attrs.get("content", "").strip():
             self.tags.append("description")
         if "id" in attrs:
@@ -103,8 +105,6 @@ def check(output):
             page.errors.append("missing or inconsistent build version")
         else:
             assets = ["styles.css", "site.js"]
-            if url == "/client/index.html":
-                assets.extend(["client.css", "client.js"])
             if 'data-stories=' in html:
                 assets.extend(["stories.css", "stories.js"])
             for asset in assets:
@@ -128,11 +128,12 @@ def check(output):
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
             if not pricing or f'href="{CLIENT_AREA}"' not in pricing[0].rpartition("</article>")[2]:
                 page.errors.append("missing client area link below the offers")
-            for key, checkout in PURCHASES.items():
+            for key, count in PLANS.items():
                 offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
-                if not offer or "<details>" not in offer[0] or f'href="{checkout}"' not in offer[0]:
-                    page.errors.append(f"missing {key} package details or checkout")
-        if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/", CHECKOUT + "book-remaining-coaching-session")) for link in page.links):
+                label = f"Choose {count} session" + ("s" if count > 1 else "")
+                if not offer or "<details>" not in offer[0] or f'href="{CLIENT_AREA}?plan={count}">{label} ' not in offer[0]:
+                    page.errors.append(f"missing {key} package details or plan selection")
+        if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/")) for link in page.links):
             page.errors.append("obsolete booking link")
         if url in {"/index.html", "/free-guide/index.html"}:
             if html.count(f'href="{GUIDE_SIGNUP}" data-guide-signup') != 1 or "guide-dialog" not in page.ids:

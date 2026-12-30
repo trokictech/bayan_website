@@ -1,7 +1,6 @@
 # The coaching comparison uses each offer key as its section ID. Prices are totals in USD.
 heart:
   url: /coaching-for-women/#heart
-  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-703oqd
   name: ["Heart & Mind", "Session"]
   count: 1
   price: 95
@@ -12,7 +11,6 @@ heart:
 
 clarity:
   url: /coaching-for-women/#clarity
-  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-nweuz0
   name: ["The Clarity", "Journey"]
   count: 3
   price: 255
@@ -23,7 +21,6 @@ clarity:
 
 rooted:
   url: /coaching-for-women/#rooted
-  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-ok60ff
   name: ["Rooted in", "Yourself"]
   count: 6
   price: 480
@@ -32,9 +29,9 @@ rooted:
     - A change at home or at work can bring an old pattern into focus. Six conversations give us room to explore what’s behind it and practice setting boundaries in everyday life.
     - We’ll return to your needs, boundaries, and sense of purpose as you try new choices. Over time, you can learn to trust your own voice and feel more rooted in yourself.
 
-# Existing clients and introductory calls have no new charge.
+# Package choices use this preview portal with ?plan=<count>.
 remaining:
-  url: /client/
+  url: https://worthy-royalblue-yak-24.hostingersite.com/
 
 discovery:
   checkout: https://checkout.hostinger.com/l/free-discovery-call-simply-bayan
