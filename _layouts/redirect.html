@@ -1,0 +1,8 @@
+---
+layout: default
+---
+{% assign destination = page.destination | default: site.data.offers[page.offer].url %}
+<section class="wrap section">
+  <h1>{{ page.title | split: ' | ' | first | escape }}</h1>
+  <p class="lead"><a href="{{ destination }}">Continue to Simply Bayan</a></p>
+</section>

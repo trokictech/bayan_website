@@ -10,13 +10,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  {% if page.layout == 'booking-redirect' %}
-    {% assign destination = site.data.offers[page.offer].url %}
+  {% if page.layout == 'redirect' %}
+    {% assign destination = page.destination | default: site.data.offers[page.offer].url %}
     <script>
-      const booking = new URL({{ destination | jsonify }}, location.origin);
-      booking.search = location.search;
-      if (location.hash === '#booking-info') booking.hash = location.hash;
-      location.replace(booking);
+      const fragments = {{ page.fragments | jsonify }};
+      const target = new URL(fragments?.[location.hash] || {{ destination | jsonify }}, location.origin);
+      target.search = location.search;
+      location.replace(target);
     </script>
     <noscript><meta http-equiv="refresh" content="0; url={{ destination }}"></noscript>
   {% endif %}

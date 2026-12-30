@@ -5,7 +5,7 @@ description: "Get to know Jenny, a certified coach based in Seattle. Explore her
 hero:
   eyebrow: "Meet your coach"
   heading: "Welcome.<br>I’m <em>Jenny.</em>"
-  lead: "I’m a certified personal growth and mindset coach in Seattle. I help women make decisions that reflect their values as their responsibilities at home and at work change."
+  lead: "I’m a certified personal growth and mindset coach based in Seattle. I work one-to-one with women around the world."
   paragraphs:
     - "My foundation is Islamic. Women of all faiths are welcome, and you decide how much of your faith you’d like to bring to our conversations."
   link: "#my-story"
@@ -13,15 +13,46 @@ hero:
   photo: jenny
   portrait: true
 ---
-<section id="my-story" class="wrap section split essay">
-  <div><p class="eyebrow">My story</p><h2>The heart behind <em>my coaching.</em></h2></div>
-  <div class="story-copy"><p><strong>Coaching is Prophetic.</strong> The Prophet’s ﷺ example inspired me to listen more closely to others and recognize that each person has unique potential. This is my personal foundation for coaching.</p>
-    <p>I offer coaching for Muslim women who want to explore personal growth through an Islamic lens. Together we look at how you think, what you need, and what you want to try next.</p>
-    <p>I am here to think with you and hold the light for you to gain clarity. Your beliefs and choices guide our work together.</p>
-    <a class="text-link" href="/approach/">How I coach <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<section id="my-story" class="wrap section split spread flip">
+  <div class="story-copy">
+    <p class="eyebrow">Family and community</p>
+    <h2>What service <em>means to me.</em></h2>
+    <p>I’m a mother of two girls, and I want to show them that a woman can care for others without losing who she is. Helping women in my community do the same is part of the legacy I hope to leave.</p>
+    <p id="reflection">Maybe your life is full, yet you still wonder, “Why do I feel so empty?” In our sessions, you’ll have space to explore what success really means to you, what you want to nurture and what you’re ready to release. Your daily life can reflect what matters for both dunya and akhira.</p>
+    <a class="text-link" href="/coaching-for-women/">What we can work on <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <figure>
+    {% include photo.html key="dunes" class="story-image" lazy=true %}
+  </figure>
 </section>
 
-{% include testimonials.html id="sara" short=true %}
+<div class="highlight">
+  <section class="wrap section split">
+    <div class="story-copy">
+      <p class="eyebrow">My Islamic foundation</p>
+      <h2>How I learned <em>to listen.</em></h2>
+      <p>The Prophet’s ﷺ example inspired me to listen more closely to others and recognize that each person has unique potential. This is my personal foundation for coaching.</p>
+      <p>My studies in Islamic Psychology and Islamic sciences inform my coaching and <a href="/resources/#articles">these reflections on the heart, mind and faith</a>.</p>
+      <a class="text-link" href="/coaching-for-women/#faith">Faith and daily life <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    {% assign client = site.data.testimonials | where: 'id', 'nada' | first %}
+    <figure class="client-quote" id="testimonials">
+      <blockquote>“{{ client.feature | escape }}”</blockquote>
+      <figcaption><strong>{{ client.name | escape }}</strong> · {{ client.location | escape }}</figcaption>
+    </figure>
+  </section>
+</div>
+
+<section id="bayan" class="wrap section split spread">
+  <div class="story-copy">
+    <p class="eyebrow">Simply Bayan</p>
+    <h2>When something <em>becomes clear.</em></h2>
+    <p><span lang="ar" dir="rtl" class="bayan-name">بيان</span>Bayan means “a clear expression” in Arabic. It’s a declaration that brings what is hidden into the light.</p>
+    <p>Think of me as the person holding the lantern while you look around. I’m here to think with you.</p>
+    <a class="text-link" href="/coaching-for-women/#in-session">How I coach <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  {% include photo.html key="lantern" class="story-image lantern" lazy=true %}
+</section>
 
 <section class="wrap section">
   <div class="story-intro"><p class="eyebrow">Training and background</p><h2>What I bring to <em>our conversations.</em></h2></div>
@@ -32,17 +63,4 @@ hero:
   </div>
 </section>
 
-<section class="wrap section split spread flip">
-  <div class="story-copy">
-    <p class="eyebrow">Family and community</p>
-    <h2>What service <em>means to me.</em></h2>
-    <p>I’m a mother of two girls, and I want to show them that a woman can care for others without losing who she is. Helping women in my community do the same is part of the legacy I hope to leave.</p>
-    <p>Maybe your life is full, yet you still wonder, “Why do I feel so empty?” In our sessions, you’ll have space to explore what success really means to you, what you want to nurture and what you’re ready to release. Your daily life can reflect what matters for both dunya and akhira.</p>
-    <a class="text-link" href="/sessions/">Explore coaching sessions <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-  </div>
-  <figure>
-    {% include photo.html key="dunes" class="story-image" lazy=true %}
-  </figure>
-</section>
-
-{% include closing.html heading="I’d love to <em>meet you.</em>" text="I’m based in Seattle and coach online worldwide. Join me on Zoom for a free 30-minute conversation about what you’d like to change." %}
+{% include closing.html heading="I’d love to <em>meet you.</em>" text="Join me on Zoom for a free 30-minute conversation about what you’d like to change." %}

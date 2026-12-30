@@ -1,34 +1,10 @@
 ---
-layout: default
-group: booking
+layout: redirect
 title: "Coaching sessions and pricing | Simply Bayan"
-description: "Compare one, three or six private Zoom sessions with Jenny, book a free 30-minute discovery call or schedule a remaining package session."
+description: "Compare one, three or six private Zoom sessions with Jenny."
+destination: "/coaching-for-women/#pricing"
+fragments:
+  "#returning": "/booking/#returning"
+  "#unsure": "/coaching-for-women/#unsure"
+  "#testimonials": "/#testimonials"
 ---
-<section id="sessions" class="wrap session-choices" aria-labelledby="sessions-title">
-  <div class="session-heading">
-    <div>
-      <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>Sessions &amp; pricing</p>
-      <h1 id="sessions-title">Choose <em>your pace.</em></h1>
-      <p class="lead" id="compare">Each session is a private hour with me on Zoom. Pay once in US dollars.</p>
-    </div>
-    <div class="session-existing" id="returning">
-      <p>Already have a package?</p>
-      <a class="text-link" href="{{ site.data.offers.remaining.url }}">Book your next session <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-  </div>
-  {% include offers.html %}
-  <p class="note">Package sessions do not expire. Unused package sessions can be refunded within {{ site.data.policy.refund_days }} days of purchase. Used and forfeited sessions are excluded. <a href="/terms/">Read booking and refund terms</a></p>
-</section>
-
-{% include testimonials.html id="nada" %}
-
-<section class="wrap section split session-intro" aria-labelledby="unsure">
-  <div>
-    <h2 id="unsure">Unsure where <em>to start?</em></h2>
-    <p class="lead">If you have one decision in mind, a single session is a good place to begin. If you’d like to try something between sessions and talk it through with me, consider a package.</p>
-    <p>We can also spend 30 minutes on Zoom talking about what’s on your heart and whether coaching feels right for you.</p>
-    {% include discovery-button.html %}
-    <p class="call-details">No payment details required <i></i> No obligation</p>
-  </div>
-  {% include photo.html key="lake" lazy=true %}
-</section>

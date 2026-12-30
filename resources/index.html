@@ -4,7 +4,7 @@ group: resources
 title: Personal Growth Resources for Muslim Women | Simply Bayan
 description: Reflections for Muslim women on midlife, purpose, family care, people-pleasing, and seeking help, with links to the Qur’an and hadith.
 ---
-{% assign articles = site.pages | where: 'layout', 'article' | sort: 'order' %}
+{% assign topics = site.pages | where: 'layout', 'article' | sort: 'order' | group_by: 'topic' %}
 
 <div class="wrap section split reading-intro">
   <header>
@@ -15,47 +15,41 @@ description: Reflections for Muslim women on midlife, purpose, family care, peop
       <a class="text-link" href="#articles">Browse articles <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </header>
-  <aside class="reading-guide" aria-labelledby="reading-guide-title">
+  <aside class="reading-guide" id="responsibility" aria-labelledby="reading-guide-title">
     {% include photo.html key="guide" priority=true %}
     <div>
-      <p class="eyebrow">Free guide · 8-page PDF</p>
+      <p class="eyebrow">Responsibility · Free guide</p>
       <h2 id="reading-guide-title">{% include guide-title.html %}</h2>
-      <p>An Islamic guide to doing your part and handing the rest to Allah.</p>
-      <a class="text-link" href="/free-guide/">Get the free guide <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p>What’s yours to do, and what can you leave to Allah?</p>
+      <a class="text-link" href="/free-guide/">Preview the free guide <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </aside>
 </div>
 
 <section id="articles" class="wrap section reading-shelf" aria-labelledby="articles-title">
-  <div class="reading-tools">
-    <header>
-      <h2 id="articles-title">Articles</h2>
-      <p class="reading-note">Each reflection links to the verses and hadith behind it so you can read them for yourself.</p>
-    </header>
-    <div class="reading-filters" role="group" aria-label="Filter articles by topic" hidden>
-      <button type="button" aria-pressed="true">All</button>
-      {% assign topics = articles | map: 'topic' | uniq %}
-      {% for topic in topics %}
-        <button type="button" data-topic="{{ topic | escape }}" aria-pressed="false">{{ topic | escape }}</button>
-      {% endfor %}
+  <header>
+    <h2 id="articles-title">Articles</h2>
+    <p>Each reflection links to the verses and hadith behind it so you can read them for yourself.</p>
+  </header>
+  {% for topic in topics %}
+    <div class="reading-topic" id="{{ topic.name | slugify }}">
+      <h3 class="eyebrow">{{ topic.name | escape }}</h3>
+      <ul class="reading-list">
+        {% for article in topic.items %}
+          <li>
+            <a class="reading-row" href="{{ article.url }}">
+              <div>
+                <span class="reading-title">{{ article.short_title | escape }}</span>
+                <p>{{ article.summary | escape }}</p>
+              </div>
+              <span class="reading-time">{{ article.minutes }} min read</span>
+              <span class="reading-arrow"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
     </div>
-  </div>
-  <p class="reading-count" role="status"></p>
-  <ul class="reading-list">
-    {% for article in articles %}
-      <li data-topic="{{ article.topic | escape }}">
-        <a class="reading-row" href="{{ article.url }}">
-          <div>
-            <span class="reading-meta">{{ article.topic | escape }} <span>{{ article.minutes }} min read</span></span>
-            <h3>{{ article.short_title | escape }}</h3>
-          </div>
-          <p>{{ article.summary | escape }}</p>
-          <span class="reading-arrow"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
-        </a>
-      </li>
-    {% endfor %}
-  </ul>
-  <p class="reading-note">Want to talk through what came up for you? <a href="/coaching-for-women/">Learn about coaching for women</a>.</p>
+  {% endfor %}
 </section>
 
 {% include reading-closing.html %}

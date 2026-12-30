@@ -4,10 +4,8 @@
   {% assign current = '' %}
   {% if page.url == target %}
     {% assign current = 'page' %}
-  {% elsif page.layout == 'article' and key == 'resources' %}
-    {% assign current = 'location' %}
-  {% elsif page.layout == 'booking' and key == 'sessions' %}
-    {% assign current = 'location' %}
+  {% elsif key == 'resources' %}
+    {% if page.layout == 'article' or page.url == '/free-guide/' %}{% assign current = 'location' %}{% endif %}
   {% endif %}
   <a href="{{ target }}"{% unless current == '' %} aria-current="{{ current }}"{% endunless %}>{{ link.label | escape }}</a>
 {% endfor %}

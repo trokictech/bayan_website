@@ -23,18 +23,15 @@ window.addEventListener('pageshow', () => {
   }
 });
 
-function markSection() {
-  for (const link of navigation.querySelectorAll('a[href*="#"]')) {
-    if (link.pathname === location.pathname && link.hash === location.hash) {
-      link.setAttribute('aria-current', 'location');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  }
+function openLinkedDetails() {
+  if (!location.hash) return;
+  const target = document.getElementById(location.hash.slice(1));
+  const details = target?.matches('.offers article') ? target.querySelector('details') : target;
+  if (details?.matches('details')) details.open = true;
 }
 
-markSection();
-window.addEventListener('hashchange', markSection);
+openLinkedDetails();
+window.addEventListener('hashchange', openLinkedDetails);
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
@@ -42,7 +39,7 @@ function setMenu(open) {
 }
 
 menu.addEventListener('click', () => setMenu(!navigation.classList.contains('open')));
-matchMedia('(max-width: 1160px)').addEventListener('change', () => setMenu(false));
+matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
 document.addEventListener('click', event => {
   if (!menu.contains(event.target)) setMenu(false);
 });

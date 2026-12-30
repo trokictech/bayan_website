@@ -268,30 +268,7 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 }
 .about-photo .dunes .photo-crop { box-shadow: 0 0 0 clamp(3px, .35vw, 5px) var(--paper); }
 
-/* Coaching options */
-.offers {
-  margin: var(--section-gap) 0 24px;
-  padding-block: 36px;
-  border-block: 1px solid var(--rule);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.offers article { display: flex; flex-direction: column; align-items: flex-start; }
-.offers :is(h2, h3) { font-size: clamp(26px, 2.45vw, 35px); line-height: 1.1; }
-.offers article:where(:not(:last-child)) { border-right: 1px solid var(--rule); padding-right: var(--column-inset); }
-.offers article:where(:not(:first-child)) { padding-left: var(--column-inset); }
-.offers article .eyebrow { margin-bottom: 16px; }
-.offers article p:not([class]) { font-size: 16px; margin: 14px 0 28px; }
-.price {
-  margin-top: auto;
-  margin-bottom: 12px;
-  font: 420 36px/1 var(--serif);
-  letter-spacing: -.025em;
-  color: var(--ink);
-}
-.price, .booking-summary h2 { font-family: "Price symbol", var(--serif); }
 .price span, .note { font: 500 14px/1.7 var(--sans); letter-spacing: normal; }
-.price span { display: inline-block; margin-left: 5px; }
 
 /* Common questions */
 details { border-block-end: 1px solid var(--rule); }
@@ -321,9 +298,6 @@ details p { padding: 0 5% 24px 0; font-size: 16px; }
 .closing .button { background: var(--paper); color: var(--ink); }
 .closing .button:hover { background: var(--berry-tint); color: var(--plum); }
 .closing :focus-visible { outline-color: var(--berry-tint); }
-.closing .actions { justify-content: center; }
-.closing .text-link { color: white; }
-.closing .text-link:hover { color: var(--berry-tint); }
 footer {
   display: grid;
   grid-template-columns: 1.35fr 1fr 1.22fr 1fr;
@@ -350,9 +324,10 @@ footer a { font-size: 14px; min-height: 38px; }
 @media (max-width: 1160px) {
   .wrap { width: 89%; }
   .portrait { aspect-ratio: 1 / 1.24; }
-  .offers h3 { font-size: 26px; }
   .masthead { height: 82px; }
   .brand img { width: 181px; }
+}
+@media (max-width: 900px) {
   .header-call { margin-left: auto; }
   .menu {
     order: 1;
@@ -391,23 +366,6 @@ footer a { font-size: 14px; min-height: 38px; }
   .masthead nav a + a { border-top: 1px solid var(--rule); }
 }
 @media (max-width: 1000px) {
-  .offers { padding-block: 0; grid-template-columns: 1fr; }
-  .offers article {
-    padding: 26px 0;
-    border-right: 0;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px 20px;
-    justify-items: start;
-    align-items: center;
-  }
-  .offers article + article { border-top: 1px solid var(--rule); }
-  .offers :is(h2, h3) { font-size: 31px; grid-column: 1; }
-  .offers article .eyebrow, .offers article p:not([class]), .price { margin: 0; }
-  .offers article .eyebrow { margin-bottom: 6px; }
-  .offers article p:not([class]) { grid-column: 1; }
-  .price { grid-area: 1 / 2 / 3; }
-  .offers article .text-link { grid-area: 3 / 2; }
   footer { grid-template-columns: 1fr 1.25fr 1fr; gap: 28px 5%; }
   footer .brand { grid-column: 1 / -1; }
 }
@@ -424,7 +382,6 @@ footer a { font-size: 14px; min-height: 38px; }
   .portrait img { object-position: center 15%; }
   .about-photo { width: min(100%, 420px); margin-inline: auto; }
   .closing p { max-width: 34em; }
-  .closing .actions { gap: 12px 28px; }
 }
 @media (max-width: 660px) {
   footer { grid-template-columns: 1fr 1fr; padding-top: 38px; }
@@ -443,16 +400,14 @@ footer a { font-size: 14px; min-height: 38px; }
   .lead { font-size: 16px; line-height: 1.6; }
   .call-details { margin-top: 13px; font-size: 12.5px; gap: 8px; }
   .text-link { font-size: 14px; }
-  .offers article { display: flex; align-items: flex-start; padding-block: 24px; }
   summary { padding-block: 16px; }
-  .price { margin: 16px 0 2px; font-size: 32px; }
   .note { font-size: 13px; }
 }
 @media (max-width: 370px) {
   .masthead { gap: 6px; }
   .header-call { padding-inline: 8px; }
 }
-@media (max-width: 1160px) and (scripting: none) {
+@media (max-width: 900px) and (scripting: none) {
   .menu { display: none; }
   .masthead { flex-wrap: wrap; height: auto; gap: 0 8px; padding-block: 4px 8px; }
   .masthead nav {

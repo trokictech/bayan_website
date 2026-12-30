@@ -1,7 +1,7 @@
 ---
 layout: default
-title: "Simply Bayan | Mindset coaching for Muslim women with Jenny"
-description: "One-to-one personal growth and mindset coaching for Muslim women. Meet Jenny, explore coaching through an Islamic lens, or book a free 30-minute call."
+title: "Simply Bayan | Mindset coaching for women with Jenny"
+description: "One-to-one personal growth and mindset coaching for women. Meet Jenny, explore coaching through an Islamic lens, or book a free 30-minute call."
 group: home
 ---
 <section class="hero wrap" aria-labelledby="title">
@@ -9,10 +9,10 @@ group: home
     <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>One-to-one personal growth and mindset coaching for women</p>
     <h1 id="title">Come back<br><em>to yourself.</em></h1>
     <p class="lead">Running on empty while living up to what the world expects of you? I’m Jenny. I help you uncover what you really want and find your way back to you.</p>
-    <p class="welcome">I offer coaching for women who want to explore personal growth and mindset shifts through an <a href="/faith-mindset/">Islamic lens</a>.</p>
+    <p class="welcome">I offer coaching for women who want to explore personal growth and mindset shifts through an <a href="/coaching-for-women/#faith">Islamic lens</a>.</p>
     <div class="actions">
       {% include discovery-button.html %}
-      <a class="text-link" href="#sessions">See pricing <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="text-link" href="{{ site.data.navigation.links.pricing.url }}">See pricing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>30 minutes <i></i> Zoom <i></i> No obligation</p>
   </div>
@@ -24,9 +24,9 @@ group: home
     <details>
       <summary>On this page</summary>
       <div>
-        <a href="#testimonials">Client stories</a>
         <a href="#approach">The Simply Bayan approach</a>
         <a href="#jenny">Meet Jenny</a>
+        <a href="#testimonials">Client stories</a>
         <a href="#sessions">Sessions &amp; pricing</a>
         <a href="#guide">Free guide</a>
         <a href="#questions">Common questions</a>
@@ -36,8 +36,7 @@ group: home
   </div>
 </nav>
 
-{% include testimonials.html %}
-
+<div class="highlight">
 <section id="approach" class="wrap section split approach" aria-labelledby="approach-title">
   <div class="approach-mark" aria-hidden="true"><span class="bayan-mark"></span></div>
   <div class="approach-copy">
@@ -45,7 +44,7 @@ group: home
     <h2 id="approach-title">You are a whole person.<br><em>Not a problem to fix.</em></h2>
     <div class="meaning">
       {% include photo.html key="lantern" lazy=true %}
-      <p><a href="/clarity-call/#bayan">Bayan <bdi dir="rtl" lang="ar">بيان</bdi></a> means “a clear expression.” Think of me as the person holding the lantern while you look around.</p>
+      <p><a href="/about/#bayan">Bayan <bdi dir="rtl" lang="ar">بيان</bdi></a> means “a clear expression.” Think of me as the person holding the lantern while you look around.</p>
     </div>
     <p>Underneath all the roles you fill, <em>what do you need?</em> That’s a question we can sit with together. There’s space here for your values, needs, and feelings.</p>
     <p class="foundation"><strong>My Islamic foundation shapes how I listen.<br>Your beliefs and choices guide our work together.</strong></p>
@@ -64,9 +63,10 @@ group: home
         <p>{{ step.text | escape }}</p>
       </div>
     {% endfor %}
-    <a class="text-link" href="/approach/#in-session">See how a session works <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="text-link" href="/coaching-for-women/#in-session">See how a session works <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
+</div>
 
 <section id="jenny" class="wrap section split about" aria-labelledby="meet">
   <div class="about-photo">
@@ -80,22 +80,20 @@ group: home
     <p>You hold so much together. Who are you within it all? This is a safe space to pause, hear your own voice and explore what you want as you grow.</p>
     <div class="actions">
       <a class="text-link" href="/about/">More about me <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <a class="text-link" href="/approach/">My approach <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
 </section>
 
-<section class="wrap section sessions" id="sessions" aria-labelledby="pricing">
-  <p class="eyebrow">Sessions &amp; pricing</p>
-  <div class="session-links">
+{% include testimonials.html %}
+
+<section class="wrap section split sessions" id="sessions" aria-labelledby="pricing">
+  <div>
+    <p class="eyebrow">Coaching &amp; pricing</p>
     <h2 id="pricing">Working <em>together.</em></h2>
-    <a class="text-link" href="/coaching-for-women/">Personal growth &amp; mindset coaching for women <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
-  <p>Each session is a private hour on Zoom. Prices are in US dollars, with no subscription.</p>
-  {% include offers.html compact=true %}
-  <div class="session-links">
-    <p class="note">Package sessions don’t expire. <a href="/terms/">Booking and refund terms</a></p>
-    <a class="text-link" href="{{ site.data.offers.remaining.url }}">Book your next session <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <div class="copy">
+    <p>Each session is a private hour with me on Zoom. Individual sessions are ${{ site.data.offers.heart.price }} USD, with three- and six-session packages available.</p>
+    <a class="text-link" href="{{ site.data.navigation.links.pricing.url }}">Explore coaching &amp; pricing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
 
@@ -106,7 +104,7 @@ group: home
       <h2 id="read">{% include guide-title.html %}</h2>
       <p>When you feel responsible for every outcome, try a five-minute evening reflection and a worksheet to sort out what’s yours to do and what you can leave to Allah.</p>
       <a class="text-link" href="/free-guide/">Preview the free guide <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <p class="note">Download by signing up for Jenny’s emails, up to twice a month.</p>
+      <p class="note">Sign up for my emails, up to twice a month, to download the guide.</p>
     </div>
     <div class="guide-preview">
       {% include photo.html key="journal" lazy=true %}
@@ -123,40 +121,23 @@ group: home
   </div>
   <div>
     <details>
-      <summary>What happens on the free discovery call?</summary>
-      <p>We spend 30 minutes on Zoom talking about what brought you here. You can ask questions and decide whether you’d like to work together. This is an introductory conversation. There’s no payment or commitment.</p>
-    </details>
-    <details>
-      <summary>Do I need to know my goal?</summary>
-      <p>You can start with a situation you keep thinking about or a feeling you can’t quite name. We’ll work out what you want to focus on together.</p>
+      <summary>Do I need to know what I want to work on?</summary>
+      <p>You can bring a situation you keep thinking about or a feeling you can’t quite name. We’ll work out what you want to focus on together.</p>
     </details>
     <details>
       <summary>What if my life looks full but I still feel empty?</summary>
-      <p>Personal growth and mindset coaching can help you understand the emptiness and find your way back to yourself.</p>
-      <p><a href="/clarity-call/">Explore what’s been missing</a></p>
+      <p>Sometimes the next thought is, “But I have so much to be grateful for.” I’d like to hear what you were about to say before that thought came in.</p>
+      <p><a href="/resources/finding-clarity-during-midlife/">Read about gratitude and change</a></p>
     </details>
     <details>
       <summary>Is coaching only for Muslim women?</summary>
       <p>Women of all faiths are welcome. We can talk about your relationship with Allah and what your Islamic values mean to you, or work entirely with the beliefs and priorities you bring. You choose how much faith enters coaching.</p>
     </details>
     <details>
-      <summary>How is coaching different from therapy?</summary>
-      <p>Coaching focuses on your goals, decisions and next steps. I don’t diagnose or treat mental health conditions or provide religious counseling. Coaching cannot replace therapy or medical care.</p>
-    </details>
-    <details>
-      <summary>Can I buy just one session?</summary>
-      <p>Yes. Individual sessions and multi-session journeys are one-time purchases, not subscriptions. Choose what feels comfortable. <a href="/sessions/">Explore coaching sessions</a></p>
-    </details>
-    <details>
-      <summary>Do package sessions expire? Can I get a refund?</summary>
-      <p>Your sessions don’t expire. To request a refund for unused sessions, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> with your order details within {{ site.data.policy.refund_days }} days of purchase. Cancelling an appointment doesn’t automatically issue a refund.</p>
-    </details>
-    <details>
-      <summary>What if I cancel or arrive late?</summary>
-      <p>You can reschedule for free at least {{ site.data.policy.reschedule_hours }} hours before your session. If you’re running late, I’ll hold our time for {{ site.data.policy.grace_minutes }} minutes, and we’ll finish at the scheduled time.</p>
-      <p>Changes within {{ site.data.policy.reschedule_hours }} hours, or arrivals more than {{ site.data.policy.grace_minutes }} minutes late, forfeit the session. Emergencies are considered with care. See the <a href="/terms/">full booking terms</a>.</p>
+      <summary>What happens on the free discovery call?</summary>
+      <p>We spend 30 minutes on Zoom talking about what brought you here. You can ask questions and decide whether you’d like to work together. There’s no payment or commitment.</p>
     </details>
   </div>
 </section>
 
-{% include closing.html heading="Let’s start with <em>a conversation.</em>" text="Meet me on Zoom for 30 minutes to see if coaching feels right for you." single=true %}
+{% include closing.html heading="Let’s start with <em>a conversation.</em>" text="Meet me on Zoom for 30 minutes to see if coaching feels right for you." %}

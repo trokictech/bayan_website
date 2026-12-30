@@ -11,10 +11,18 @@ layout: default
     {% for paragraph in hero.paragraphs %}
       <p>{{ paragraph | escape }}</p>
     {% endfor %}
-    <div class="actions">
-      {% include discovery-button.html %}
-      <a class="text-link" href="{{ hero.link }}">{{ hero.label | escape }} <svg class="icon{% if hero.link contains '#' %} down{% endif %}" aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
+    {% if hero.jumps %}
+      <nav class="actions page-jumps" aria-label="On this page">
+        {% for jump in hero.jumps %}
+          <a class="text-link" href="#{{ jump.id }}">{{ jump.label | escape }} <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        {% endfor %}
+      </nav>
+    {% else %}
+      <div class="actions">
+        {% include discovery-button.html %}
+        <a class="text-link" href="{{ hero.link }}">{{ hero.label | escape }} <svg class="icon{% if hero.link contains '#' %} down{% endif %}" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    {% endif %}
     {% if hero.note %}<p class="note">{{ hero.note | escape }}</p>{% endif %}
   </div>
   {% if hero.portrait %}

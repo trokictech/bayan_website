@@ -12,16 +12,18 @@ GitHub Pages builds the `main` branch with Jekyll at [bayan.trokic.tech](https:/
 | Styles and scripts for each page type | `_data/assets.yml` |
 | Photo files, dimensions and alternative text | `_data/photos.yml` |
 | Testimonial excerpts and full stories | `_data/testimonials.yml` and `_includes/testimonials.html` |
-| Coaching principles and worked example | `_data/method.yml` |
+| Coaching principles and how they apply in a session | `_data/method.yml` |
 | Coaching packages, totals in USD and external booking destinations | `_data/offers.yml` |
 | Rescheduling, late arrival and refund time limits | `_data/policy.yml` |
 | Email, live domain, guide signup and search visibility | `_config.yml` |
 
-For an editorial page, update the `hero` fields and body in its own file. Both campaign pages use `_data/campaign.yml` and the sections in `_includes/campaign/`. A product page selects an offer with its `offer` key. The homepage, session comparison, and booking layouts use the same prices.
+The homepage introduces Jenny and her approach. Edit her story, Islamic foundation and the meaning of Bayan in `about/index.html`. The session, faith, pricing and package sections live in `coaching-for-women/index.html`. Its `hero.jumps` link to section IDs. The separate Google Ads page uses `_data/campaign.yml` and the sections in `_includes/campaign/`.
 
-For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Faith & Mindset links directly to `/resources/#articles`. Keep existing section order stable where other pages link to numbered sections.
+For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 
-Use `/booking/` for the shared booking page. The discovery and remaining offers in `_data/offers.yml` link to `#discovery` and `#returning` on that page. The old `/discovery/` and two appointment product URLs redirect there for existing bookmarks. The two calendars and the discovery call time request still use the live Simply Bayan service. The three paid offers use `_layouts/booking.html` for checkout.
+Use `/booking/` for discovery calls, new purchases and prepaid sessions. Purchases go to `/coaching-for-women/#pricing` where `_includes/offers.html` renders each paid offer with its own expandable details and checkout link. The homepage, comparison and booking page all read prices from `_data/offers.yml`.
+
+Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
 
 ## Check locally
 

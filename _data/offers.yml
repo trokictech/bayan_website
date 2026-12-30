@@ -1,41 +1,33 @@
-# Paid offers appear in this order on the homepage and Sessions page.
-# Prices are package totals in USD. The templates calculate the per-session rate.
-# The two parts of each name form the two lines of the booking page heading.
+# The coaching comparison uses each offer key as its section ID. Prices are totals in USD.
 heart:
-  url: /product/heart-and-mind-session1/
+  url: /coaching-for-women/#heart
   checkout: /product/heart-and-mind-session1
   name: ["Heart & Mind", "Session"]
   count: 1
   price: 95
-  short: Talk through one decision or prepare for a difficult conversation.
   summary: Bring one concern or decision. Take a quiet hour to slow down, listen inward, and hear what you want.
-  lead: One private hour to slow down and hear what you want.
   paragraphs:
     - Bring a decision you keep circling or a feeling you can’t quite name. Together, we’ll make space for clarity of heart and mind.
     - We’ll explore what you truly need and want, then look for one meaningful next step that feels right for you.
 
 clarity:
-  url: /product/the-clarity-journey1/
+  url: /coaching-for-women/#clarity
   checkout: /product/the-clarity-journey1
   name: ["The Clarity", "Journey"]
   count: 3
   price: 255
-  short: Focus on one goal, try a new approach, and come back to talk through what worked.
   summary: Focus on one goal. Try a small change between sessions and reflect together on what you learned.
-  lead: Three sessions to work on one priority, with time to practice in between.
   paragraphs:
     - Sometimes you know what you want to change, but it’s hard to imagine doing things differently. We’ll listen for what you need and choose a small step to try.
     - When we meet again, we’ll talk through what happened. What felt true to you? What got in the way? Your experience guides where we go next.
 
 rooted:
-  url: /product/rooted-in-yourself1/
+  url: /coaching-for-women/#rooted
   checkout: /product/rooted-in-yourself1
   name: ["Rooted in", "Yourself"]
   count: 6
   price: 480
-  short: Work through a life transition or a pattern you keep returning to over time.
   summary: Explore a recurring pattern or a life transition. Take time to practice setting boundaries and build self-trust.
-  lead: Six sessions for a life transition or a pattern you keep returning to.
   paragraphs:
     - You might notice the same pattern with family, at work, and even in the time you set aside for yourself. Six conversations give us room to explore what’s behind it.
     - We’ll return to your needs, boundaries, and sense of purpose as you try new choices. Over time, you can learn to trust your own voice and feel more rooted in yourself.

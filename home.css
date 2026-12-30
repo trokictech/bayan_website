@@ -51,9 +51,7 @@
 /* Coach and session options */
 .copy p:not(.eyebrow) { margin-top: 18px; }
 .copy .actions, .copy > a { margin-top: 24px; }
-.session-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; align-items: center; }
-.session-links:has(h2) { margin-bottom: 14px; }
-.session-links .text-link { text-align: left; text-wrap: balance; padding-block: 7px 12px; }
+.sessions .copy p { margin-top: 0; max-width: 30em; }
 
 /* Guide and common questions */
 .guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
