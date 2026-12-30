@@ -6,7 +6,7 @@
   align-items: center;
   padding: clamp(46px, 4vw, 62px) 1.4% var(--section-space) 0;
 }
-.hero h1 { font-size: clamp(72px, 7.45vw, 108px); line-height: 1.04; }
+.hero h1 { font-size: clamp(66px, 6.85vw, 99px); line-height: 1.04; }
 .intro .eyebrow {
   font-size: clamp(11px, .87vw, 12px);
   letter-spacing: .12em;
@@ -52,11 +52,11 @@
 .principles > div:first-of-type {
   flex-grow: 1;
   align-content: start;
-  padding-top: clamp(83px, 30px + 6vw, 114px);
+  padding-top: clamp(79px, 31px + 5.5vw, 109px);
 }
 .principles > div:last-child { flex-grow: 1; align-content: end; }
 .principles > div .icon { color: var(--plum); width: 24px; height: 24px; margin-top: 3px; }
-.principles p { grid-column: 2; max-width: 26em; font-size: 16px; text-wrap: pretty; }
+.principles p { grid-column: 2; max-width: 26em; font-size: 15px; text-wrap: pretty; }
 .approach::after {
   content: "";
   grid-column: 1 / -1;
@@ -89,11 +89,10 @@
   .intro .button { padding: 17px 22px; gap: 14px; }
 }
 @media (max-width: 1000px) {
-  .intro .button, .intro .text-link { font-size: 14px; }
   .intro .button { padding: 16px 18px; }
   .intro .actions { gap: 14px; }
   .hero { grid-template-columns: 52% 42%; }
-  .hero h1 { font-size: 8.2vw; }
+  .hero h1 { font-size: 7.55vw; }
 }
 @media (max-width: 800px) {
   html { scroll-padding-top: 58px; }
@@ -145,7 +144,7 @@
   .principles > div { column-gap: 14px; }
   .principles > div:first-of-type { padding-top: 0; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
-  .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
+  .hero h1 { font-size: clamp(59px, 12.8vw, 83px); }
   .intro .actions { gap: 24px; margin-top: 24px; }
   .intro .button { padding: 17px 22px; }
   .about .copy { grid-row: 1; }
@@ -154,10 +153,10 @@
 }
 @media (max-width: 560px) {
   .hero { padding-top: 30px; }
-  .hero h1 { font-size: 16.5vw; }
-  .welcome { font-size: 15px; margin-top: 16px; }
+  .hero h1 { font-size: 15.2vw; }
+  .welcome { margin-top: 16px; }
   .intro .actions { justify-content: space-between; gap: 8px; }
-  .intro .button, .intro .text-link { font-size: clamp(12px, 3.45vw, 15px); }
+  .intro .button, .intro .text-link { font-size: clamp(12px, 3.45vw, 14px); }
   .intro .button { gap: 10px; padding-inline: 16px; }
   .intro .text-link { gap: 4px; }
 }
