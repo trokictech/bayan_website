@@ -13,5 +13,5 @@
   {% elsif key == 'resources' %}
     {% if page.layout == 'article' or page.url == '/free-guide/' %}{% assign current = 'location' %}{% endif %}
   {% endif %}
-  <a href="{{ target }}"{% unless current == '' %} aria-current="{{ current }}"{% endunless %}>{{ link.label | escape }}</a>
+  <a href="{{ target }}"{% if link.offer %} {% include checkout-attributes.html %}{% endif %}{% unless current == '' %} aria-current="{{ current }}"{% endunless %}>{{ link.label | escape }}</a>
 {% endfor %}

@@ -13,6 +13,7 @@ CHECKOUT = "https://checkout.hostinger.com/l/"
 FREE_CALL = CHECKOUT + "free-discovery-call-simply-bayan"
 REQUEST_TIME = "mailto:jenny@simplybayan.com?subject=Discovery%20call%20availability"
 CLIENT_AREA = "/client/"
+GUIDE_SIGNUP = "https://reach-forms.hostingerusercontent.com/form/ea9985d3-4fe5-4b19-a990-542e013109b6"
 PURCHASES = {
     "heart": CHECKOUT + "simply-bayan-coaching-703oqd",
     "clarity": CHECKOUT + "simply-bayan-coaching-nweuz0",
@@ -60,6 +61,9 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append(tag)
+        if tag == "a" and attrs.get("href", "").startswith(CHECKOUT):
+            if "data-checkout" not in attrs or attrs.get("target") != "_blank" or "noopener" not in attrs.get("rel", "").split():
+                self.errors.append("checkout should open separately from the site")
         if tag == "meta" and attrs.get("name") == "description" and attrs.get("content", "").strip():
             self.tags.append("description")
         if "id" in attrs:
@@ -130,8 +134,11 @@ def check(output):
                     page.errors.append(f"missing {key} package details or checkout")
         if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/", CHECKOUT + "book-remaining-coaching-session")) for link in page.links):
             page.errors.append("obsolete booking link")
-        if url in {"/index.html", "/free-guide/index.html"} and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
-            page.errors.append("expected one guide signup")
+        if url in {"/index.html", "/free-guide/index.html"}:
+            if html.count(f'href="{GUIDE_SIGNUP}" data-guide-signup') != 1 or "guide-dialog" not in page.ids:
+                page.errors.append("expected one guide signup and a dialog")
+        if url == "/free-guide/index.html" and "/assets/free-guide.pdf" not in built:
+            page.errors.append("missing PDF for the guide signup redirect")
         if url in {"/index.html", "/google-ads/index.html"} and REQUEST_TIME not in page.links:
             page.errors.append("missing discovery time request")
         if url in {"/booking/index.html", "/sessions/index.html", "/discovery/index.html"}:
@@ -152,6 +159,8 @@ def check(output):
                 page.errors.append(f"expected one shared {tag}")
                 continue
             markup = re.sub(r'\s+aria-current="[^"]+"', "", matches[0])
+            if '<a class="brand" href="/"' not in markup:
+                page.errors.append(f"missing homepage link on {tag} logo")
             if markup.count(f'href="{FREE_CALL}"') != 1 or "Book a free call" not in markup:
                 page.errors.append(f"expected one direct free call link in {tag}")
             if f'href="{PRICING}"' not in markup:

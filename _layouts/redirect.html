@@ -4,5 +4,5 @@ layout: default
 {% capture destination %}{% include redirect-url.html %}{% endcapture %}
 <section class="wrap section">
   <h1>{{ page.title | split: ' | ' | first | escape }}</h1>
-  <p class="lead"><a href="{{ destination }}">Continue to Simply Bayan</a></p>
+  <p class="lead"><a href="{{ destination }}"{% if destination contains 'https://checkout.hostinger.com/' %} {% include checkout-attributes.html %}{% endif %}>Continue to Simply Bayan</a></p>
 </section>

@@ -25,6 +25,8 @@ Free calls and purchases use Hostinger appointment checkout links configured in 
 
 Returning clients and old prepaid bookmarks go to `/client/`. Its registration and session history use fictional examples. Changes last only for the page view. Keep real records out of this static build. Live scheduling needs authenticated access, verified purchases and a server-side balance check. Move the paid checkout age question only when registration is live.
 
+Hostinger checkout rejects frames. Shared checkout links request a separate window with a native link fallback. The guide form supports a dialog and loads only on request. In Reach, “Simply Bayan - Free guide” redirects to `https://bayan.trokic.tech/assets/free-guide.pdf`. Its “Hostinger AI Builder free guide form” tag feeds the existing “Free Guide Sign Up” segment. When changing domains, review the form redirect, PDF links on page 8, checkout terms URL and preview privacy notices.
+
 Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Fragment targets can be local URLs, offer keys or `request-time` to email Jenny about availability. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
 
 ## Check locally

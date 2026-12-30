@@ -38,6 +38,42 @@ function setMenu(open) {
   navigation.classList.toggle('open', open);
 }
 
+function plainClick(event) {
+  return !event.defaultPrevented && event.button === 0 &&
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
+
+/* Hostinger blocks framing checkout. Keep the original page and its scroll position. */
+for (const link of document.querySelectorAll('a[data-checkout]')) {
+  link.addEventListener('click', event => {
+    if (!plainClick(event)) return;
+    const width = Math.min(1200, screen.availWidth);
+    const height = Math.min(940, screen.availHeight);
+    const left = Math.round(window.screenX + (window.outerWidth - width) / 2);
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+    const checkout = window.open('', '_blank', `popup,width=${width},height=${height},left=${left},top=${top},resizable,scrollbars`);
+    if (!checkout) return;
+    checkout.opener = null;
+    checkout.location.replace(link.href);
+    event.preventDefault();
+  });
+}
+
+const guideDialog = document.querySelector('#guide-dialog');
+if (guideDialog?.showModal) {
+  const signup = document.querySelector('[data-guide-signup]');
+  const frame = guideDialog.querySelector('iframe');
+  signup.setAttribute('aria-haspopup', 'dialog');
+  signup.addEventListener('click', event => {
+    if (!plainClick(event)) return;
+    event.preventDefault();
+    frame.src = signup.href;
+    guideDialog.showModal();
+  });
+  guideDialog.querySelector('button').addEventListener('click', () => guideDialog.close());
+  guideDialog.addEventListener('close', () => frame.removeAttribute('src'));
+}
+
 menu.addEventListener('click', () => setMenu(!navigation.classList.contains('open')));
 matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
 document.addEventListener('click', event => {
