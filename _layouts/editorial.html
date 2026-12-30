@@ -18,9 +18,7 @@ layout: default
     {% if hero.note %}<p class="note">{{ hero.note | escape }}</p>{% endif %}
   </div>
   {% if hero.portrait %}
-    <div class="portrait">
-      <div class="portrait-crop">{% include photo.html key=hero.photo priority=true %}</div>
-    </div>
+    {% include photo.html key=hero.photo class="portrait" priority=true %}
   {% else %}
     {% assign image_class = 'story-image ' | append: hero.photo %}
     {% if hero.wide %}{% assign image_class = image_class | append: ' wide' %}{% endif %}

@@ -1,4 +1,12 @@
 {%- assign photo = site.data.photos[include.key] -%}
+{%- capture image -%}
 <img src="/assets/{{ photo.file }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt | escape }}"
-  {% if include.class %}class="{{ include.class }}"{% endif %}
   {% if include.priority %}fetchpriority="high"{% elsif include.lazy %}loading="lazy"{% endif %}>
+{%- endcapture -%}
+{% if include.key == 'guide' %}
+  {{ image }}
+{% else %}
+  <div class="photo-arch{% if include.class %} {{ include.class }}{% endif %}">
+    <div class="photo-crop">{{ image }}</div>
+  </div>
+{% endif %}

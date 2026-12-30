@@ -32,7 +32,7 @@
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
 .approach-copy p em { font-family: var(--serif); font-size: 1.12em; white-space: nowrap; }
 .meaning { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
-.meaning img { width: clamp(68px, 7.5vw, 108px); height: auto; border-radius: 50% 50% 4px 4px / 37% 37% 4px 4px; }
+.meaning .photo-arch { flex: 0 0 clamp(68px, 7.5vw, 108px); }
 .approach-copy .meaning p { margin-top: 0; }
 .meaning a { white-space: nowrap; font-weight: 650; text-decoration-thickness: 1px; }
 .meaning bdi { color: var(--plum); font: 1.4em/1 Georgia, serif; margin-inline: .12em; }
@@ -58,10 +58,10 @@
 
 /* Guide and common questions */
 .guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
-.guide-preview img { display: block; width: 100%; height: auto; border-radius: 5px; }
-.guide-preview img + img {
+.guide-preview > img {
   position: absolute;
   width: 44%;
+  height: auto;
   left: 2%;
   top: 50%;
   transform: translateY(-50%) rotate(-5deg);
