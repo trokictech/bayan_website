@@ -37,8 +37,7 @@ function handlePost(PDO $db, ?array $user): never
     $action = field('action');
     if (!$user && in_array($action, ['register', 'login', 'activate', 'recover'], true)) {
         account($db, $action);
-        $plan = (int)field('plan');
-        redirectTo($action === 'login' && isset(PLANS[$plan]) ? '/?plan=' . $plan : '/');
+        redirectTo('/');
     }
     if (!$user) {
         http_response_code(403);
@@ -52,10 +51,6 @@ function handlePost(PDO $db, ?array $user): never
     if ($user['role'] === 'coach') {
         $return = (int)field('client') > 0 ? '/?client=' . (int)field('client') : '/';
         switch ($action) {
-            case 'approve':
-            case 'decline':
-                resolvePlan($db, $id, $action === 'approve');
-                redirectTo($return, $action === 'approve' ? 'Package confirmed and sessions added.' : 'Request declined.');
             case 'add_slot':
                 $value = field('starts');
                 $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value);
@@ -78,18 +73,16 @@ function handlePost(PDO $db, ?array $user): never
     } else {
         $client = $user['id'];
         switch ($action) {
-            case 'request':
-                requestPlan($db, $client, (int)field('plan'));
-                redirectTo('/', 'Your package is waiting for Jenny to confirm.');
-            case 'withdraw':
-                $own = $db->prepare("SELECT 1 FROM plans WHERE client_id=? AND id=? AND status='pending'");
-                $own->execute([$client, $id]);
-                if (!$own->fetchColumn()) {
-                    throw new DomainException('That request is unavailable.');
-                }
-                $own->closeCursor();
-                resolvePlan($db, $id, false);
-                redirectTo('/', 'Request withdrawn.');
+            case 'checkout':
+                startCheckout($db, $client, (int)field('plan'));
+                redirectTo('/#checkout');
+            case 'simulate_payment':
+            case 'cancel_checkout':
+                $paid = $action === 'simulate_payment';
+                finishPreviewCheckout($db, $client, $id, $paid);
+                redirectTo('/', $paid
+                    ? 'Simulated payment successful. Your package is active. No money was charged.'
+                    : 'Checkout cancelled. Your balance is unchanged.');
             case 'book':
                 bookSlot($db, $client, $id);
                 redirectTo('/', 'Your preview session is scheduled.');

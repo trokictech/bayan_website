@@ -14,6 +14,11 @@ function ledgerInit(PDO $db): void
         );
         CREATE UNIQUE INDEX IF NOT EXISTS pending_plan ON plans(client_id) WHERE status = 'pending';
         CREATE INDEX IF NOT EXISTS client_plans ON plans(client_id, id);
+        CREATE TABLE IF NOT EXISTS simulated_payments (
+            plan_id INTEGER PRIMARY KEY REFERENCES plans(id),
+            amount_usd INTEGER NOT NULL,
+            paid_at INTEGER NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS slots (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             starts INTEGER NOT NULL UNIQUE
@@ -53,9 +58,9 @@ function ledgerQuery(PDO $db, string $sql, array $params): PDOStatement
     return $query;
 }
 
-function requestPlan(PDO $db, int $client, int $count): void
+function startCheckout(PDO $db, int $client, int $count): void
 {
-    if (!in_array($count, [1, 3, 6], true)) {
+    if (!isset(PLANS[$count])) {
         throw new DomainException('Please choose one, three or six sessions.');
     }
     ledgerWrite($db, function () use ($db, $client, $count) {
@@ -64,23 +69,35 @@ function requestPlan(PDO $db, int $client, int $count): void
             if ((int) $pending === $count) {
                 return;
             }
-            throw new DomainException('Withdraw your pending request before choosing a different package.');
+            throw new DomainException('Cancel the current checkout before choosing a different package.');
         }
         $added = ledgerQuery($db, "INSERT INTO plans (client_id, count, status, created_at)
             SELECT id, ?, 'pending', ? FROM users WHERE id = ? AND role = 'client'", [$count, time(), $client]);
         if (!$added->rowCount()) {
-            throw new DomainException('Please use a client account to request sessions.');
+            throw new DomainException('Please use a client account to choose sessions.');
         }
     });
 }
 
-function resolvePlan(PDO $db, int $id, bool $approve): void
+function finishPreviewCheckout(PDO $db, int $client, int $id, bool $paid): void
 {
-    $changed = ledgerQuery($db, "UPDATE plans SET status = ? WHERE id = ? AND status = 'pending'",
-        [$approve ? 'approved' : 'declined', $id]);
-    if (!$changed->rowCount()) {
-        throw new DomainException('This request is no longer pending.');
+    if (!in_array(PHP_SAPI, ['cli', 'cli-server'], true)
+        && ($_SERVER['SERVER_NAME'] ?? '') !== 'worthy-royalblue-yak-24.hostingersite.com') {
+        throw new DomainException('Simulated checkout is available on the preview only.');
     }
+    /* A payment and its credits share one transaction, even on a double submit. */
+    ledgerWrite($db, function () use ($db, $client, $id, $paid) {
+        $count = ledgerQuery($db, "UPDATE plans SET status = ?
+            WHERE id = ? AND client_id = ? AND status = 'pending' RETURNING count",
+            [$paid ? 'approved' : 'declined', $id, $client])->fetchColumn();
+        if ($count === false) {
+            throw new DomainException('This checkout is no longer open.');
+        }
+        if ($paid) {
+            ledgerQuery($db, 'INSERT INTO simulated_payments (plan_id, amount_usd, paid_at) VALUES (?, ?, ?)',
+                [$id, PLANS[$count][1], time()]);
+        }
+    });
 }
 
 function addSlot(PDO $db, int $starts): void
@@ -117,12 +134,13 @@ function openSlots(PDO $db): array
 
 function plansFor(PDO $db, int $client): array
 {
-    return ledgerQuery($db, "SELECT p.*,
+    return ledgerQuery($db, "SELECT p.*, payment.amount_usd, payment.paid_at,
         CASE WHEN p.status = 'approved' THEN p.count - COUNT(b.id) ELSE 0 END AS available,
         COUNT(CASE WHEN b.status = 'scheduled' THEN 1 END) AS scheduled,
         COUNT(CASE WHEN b.status = 'completed' THEN 1 END) AS completed,
         COUNT(CASE WHEN b.status = 'forfeited' THEN 1 END) AS forfeited
-        FROM plans p LEFT JOIN bookings b
+        FROM plans p LEFT JOIN simulated_payments payment ON payment.plan_id = p.id
+        LEFT JOIN bookings b
           ON b.client_id = p.client_id AND b.plan_id = p.id AND b.status != 'cancelled'
         WHERE p.client_id = ? GROUP BY p.id ORDER BY p.id DESC", [$client])->fetchAll(PDO::FETCH_ASSOC);
 }

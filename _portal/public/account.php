@@ -156,7 +156,7 @@ function account(PDO $db, string $action): void
     if ($action !== 'login') {
         $_SESSION['recovery'] = $recovery;
     }
-    if ($user['role'] === 'client' && $action === 'register' && isset(PLANS[(int)field('plan')])) {
-        requestPlan($db, $user['id'], (int)field('plan'));
+    if ($user['role'] === 'client' && in_array($action, ['register', 'login'], true) && isset(PLANS[(int)field('plan')])) {
+        startCheckout($db, $user['id'], (int)field('plan'));
     }
 }

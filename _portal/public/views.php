@@ -36,7 +36,7 @@ function signIn(string $view, int $plan): void
     $selected = isset(PLANS[$plan]);
     $views = [
         'login' => ['Welcome <em>back.</em>', 'Sign in'],
-        'register' => ['Your private <em>account.</em>', $selected ? 'Create account and request sessions' : 'Create account'],
+        'register' => ['Your private <em>account.</em>', $selected ? 'Create account and continue' : 'Create account'],
         'activate' => ['Coach <em>setup.</em>', 'Activate coach account'],
         'recover' => ['Reset your <em>password.</em>', 'Save new password'],
     ];
@@ -57,7 +57,7 @@ function signIn(string $view, int $plan): void
             <p class="lead">Enter the recovery code you saved when you created your account. You’ll receive a new code when you reset your password.</p>
           <?php elseif ($selected): ?>
             <p class="lead"><strong><?= packageName($plan) ?></strong><br>$<?= PLANS[$plan][1] ?> USD · 60 minutes each</p>
-            <p>Once Jenny confirms your request, you’ll be able to choose a time here.</p>
+            <p>Review your package and simulate payment to add the sessions to your account immediately.</p>
             <a class="text-link" href="<?= HOME ?>/coaching-for-women/#pricing">Compare packages</a>
           <?php else: ?>
             <p class="lead">Check your session balance, choose your next time and see your past appointments.</p>
@@ -103,7 +103,7 @@ function signIn(string $view, int $plan): void
 
 function showBalance(array $balance): void
 {
-    $labels = ['purchased'=>'Confirmed', 'completed'=>'Completed', 'forfeited'=>'Forfeited', 'scheduled'=>'Scheduled', 'available'=>'Available to book'];
+    $labels = ['purchased'=>'Purchased', 'completed'=>'Completed', 'forfeited'=>'Forfeited', 'scheduled'=>'Scheduled', 'available'=>'Available to book'];
     ?>
     <dl class="session-balance">
       <?php foreach ($labels as $key => $label):
@@ -114,8 +114,26 @@ function showBalance(array $balance): void
     <?php
 }
 
-function showPackages(array $plans, int $client = 0): void
+function showCheckout(array $plan): void
 {
+    $count = $plan['count'];
+    ?>
+    <section class="chooser" id="checkout" aria-labelledby="checkout-title">
+      <p class="eyebrow">Preview checkout</p>
+      <h2 id="checkout-title"><?= packageName($count) ?></h2>
+      <p><strong>$<?= PLANS[$count][1] ?> USD</strong> · 60 minutes per session</p>
+      <p class="note">Simulate payment to activate your package immediately. No card is needed and you won’t be charged.</p>
+      <div class="choices">
+        <?php actionButton('simulate_payment', 'Simulate payment', $plan['id'], 0, 'button'); ?>
+        <?php actionButton('cancel_checkout', 'Cancel checkout', $plan['id']); ?>
+      </div>
+    </section>
+    <?php
+}
+
+function showPackages(array $plans): void
+{
+    $plans = array_filter($plans, fn($row) => $row['status'] !== 'pending');
     ?>
     <h2>Package history</h2>
     <?php if (!$plans): ?><p>No packages yet.</p><?php endif ?>
@@ -123,24 +141,14 @@ function showPackages(array $plans, int $client = 0): void
       <div class="row">
         <div>
           <strong><?= packageName($row['count']) ?></strong>
-          <p class="note">#<?= $row['id'] ?> · <?= date('M j, Y', $row['created_at']) ?> · $<?= PLANS[$row['count']][1] ?> USD</p>
+          <p class="note">#<?= $row['id'] ?> · <?= date('M j, Y', $row['paid_at'] ?? $row['created_at']) ?> · $<?= $row['amount_usd'] ?? PLANS[$row['count']][1] ?> USD<?= $row['paid_at'] ? ' · Simulated payment' : '' ?></p>
           <?php if ($row['status'] === 'approved'): ?>
             <p><?= $row['completed'] ?> completed · <?= $row['scheduled'] ?> scheduled
               <?= $row['forfeited'] ? ' · ' . $row['forfeited'] . ' forfeited' : '' ?> · <strong><?= $row['available'] ?> available</strong></p>
-          <?php elseif ($row['status'] === 'pending'): ?>
-            <p><?= $client ? 'Needs confirmation' : 'Waiting for Jenny to confirm' ?></p>
           <?php else: ?>
-            <p>Request closed without credit</p>
+            <p>Checkout closed without payment</p>
           <?php endif ?>
         </div>
-        <?php if ($row['status'] === 'pending'): ?>
-          <?php if ($client): ?>
-            <?php actionButton('approve', 'Confirm package', $row['id'], $client, 'button'); ?>
-            <?php actionButton('decline', 'Decline', $row['id'], $client); ?>
-          <?php else: ?>
-            <?php actionButton('withdraw', 'Withdraw request', $row['id']); ?>
-          <?php endif ?>
-        <?php endif ?>
       </div>
     <?php endforeach;
 }
@@ -201,7 +209,7 @@ function clientView(PDO $db, array $user, int $choice): void
     $id = $user['id'];
     $plans = plansFor($db, $id);
     $balance = balance($db, $id);
-    $pending = in_array('pending', array_column($plans, 'status'), true);
+    $pending = array_search('pending', array_column($plans, 'status'), true);
     ?>
     <div class="wash">
       <div class="wrap intro">
@@ -212,17 +220,19 @@ function clientView(PDO $db, array $user, int $choice): void
       </div>
     </div>
     <div class="wrap dashboard">
-      <?php if (!$pending): ?>
+      <?php if ($pending !== false): ?>
+        <?php showCheckout($plans[$pending]); ?>
+      <?php else: ?>
         <details class="chooser" <?= (!$balance['purchased'] || isset(PLANS[$choice])) ? 'open' : '' ?>>
           <summary>Choose a package</summary>
-          <p class="note">Jenny confirms your request before you can book. Preview only, no payment required.</p>
-          <?php formStart('request', 'choices'); ?>
+          <p class="note">Review your selection before simulating payment. No card or charge is involved.</p>
+          <?php formStart('checkout', 'choices'); ?>
             <?php foreach (PLANS as $count => [$name, $price]): ?>
               <label><input type="radio" name="plan" value="<?= $count ?>" <?= $choice === $count ? 'checked' : '' ?> required>
                 <span><strong><?= h($name) ?></strong><br><?= $count ?> <?= $count === 1 ? 'session' : 'sessions' ?> · $<?= $price ?> USD</span>
               </label>
             <?php endforeach ?>
-            <button class="button">Request package</button>
+            <button class="button">Review package</button>
           </form>
         </details>
       <?php endif ?>
@@ -260,20 +270,18 @@ function coachView(PDO $db, int $client): void
             <a href="/" class="text-link">← All clients</a>
             <h1><?= h($row['name']) ?></h1>
             <p><?= h($row['email']) ?> · Age at registration <?= $row['age'] ?></p>
-            <p class="note">Preview only. The email is self-reported. Confirm test packages here without charging anyone.</p>
+            <p class="note">Preview only. The email is self-reported. Simulated payments activate packages automatically.</p>
             <?php showBalance(balance($db, $client)); ?>
           </div>
         </div>
         <div class="wrap dashboard split">
-          <section><?php showPackages(plansFor($db, $client), $client); ?></section>
+          <section><?php showPackages(plansFor($db, $client)); ?></section>
           <section><?php showBookings(bookingsFor($db, $client), $client); ?></section>
         </div>
         <?php
         return;
     }
-    $clients = $db->query("SELECT u.id, u.name, u.email, p.count AS pending FROM users u
-        LEFT JOIN plans p ON p.client_id=u.id AND p.status='pending' WHERE role='client'
-        ORDER BY p.id IS NULL, p.id, u.name")->fetchAll();
+    $clients = $db->query("SELECT id, name, email FROM users WHERE role='client' ORDER BY name")->fetchAll();
     $schedule = $db->query("SELECT b.starts, u.id, u.name FROM bookings b JOIN users u ON b.client_id=u.id
         WHERE b.status='scheduled' ORDER BY b.starts")->fetchAll();
     ?>
@@ -281,7 +289,7 @@ function coachView(PDO $db, int $client): void
       <div class="wrap intro">
         <p class="eyebrow">Coach preview</p>
         <h1>Welcome, <em>Jenny.</em></h1>
-        <p>Open a client’s account to confirm a package or record attendance. Add open times for clients to book.</p>
+        <p>Open a client’s account to view her balance or record attendance. Add open times for clients to book.</p>
         <p class="note">Test records only. This dashboard is separate from your store and live calendar.</p>
       </div>
     </div>
@@ -292,7 +300,6 @@ function coachView(PDO $db, int $client): void
         <?php foreach ($clients as $row): ?>
           <div class="row">
             <div><a href="/?client=<?= $row['id'] ?>"><strong><?= h($row['name']) ?></strong> · <?= h($row['email']) ?></a>
-              <?php if ($row['pending']): ?><p class="note">To confirm · <?= packageName($row['pending']) ?></p><?php endif ?>
             </div>
             <a class="text-link" href="/?client=<?= $row['id'] ?>">View account →</a>
           </div>
