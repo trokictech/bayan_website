@@ -32,7 +32,7 @@
 .approach-copy { display: flex; flex-direction: column; padding-bottom: 24px; }
 .approach h2 { margin-bottom: 24px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
-.approach-copy p em { font-size: 1.12em; margin-inline-end: .12em; white-space: nowrap; }
+.approach-copy p em { margin-inline-end: .12em; white-space: nowrap; }
 .meaning { display: flex; flex-grow: 1; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
 .meaning .photo-arch { flex: 0 0 clamp(68px, 7.5vw, 108px); }
 .approach-copy .meaning p { margin-top: 0; }
