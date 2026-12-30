@@ -1,7 +1,8 @@
 @font-face {
-  font-family: Manrope;
-  src: url("assets/manrope-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: Commissioner;
+  src: url("assets/commissioner-latin-standard-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: oblique 0deg 12deg;
   font-display: swap;
 }
 
@@ -24,7 +25,7 @@
   --column-inset: clamp(20px, 2.5vw, 40px);
   --cover-shadow: 0 16px 40px color-mix(in srgb, var(--indigo) 13%, transparent),
                   0 3px 8px color-mix(in srgb, var(--indigo) 8%, transparent);
-  --sans: Manrope, Arial, sans-serif;
+  --sans: Commissioner, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -48,7 +49,7 @@ h1, h2, h3, blockquote {
 h1 { font-size: clamp(44px, 5.65vw, 84px); line-height: 1.08; }
 h2 { font-size: clamp(32px, 3.5vw, 50px); }
 h3 { font-size: clamp(25px, 2.15vw, 32px); }
-em { color: var(--plum); font-weight: 380; }
+em { color: var(--plum); font-weight: 380; font-style: oblique 12deg; }
 a { color: var(--ink); text-underline-offset: .23em; }
 a:hover { color: var(--plum); }
 button, a, summary { -webkit-tap-highlight-color: transparent; }
