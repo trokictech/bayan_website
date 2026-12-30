@@ -5,7 +5,7 @@ heart:
   name: ["Heart & Mind", "Session"]
   count: 1
   price: 95
-  summary: Bring one concern or decision. Take a quiet hour to slow down, listen inward, and hear what you want.
+  summary: We can use this hour to talk through a decision or find the words for a difficult conversation.
   paragraphs:
     - Bring a decision you keep circling or a feeling you can’t quite name. Together, we’ll make space for clarity of heart and mind.
     - We’ll explore what you truly need and want, then look for one meaningful next step that feels right for you.
@@ -16,7 +16,7 @@ clarity:
   name: ["The Clarity", "Journey"]
   count: 3
   price: 255
-  summary: Focus on one goal. Try a small change between sessions and reflect together on what you learned.
+  summary: We’ll focus on one goal. You’ll try a small change between sessions, then we’ll talk through what worked and what to try next.
   paragraphs:
     - Sometimes you know what you want to change, but it’s hard to imagine doing things differently. We’ll listen for what you need and choose a small step to try.
     - When we meet again, we’ll talk through what happened. What felt true to you? What got in the way? Your experience guides where we go next.
@@ -27,9 +27,9 @@ rooted:
   name: ["Rooted in", "Yourself"]
   count: 6
   price: 480
-  summary: Explore a recurring pattern or a life transition. Take time to practice setting boundaries and build self-trust.
+  summary: We’ll work through a pattern that takes time to change, like saying yes before you’ve asked yourself what you need.
   paragraphs:
-    - You might notice the same pattern with family, at work, and even in the time you set aside for yourself. Six conversations give us room to explore what’s behind it.
+    - A change at home or at work can bring an old pattern into focus. Six conversations give us room to explore what’s behind it and practice setting boundaries in everyday life.
     - We’ll return to your needs, boundaries, and sense of purpose as you try new choices. Over time, you can learn to trust your own voice and feel more rooted in yourself.
 
 # Existing clients and introductory calls have no new charge.

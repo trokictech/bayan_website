@@ -76,13 +76,13 @@ hero:
 <section id="pricing" class="wrap section" aria-labelledby="pricing-title">
   <div class="story-intro">
     <p class="eyebrow">Sessions &amp; pricing</p>
-    <h2 id="pricing-title">Choose <em>your pace.</em></h2>
-    <p>Each session is a private hour with me on Zoom. Pay once in US dollars, with no subscription.</p>
+    <h2 id="pricing-title">One session <em>or a package?</em></h2>
+    <p>Each session is a private hour with me on Zoom. You’ll pick a time for our first session at checkout. With a package, you can schedule the rest when you’re ready.</p>
   </div>
   {% include offers.html %}
   <div class="pricing-actions">
-    {% include returning-button.html label="Book a session from my package" %}
-    <p class="note">You’ll choose your first appointment and pay on {{ site.live_url | split: '//' | last }}. Package sessions don’t expire. <a href="/terms/">Booking and refund terms</a></p>
+    {% include returning-button.html label="Schedule your prepaid session" %}
+    <p class="note">You pay once in US dollars on {{ site.live_url | split: '//' | last }}. No subscription. Package sessions don’t expire. <a href="/terms/">Booking and refund terms</a></p>
   </div>
 </section>
 
@@ -94,12 +94,13 @@ hero:
   </div>
   <div>
     <details id="unsure">
-      <summary>How many sessions should I book?</summary>
-      <p>If you have one decision in mind, a single session is a good place to begin. If you’d like to try something between sessions and talk it through with me, consider a package.</p>
+      <summary>Can I start with just one session?</summary>
+      <p>Yes. We can spend that hour on what’s weighing on you right now. You can decide afterward whether you’d like to meet again.</p>
     </details>
     <details>
-      <summary>How do I schedule the rest of my package?</summary>
-      <p>Choose your first session at checkout. After we meet, you’ll receive instructions for booking the rest. You can also <a href="{{ site.live_url }}{{ site.data.offers.remaining.checkout }}">book your next session here</a>.</p>
+      <summary>I’ve already paid. How do I schedule my next session?</summary>
+      <p>Select <a href="{{ site.live_url }}{{ site.data.offers.remaining.checkout }}">Returning clients</a> at the top of any page and choose a time. There’s no extra charge for the sessions left in your package.</p>
+      <p>You’ll also receive scheduling instructions after our first session.</p>
     </details>
     <details>
       <summary>Can I get a refund for unused sessions?</summary>

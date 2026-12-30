@@ -2,7 +2,7 @@
 layout: default
 group: booking
 title: "Book a discovery call or coaching session | Simply Bayan"
-description: "Meet Jenny for a free 30-minute discovery call, choose a coaching session or book an hour from your existing package."
+description: "Meet Jenny for a free 30-minute discovery call, purchase coaching sessions or schedule your prepaid session."
 ---
 {% assign discovery = site.data.offers.discovery %}
 {% assign remaining = site.data.offers.remaining %}
@@ -17,7 +17,7 @@ description: "Meet Jenny for a free 30-minute discovery call, choose a coaching 
     <nav class="actions booking-links" aria-label="Booking options">
       <a class="text-link" href="#discovery">Free call</a>
       <a class="text-link" href="#purchase">Buy sessions</a>
-      <a class="text-link" href="#returning">Use my package</a>
+      <a class="text-link" href="#returning">Already paid?</a>
     </nav>
   </div>
   <div class="booking-options">
@@ -41,8 +41,8 @@ description: "Meet Jenny for a free 30-minute discovery call, choose a coaching 
       <p class="eyebrow">I have a package</p>
       <h2 id="returning-title">Your next session</h2>
       <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>60 minutes <i></i> Already paid</p>
-      <p>We’ll pick up where we left off. You can use a session from {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }} whenever you’re ready. Your remaining sessions don’t expire.</p>
-      <a class="button" href="{{ site.live_url }}{{ remaining.checkout }}">Choose a session time <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p>If you’ve purchased {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }}, choose a time for our next session. We’ll pick up where we left off. Your remaining sessions don’t expire.</p>
+      <a class="button" href="{{ site.live_url }}{{ remaining.checkout }}">Schedule your session <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
       <p class="note">Unsure how many sessions you have left? <a href="/contact/">Contact me</a> with your order details and I’ll check for you.</p>
     </section>
   </div>
