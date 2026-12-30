@@ -10,3 +10,6 @@ article:
   scripts: [resources]
 details:
   styles: [details]
+client:
+  styles: [client]
+  scripts: [client]

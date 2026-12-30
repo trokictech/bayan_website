@@ -34,7 +34,7 @@ rooted:
 
 # Existing clients and introductory calls have no new charge.
 remaining:
-  checkout: https://checkout.hostinger.com/l/book-remaining-coaching-session
+  url: /client/
 
 discovery:
   checkout: https://checkout.hostinger.com/l/free-discovery-call-simply-bayan

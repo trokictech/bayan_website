@@ -12,7 +12,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 CHECKOUT = "https://checkout.hostinger.com/l/"
 FREE_CALL = CHECKOUT + "free-discovery-call-simply-bayan"
 REQUEST_TIME = "mailto:jenny@simplybayan.com?subject=Discovery%20call%20availability"
-PREPAID_BOOKING = CHECKOUT + "book-remaining-coaching-session"
+CLIENT_AREA = "/client/"
 PURCHASES = {
     "heart": CHECKOUT + "simply-bayan-coaching-703oqd",
     "clarity": CHECKOUT + "simply-bayan-coaching-nweuz0",
@@ -31,7 +31,7 @@ REDIRECTS = {
     "/booking/": FREE_CALL,
     "/discovery/": FREE_CALL,
     "/product/free-30-minute-discovery-session/": FREE_CALL,
-    "/product/book-a-remaining-coaching-session/": PREPAID_BOOKING,
+    "/product/book-a-remaining-coaching-session/": CLIENT_AREA,
 }
 
 
@@ -99,6 +99,8 @@ def check(output):
             page.errors.append("missing or inconsistent build version")
         else:
             assets = ["styles.css", "site.js"]
+            if url == "/client/index.html":
+                assets.extend(["client.css", "client.js"])
             if 'data-stories=' in html:
                 assets.extend(["stories.css", "stories.js"])
             for asset in assets:
@@ -120,13 +122,13 @@ def check(output):
                 page.errors.append("missing homepage link to coaching prices")
         if url == "/coaching-for-women/index.html":
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
-            if not pricing or f'href="{PREPAID_BOOKING}"' not in pricing[0].rpartition("</article>")[2]:
-                page.errors.append("missing prepaid scheduling link below the offers")
+            if not pricing or f'href="{CLIENT_AREA}"' not in pricing[0].rpartition("</article>")[2]:
+                page.errors.append("missing client area link below the offers")
             for key, checkout in PURCHASES.items():
                 offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
                 if not offer or "<details>" not in offer[0] or f'href="{checkout}"' not in offer[0]:
                     page.errors.append(f"missing {key} package details or checkout")
-        if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/")) for link in page.links):
+        if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/", CHECKOUT + "book-remaining-coaching-session")) for link in page.links):
             page.errors.append("obsolete booking link")
         if url in {"/index.html", "/free-guide/index.html"} and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
             page.errors.append("expected one guide signup")
@@ -135,7 +137,7 @@ def check(output):
         if url in {"/booking/index.html", "/sessions/index.html", "/discovery/index.html"}:
             mapping = re.search(r'const fragments = (\{.*?\});', html, re.S)
             fragments = json.loads(mapping[1]) if mapping else {}
-            expected = {"#discovery-request": REQUEST_TIME} if url == "/discovery/index.html" else {"#returning": PREPAID_BOOKING}
+            expected = {"#discovery-request": REQUEST_TIME} if url == "/discovery/index.html" else {"#returning": CLIENT_AREA}
             if url == "/booking/index.html":
                 expected.update({"#purchase": PRICING, "#request-time": REQUEST_TIME,
                                  "#booking-info": "/coaching-for-women/#questions"})
@@ -157,7 +159,7 @@ def check(output):
             if tag == "footer" and not re.search(r'<a href="mailto:([^"]+)">\1</a>', markup):
                 page.errors.append("missing visible email address in footer")
             if tag == "header":
-                if markup.count(f'href="{PREPAID_BOOKING}"') != 1:
+                if markup.count(f'href="{CLIENT_AREA}"') != 1:
                     page.errors.append("expected one returning client shortcut in the header")
                 nav = re.search(r'<nav id="navigation".*?</nav>', markup, re.S)
                 if not nav or re.findall(r'href="([^"]+)"', nav[0]) != ["/about/", PRICING, "/resources/"]:

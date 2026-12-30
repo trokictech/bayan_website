@@ -21,7 +21,9 @@ Edit Jenny’s approach and the meaning of Bayan in the homepage `index.html`. H
 
 For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 
-Free calls, prepaid sessions and purchases use Hostinger appointment checkout links configured in `_data/offers.yml`. Keep the corresponding appointment products visible on the Payment links channel. Coaching & pricing links to `/coaching-for-women/#pricing`, where `_includes/offers.html` renders the three purchase options. Keep `/booking/` as a redirect for old bookmarks only.
+Free calls and purchases use Hostinger appointment checkout links configured in `_data/offers.yml`. Keep the corresponding appointment products visible on the Payment links channel. Coaching & pricing links to `/coaching-for-women/#pricing`, where `_includes/offers.html` renders the three purchase options. Keep `/booking/` as a redirect for old bookmarks only.
+
+Returning clients and old prepaid bookmarks go to `/client/`. Its registration and session history use fictional examples. Changes last only for the page view. Keep real records out of this static build. Live scheduling needs authenticated access, verified purchases and a server-side balance check. Move the paid checkout age question only when registration is live.
 
 Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Fragment targets can be local URLs, offer keys or `request-time` to email Jenny about availability. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
 

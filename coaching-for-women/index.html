@@ -71,10 +71,10 @@ hero:
   <div class="story-intro">
     <p class="eyebrow">Sessions &amp; pricing</p>
     <h2 id="pricing-title">One session <em>or a package?</em></h2>
-    <p>Each session is a private hour with me on Zoom. You’ll pick a time for our first session at checkout. With a package, you can schedule the rest when you’re ready.</p>
+    <p>Each session is a private hour with me on Zoom. At checkout, select “See available times” to check dates before entering your details or paying. With a package, book our first session now and the rest when you’re ready.</p>
   </div>
   {% include offers.html %}
-  {% include returning-button.html label="Schedule your prepaid session" %}
+  {% include returning-button.html label="View my sessions" %}
 </section>
 
 <section class="wrap section split essay" id="questions">
@@ -93,8 +93,8 @@ hero:
     </details>
     <details>
       <summary>I’ve already paid. How do I schedule my next session?</summary>
-      <p>Select <a href="{{ site.data.offers.remaining.checkout }}">Returning clients</a> at the top of any page and choose a time. There’s no extra charge for the sessions left in your package.</p>
-      <p>You’ll also receive scheduling instructions after our first session.</p>
+      <p>To book a session from your package, <a href="mailto:{{ site.email }}">email me</a> with your availability and time zone. You won’t need to pay again.</p>
+      <p>The <a href="{{ site.data.offers.remaining.url }}">client preview</a> shows how you’ll be able to check your balance and schedule sessions. It uses sample data only.</p>
     </details>
     <details>
       <summary>Can I get a refund for unused sessions?</summary>
