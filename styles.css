@@ -101,6 +101,12 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 .diagonal { transform: rotate(-45deg); }
 .down { transform: rotate(90deg); }
 .sun { width: 39px; height: 30px; stroke-width: 1.45; }
+.bayan-mark {
+  display: block;
+  width: 74px;
+  aspect-ratio: 124 / 97;
+  background: url("assets/simply-bayan-mark.svg?v=3") no-repeat center / contain;
+}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -287,7 +293,7 @@ details p { padding: 0 5% 24px 0; font-size: 16px; }
 
 /* Closing invitation and footer */
 .closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding-inline: 6%; }
-.closing .sun { color: var(--berry-tint); width: 58px; height: 43px; margin-bottom: 18px; }
+.closing .bayan-mark { width: 58px; margin: 0 auto 24px; filter: brightness(0) invert(1); }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
 .closing em { color: var(--berry-light); }
 .closing p { max-width: 36em; margin: 16px auto 28px; }

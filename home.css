@@ -7,7 +7,6 @@
   padding: clamp(46px, 4vw, 62px) 1.4% var(--section-space) 0;
 }
 .hero h1 { font-size: clamp(76px, 7.7vw, 114px); line-height: .99; }
-.intro .eyebrow { margin-bottom: 32px; }
 .welcome { margin-top: 18px; max-width: 31em; line-height: 1.6; text-wrap: pretty; }
 .welcome a { color: var(--blue); font-weight: 650; text-decoration-thickness: 1px; }
 .welcome a:hover { color: var(--plum); }
@@ -23,11 +22,6 @@
   gap: 32px;
 }
 .approach-mark::before, .approach-mark::after { content: ""; width: 42px; height: 1px; background: var(--rule); }
-.approach-mark span {
-  width: 74px;
-  aspect-ratio: 124 / 97;
-  background: url("assets/simply-bayan-mark.svg?v=3") no-repeat center / contain;
-}
 .approach h2 { margin-bottom: 24px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
 .approach-copy p em { font-family: var(--serif); font-size: 1.12em; white-space: nowrap; }
@@ -73,12 +67,10 @@
 .faq h2 { margin-bottom: 18px; }
 
 @media (max-width: 1160px) {
-  .intro .eyebrow { font-size: 11px; gap: 10px; }
   .intro .actions { gap: 19px; }
   .intro .button { padding: 17px 22px; gap: 14px; }
 }
 @media (max-width: 1000px) {
-  .intro .eyebrow { letter-spacing: .1em; font-size: 10px; }
   .intro .button, .intro .text-link { font-size: 14px; }
   .intro .button { padding: 16px 18px; }
   .intro .actions { gap: 14px; }
@@ -131,11 +123,10 @@
   }
   .section-nav details a { width: min(88%, 610px); margin: auto; border-top: 1px solid var(--rule); }
   .section-nav details a:hover { color: var(--plum); }
-  .approach-mark span { width: 56px; }
+  .approach-mark .bayan-mark { width: 56px; }
   .principles > div { column-gap: 14px; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
-  .intro .eyebrow { font-size: 11px; margin-bottom: 23px; }
   .intro .actions { gap: 24px; margin-top: 24px; }
   .intro .button { padding: 17px 22px; }
   .about .copy { grid-row: 1; }
@@ -144,8 +135,6 @@
 }
 @media (max-width: 560px) {
   .hero { padding-top: 30px; }
-  .intro .eyebrow { gap: 8px; font-size: clamp(9px, 2.5vw, 11px); letter-spacing: .095em; }
-  .intro .sun { width: 30px; height: 24px; }
   .hero h1 { font-size: 16.5vw; }
   .welcome { font-size: 15px; margin-top: 16px; }
   .intro .actions { justify-content: space-between; gap: 8px; }
@@ -157,7 +146,6 @@
 @media (max-width: 370px) {
   .intro .button { padding-inline: 14px; gap: 8px; }
   .intro .text-link .icon { width: 15px; }
-  .intro .eyebrow { font-size: 9px; }
 }
 @media (max-width: 359px) {
   .intro .button .icon { display: none; }
