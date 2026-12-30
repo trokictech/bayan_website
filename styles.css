@@ -26,11 +26,10 @@
   --indigo: #3d416e;
   --plum: #825583;
   --rule: #ccd6df;
-  --berry-light: #f6d7e6;
+  --berry-light: #f3e0f3;
   --berry-tint: #f7edf2;
   --blue-tint: #eaf1f7;
-  /* The curve starts with a slightly deeper berry than the four dots. */
-  --brand-gradient: linear-gradient(65deg, #90205a, var(--indigo) 50%, var(--ink));
+  --brand-gradient: linear-gradient(65deg, var(--plum), var(--indigo) 50%, var(--ink));
   --section-gradient: linear-gradient(110deg, var(--berry-tint), var(--blue-tint));
   --content-width: 1216px;
   --section-space: clamp(48px, 6vw, 88px);
@@ -216,6 +215,18 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Echo the sunset portrait, easing the color around Jenny’s face. */
+.sunset-tint { position: relative; isolation: isolate; }
+.sunset-tint img { filter: saturate(.85) brightness(.97); }
+.sunset-tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(165deg, #836ca78a, #b6779240 30%, #84639760 65%, #45467d89);
+  mix-blend-mode: color;
+  mask-image: radial-gradient(ellipse 24% 29% at 52% 36%, #0004 12%, black);
 }
 .portrait { aspect-ratio: 1 / 1.14; }
 .portrait img { object-position: center 30%; }

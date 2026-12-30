@@ -5,16 +5,18 @@ sunset:
   alt: Jenny on the beach, looking out over the water at sunset
 jenny:
   file: jenny.webp?v=3
+  sunset_tint: true
   width: 900
   height: 1200
   alt: Jenny smiling beside a palm tree on a rocky beach
 dunes:
   file: jenny-dunes.webp?v=2
+  sunset_tint: true
   width: 750
   height: 750
   alt: Jenny among the sand dunes at sunset
 guide:
-  file: guide-cover.svg
+  file: guide-cover.svg?v=2
   width: 1224
   height: 1584
   alt: Guide cover, The Weight You Were Never Meant to Carry

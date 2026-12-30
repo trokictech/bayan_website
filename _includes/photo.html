@@ -7,6 +7,6 @@
   {{ image }}
 {% else %}
   <div class="photo-arch{% if include.class %} {{ include.class }}{% endif %}">
-    <div class="photo-crop">{{ image }}</div>
+    <div class="photo-crop{% if photo.sunset_tint %} sunset-tint{% endif %}">{{ image }}</div>
   </div>
 {% endif %}
