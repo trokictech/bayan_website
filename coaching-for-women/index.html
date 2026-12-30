@@ -47,14 +47,11 @@ hero:
     <p class="eyebrow">One-to-one coaching</p>
     <h2>A private hour <em>on Zoom.</em></h2>
     <p>We’ll start with what’s on your mind. If it’s that unanswered message, I might ask, “What is weighing most on you right now?”</p>
-    <p><strong>My Islamic foundation shapes how I listen. Your beliefs and choices guide our work together.</strong></p>
+    <p><strong>My Islamic foundation shapes how I listen.</strong> Your beliefs and choices guide our work together.</p>
   </div>
-  <div class="story-copy">
+  <div>
     <p class="eyebrow">What we’ll listen for together</p>
-    {% for step in site.data.method %}
-      <h3>{{ step.title | escape }}</h3>
-      <p>{{ step.example | escape }}</p>
-    {% endfor %}
+    {% include principles.html field="example" %}
   </div>
 </section>
 

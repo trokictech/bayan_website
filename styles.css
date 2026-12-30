@@ -153,6 +153,17 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 }
 .text-link .icon { width: 18px; }
 
+/* Coaching principles */
+.principles > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 22px;
+}
+.principles > div:not(:last-child) { padding-bottom: 24px; }
+.principles > div + div { border-top: 1px solid var(--rule); padding-top: 24px; }
+.principles .bayan-mark { width: 24px; margin-top: 2px; }
+.principles p { grid-column: 2; font-size: calc(15px * var(--type-scale)); text-wrap: pretty; }
+
 /* Navigation */
 .masthead {
   position: relative;
@@ -375,6 +386,7 @@ footer nav {
 @media (max-width: 800px) {
   .wrap { width: min(88%, 610px); }
   .split { grid-template-columns: minmax(0, 1fr); }
+  .principles > div { column-gap: 14px; }
   h1 { font-size: calc(clamp(32px, 8.5vw, 44px) * var(--type-scale)); }
   h2 { font-size: calc(clamp(24px, 6.75vw, 32px) * var(--type-scale)); }
   .lead { margin-top: 16px; max-width: 32em; }

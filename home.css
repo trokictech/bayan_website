@@ -39,24 +39,15 @@
 .bayan-name { white-space: nowrap; color: var(--ink); font-weight: 650; }
 .meaning bdi { font: 1.4em/1 var(--sans); margin-inline: .12em; }
 .principles { display: flex; flex-direction: column; }
-.principles > div {
-  display: grid;
-  flex-grow: 2;
-  grid-template-columns: auto 1fr;
-  align-content: center;
-  gap: 12px 22px;
-  padding-block: 24px;
-}
-.principles > div + div { border-top: 1px solid var(--rule); }
+.principles > div { flex-grow: 2; align-content: center; }
 /* Align the first step with the second line of the fluid heading. */
 .principles > div:first-of-type {
   flex-grow: 1;
   align-content: start;
   padding-top: calc(20px + clamp(52px, 15px + 4vw, 72px) * var(--type-scale));
 }
-.principles > div:last-child { flex-grow: 1; align-content: end; }
-.principles .bayan-mark { width: 24px; margin-top: 2px; }
-.principles p { grid-column: 2; max-width: 26em; font-size: calc(15px * var(--type-scale)); text-wrap: pretty; }
+.principles > div:last-child { flex-grow: 1; align-content: end; padding-bottom: 24px; }
+.principles p { max-width: 26em; }
 .approach::after {
   content: "";
   grid-column: 1 / -1;
@@ -65,10 +56,11 @@
 
 /* Coach introduction */
 .copy p:not(.eyebrow) { margin-top: 18px; text-wrap: pretty; }
-.copy h3, .copy > a { margin-top: 24px; }
+.copy h3, .copy .actions { margin-top: 24px; }
 
 /* Guide and common questions */
 .guide > .wrap { border-top: 1px solid var(--rule); }
+.guide .actions { gap: 8px 24px; }
 .guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
 .guide-preview > img {
   position: absolute;
@@ -140,7 +132,6 @@
   .section-nav details a { width: min(88%, 610px); margin: auto; border-top: 1px solid var(--rule); }
   .section-nav details a:hover { color: var(--plum); }
   .approach-mark .bayan-mark { width: 56px; }
-  .principles > div { column-gap: 14px; }
   .principles > div:first-of-type { padding-top: 0; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: calc(clamp(38px, 11.4vw, 60px) * var(--type-scale)); }

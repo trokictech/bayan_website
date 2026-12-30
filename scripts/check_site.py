@@ -116,7 +116,7 @@ def check(output):
                     offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
                     if not offer or "<details>" not in offer[0] or f'href="https://simplybayan.com{path.rstrip("/")}"' not in offer[0]:
                         page.errors.append(f"missing {key} package details or checkout")
-        if url == "/free-guide/index.html" and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
+        if url in {"/index.html", "/free-guide/index.html"} and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
             page.errors.append("expected one guide signup")
         if url == "/booking/index.html":
             if "purchase" not in page.ids or "/coaching-for-women/#pricing" not in page.links:
