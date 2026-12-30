@@ -133,58 +133,112 @@ function showCheckout(array $plan): void
 
 function showPackages(array $plans): void
 {
-    $plans = array_filter($plans, fn($row) => $row['status'] !== 'pending');
+    $plans = array_filter($plans, fn($row) => $row['status'] === 'approved');
     ?>
-    <h2>Package history</h2>
-    <?php if (!$plans): ?><p>No packages yet.</p><?php endif ?>
+    <h2>Purchase history</h2>
+    <?php if (!$plans): ?><p>No purchases yet.</p><?php endif ?>
     <?php foreach ($plans as $row): ?>
       <div class="row">
         <div>
           <strong><?= packageName($row['count']) ?></strong>
           <p class="note">#<?= $row['id'] ?> · <?= date('M j, Y', $row['paid_at'] ?? $row['created_at']) ?> · $<?= $row['amount_usd'] ?? PLANS[$row['count']][1] ?> USD<?= $row['paid_at'] ? ' · Simulated payment' : '' ?></p>
-          <?php if ($row['status'] === 'approved'): ?>
-            <p><?= $row['completed'] ?> completed · <?= $row['scheduled'] ?> scheduled
-              <?= $row['forfeited'] ? ' · ' . $row['forfeited'] . ' forfeited' : '' ?> · <strong><?= $row['available'] ?> available</strong></p>
-          <?php else: ?>
-            <p>Checkout closed without payment</p>
-          <?php endif ?>
+          <p><?= $row['completed'] ?> completed · <?= $row['scheduled'] ?> scheduled
+            <?= $row['forfeited'] ? ' · ' . $row['forfeited'] . ' forfeited' : '' ?> · <strong><?= $row['available'] ?> available</strong></p>
         </div>
       </div>
     <?php endforeach;
 }
 
-function showTimes(array $slots, bool $coach): void
+function showCoachTimes(array $slots): void
 {
     ?>
-    <h2><?= $coach ? 'Open times' : 'Choose a time' ?></h2>
+    <h2>Open times</h2>
     <p class="note">60 minutes · Pacific time · Preview only</p>
-    <?php if ($coach): ?>
-      <?php formStart('add_slot', 'slot-form'); ?>
-        <label>Start time<input type="datetime-local" required name="starts" min="<?= date('Y-m-d\TH:i') ?>"></label>
-        <button class="button">Add time</button>
-      </form>
-    <?php endif ?>
-    <?php if (!$slots): ?><p><?= $coach ? 'Add a time for clients to choose.' : 'Jenny hasn’t posted any open times yet. Please check back soon.' ?></p><?php endif ?>
+    <?php formStart('add_slot', 'slot-form'); ?>
+      <label>Start time<input type="datetime-local" required name="starts" min="<?= date('Y-m-d\TH:i') ?>"></label>
+      <button class="button">Add time</button>
+    </form>
+    <?php if (!$slots): ?><p>Add a time for clients to choose.</p><?php endif ?>
     <?php foreach ($slots as $slot): ?>
       <div class="row">
-        <strong><?= date('D, M j, Y · g:i a T', $slot['starts']) ?></strong>
-        <?php if ($coach) actionButton('remove_slot', 'Remove', $slot['id']);
-              else actionButton('book', 'Book this time', $slot['id'], 0, 'button'); ?>
+        <strong><?= date('D, M j, Y · g:i a T', $slot['starts']) ?><?= $slot['sample'] ? ' · Sample' : '' ?></strong>
+        <?php actionButton('remove_slot', 'Remove', $slot['id']); ?>
       </div>
     <?php endforeach;
 }
 
+function showTimes(array $slots, int $available): void
+{
+    $days = [];
+    foreach ($slots as $slot) {
+        $days[date('Y-m-d', $slot['starts'])][] = $slot;
+    }
+    ?>
+    <h2 id="schedule">Schedule a session</h2>
+    <?php if (!$available): ?>
+      <p class="note">You have no sessions available to book. <a href="/?view=add">Add sessions</a> to book a time.</p>
+    <?php endif ?>
+    <?php if (!$slots): ?>
+      <p class="note">There are no open times right now. <a href="mailto:<?= COACH ?>">Ask Jenny about availability</a>.</p>
+    <?php else: ?>
+      <p class="note">60 minutes · Pacific time<?= array_sum(array_column($slots, 'sample')) ? ' · Sample times for testing' : '' ?></p>
+      <?php formStart('book', 'times'); ?>
+        <fieldset aria-labelledby="schedule" <?= $available ? '' : 'disabled' ?>>
+          <?php foreach ($days as $times): ?>
+            <div class="day">
+              <strong><?= date('D, M j', $times[0]['starts']) ?></strong>
+              <div>
+                <?php foreach ($times as $slot): ?>
+                  <label>
+                    <input type="radio" name="id" value="<?= $slot['id'] ?>" required
+                      aria-label="<?= date('l, F j, Y, g:i a T', $slot['starts']) ?>">
+                    <span><?= date('g:i a', $slot['starts']) ?></span>
+                  </label>
+                <?php endforeach ?>
+              </div>
+            </div>
+          <?php endforeach ?>
+        </fieldset>
+        <?php if ($available): ?><button class="button">Schedule session</button><?php endif ?>
+      </form>
+    <?php endif;
+}
+
 function showBookings(array $bookings, int $client = 0): void
 {
+    $history = [];
+    if (!$client) {
+        $now = time();
+        foreach ($bookings as $key => $row) {
+            if ($row['status'] !== 'scheduled' || $row['starts'] <= $now) {
+                $history[] = $row;
+                unset($bookings[$key]);
+            }
+        }
+    }
     ?>
-    <h2>Appointments</h2>
-    <?php if (!$bookings): ?><p>No sessions scheduled yet.</p><?php endif ?>
-    <?php foreach ($bookings as $row):
+    <h2><?= $client ? 'Appointments' : 'Upcoming sessions' ?></h2>
+    <?php if (!$bookings): ?><p class="note">No sessions scheduled yet.</p><?php endif ?>
+    <?php bookingRows($bookings, $client); ?>
+    <?php if (!$client && $bookings): ?>
+      <p class="note">Cancel at least 12 hours ahead to get your credit back. To reschedule, cancel and choose another time.</p>
+    <?php endif ?>
+    <?php if ($history): ?>
+      <details class="history">
+        <summary><h2>Session history</h2></summary>
+        <?php bookingRows(array_reverse($history), 0); ?>
+      </details>
+    <?php endif;
+}
+
+function bookingRows(array $bookings, int $client): void
+{
+    foreach ($bookings as $row):
         $id = $row['id'];
         $started = $row['starts'] <= time(); ?>
       <div class="row">
         <div>
-          <strong><?= date('D, M j, Y · g:i a T', $row['starts']) ?></strong>
+          <strong><?= date('D, M j, Y', $row['starts']) ?> · <span class="start-time"><?= date('g:i a T', $row['starts']) ?></span></strong>
           <p class="note">Package #<?= $row['plan_id'] ?> · <?= $started && $row['status'] === 'scheduled' ? 'Awaiting attendance' : ucfirst($row['status']) ?></p>
         </div>
         <?php if ($row['status'] === 'scheduled'): ?>
@@ -204,28 +258,24 @@ function showBookings(array $bookings, int $client = 0): void
     <?php endforeach;
 }
 
-function clientView(PDO $db, array $user, int $choice): void
+function purchaseView(PDO $db, array $user, int $choice): void
 {
-    $id = $user['id'];
-    $plans = plansFor($db, $id);
-    $balance = balance($db, $id);
+    $plans = plansFor($db, $user['id']);
     $pending = array_search('pending', array_column($plans, 'status'), true);
     ?>
     <div class="wash">
       <div class="wrap intro">
-        <p class="eyebrow">Client preview · <?= h($user['name']) ?></p>
-        <h1>Your coaching <em>sessions.</em></h1>
-        <p class="note">These preview bookings are saved here only. You won’t be charged or added to Jenny’s live calendar.</p>
-        <?php showBalance($balance); ?>
+        <a class="text-link" href="/">← Back to my sessions</a>
+        <h1>Add <em>sessions.</em></h1>
       </div>
     </div>
     <div class="wrap dashboard">
       <?php if ($pending !== false): ?>
         <?php showCheckout($plans[$pending]); ?>
       <?php else: ?>
-        <details class="chooser" <?= (!$balance['purchased'] || isset(PLANS[$choice])) ? 'open' : '' ?>>
-          <summary>Choose a package</summary>
-          <p class="note">Review your selection before simulating payment. No card or charge is involved.</p>
+        <section class="chooser">
+          <h2>How many sessions would you like?</h2>
+          <p class="note">Each session lasts 60 minutes. You can review your selection before simulating payment.</p>
           <?php formStart('checkout', 'choices'); ?>
             <?php foreach (PLANS as $count => [$name, $price]): ?>
               <label><input type="radio" name="plan" value="<?= $count ?>" <?= $choice === $count ? 'checked' : '' ?> required>
@@ -234,9 +284,33 @@ function clientView(PDO $db, array $user, int $choice): void
             <?php endforeach ?>
             <button class="button">Review package</button>
           </form>
-        </details>
+        </section>
       <?php endif ?>
-      <div class="split">
+    </div>
+    <?php
+}
+
+function clientView(PDO $db, array $user): void
+{
+    $id = $user['id'];
+    $plans = plansFor($db, $id);
+    $balance = balance($db, $id);
+    ?>
+    <div class="wash">
+      <div class="wrap intro overview">
+        <p class="eyebrow">Client preview · <?= h($user['name']) ?></p>
+        <div class="session-heading">
+          <h1>My <em>sessions.</em></h1>
+          <a class="button returning-client" href="/?view=add"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
+        </div>
+        <p class="note">Preview only. No charges or bookings on Jenny’s live calendar.</p>
+        <?php showBalance($balance); ?>
+      </div>
+    </div>
+    <div class="wrap dashboard split sessions">
+      <section><?php showTimes(openSlots($db), $balance['available']); ?></section>
+      <div class="records">
+        <section><?php showBookings(bookingsFor($db, $id)); ?></section>
         <section>
           <?php showPackages($plans); ?>
           <?php if (!$plans): ?>
@@ -245,11 +319,6 @@ function clientView(PDO $db, array $user, int $choice): void
               <?php actionButton('delete_empty', 'Delete my account'); ?>
             </details>
           <?php endif ?>
-        </section>
-        <section>
-          <?php if ($balance['available']) showTimes(openSlots($db), false); ?>
-          <?php showBookings(bookingsFor($db, $id)); ?>
-          <?php if ($balance['scheduled']): ?><p class="note">To reschedule, cancel at least 12 hours ahead and choose another time.</p><?php endif ?>
         </section>
       </div>
     </div>
@@ -311,7 +380,7 @@ function coachView(PDO $db, int $client): void
             <?= $row['starts'] <= time() ? 'Record attendance' : '' ?></div>
         <?php endforeach ?>
       </section>
-      <section><?php showTimes(openSlots($db), true); ?></section>
+      <section><?php showCoachTimes(openSlots($db)); ?></section>
     </div>
     <?php
 }

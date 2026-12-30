@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+const PREVIEW_HOST = 'worthy-royalblue-yak-24.hostingersite.com';
+
 function ledgerInit(PDO $db): void
 {
     $db->exec(<<<'SQL'
@@ -22,6 +24,9 @@ function ledgerInit(PDO $db): void
         CREATE TABLE IF NOT EXISTS slots (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             starts INTEGER NOT NULL UNIQUE
+        );
+        CREATE TABLE IF NOT EXISTS preview_slots (
+            starts INTEGER PRIMARY KEY
         );
         CREATE TABLE IF NOT EXISTS bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,7 +87,7 @@ function startCheckout(PDO $db, int $client, int $count): void
 function finishPreviewCheckout(PDO $db, int $client, int $id, bool $paid): void
 {
     if (!in_array(PHP_SAPI, ['cli', 'cli-server'], true)
-        && ($_SERVER['SERVER_NAME'] ?? '') !== 'worthy-royalblue-yak-24.hostingersite.com') {
+        && ($_SERVER['SERVER_NAME'] ?? '') !== PREVIEW_HOST) {
         throw new DomainException('Simulated checkout is available on the preview only.');
     }
     /* A payment and its credits share one transaction, even on a double submit. */
@@ -100,6 +105,37 @@ function finishPreviewCheckout(PDO $db, int $client, int $id, bool $paid): void
     });
 }
 
+/* Give the temporary preview a bookable calendar until the coach supplies her own. */
+function seedPreviewTimes(PDO $db): void
+{
+    if (($_SERVER['SERVER_NAME'] ?? '') !== PREVIEW_HOST) {
+        return;
+    }
+    $seeded = "SELECT 1 FROM preview_slots WHERE starts > ?
+        UNION ALL SELECT 1 FROM slots WHERE starts NOT IN (SELECT starts FROM preview_slots) LIMIT 1";
+    if (ledgerQuery($db, $seeded, [time()])->fetchColumn()) {
+        return;
+    }
+    ledgerWrite($db, function () use ($db, $seeded) {
+        if (ledgerQuery($db, $seeded, [time()])->fetchColumn()) {
+            return;
+        }
+        /* Keep the sample times beyond the 12-hour cancellation window. */
+        $day = new DateTimeImmutable('+2 days', new DateTimeZone('America/Los_Angeles'));
+        for ($i = 0; $i < 6; $i++) {
+            if ($day->format('N') > 5) {
+                $day = $day->modify('next Monday');
+            }
+            foreach ([9, 12, 15] as $hour) {
+                $starts = $day->setTime($hour, 0)->getTimestamp();
+                ledgerQuery($db, 'INSERT INTO slots (starts) VALUES (?)', [$starts]);
+                ledgerQuery($db, 'INSERT INTO preview_slots (starts) VALUES (?)', [$starts]);
+            }
+            $day = $day->modify('+1 day');
+        }
+    });
+}
+
 function addSlot(PDO $db, int $starts): void
 {
     ledgerWrite($db, function () use ($db, $starts) {
@@ -111,6 +147,7 @@ function addSlot(PDO $db, int $starts): void
         if ($overlap) {
             throw new DomainException('That hour overlaps another session time.');
         }
+        ledgerQuery($db, 'DELETE FROM preview_slots WHERE starts = ?', [$starts]);
         ledgerQuery($db, 'INSERT INTO slots (starts) VALUES (?)', [$starts]);
     });
 }
@@ -127,7 +164,8 @@ function removeSlot(PDO $db, int $slot): void
 
 function openSlots(PDO $db): array
 {
-    return ledgerQuery($db, "SELECT id, starts FROM slots WHERE starts > ?
+    return ledgerQuery($db, "SELECT id, starts, starts IN (SELECT starts FROM preview_slots) AS sample
+        FROM slots WHERE starts > ?
         AND NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')
         ORDER BY starts", [time()])->fetchAll(PDO::FETCH_ASSOC);
 }

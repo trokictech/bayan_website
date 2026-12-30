@@ -37,7 +37,7 @@ function handlePost(PDO $db, ?array $user): never
     $action = field('action');
     if (!$user && in_array($action, ['register', 'login', 'activate', 'recover'], true)) {
         account($db, $action);
-        redirectTo('/');
+        redirectTo(isset(PLANS[(int)field('plan')]) ? '/?view=add' : '/');
     }
     if (!$user) {
         http_response_code(403);
@@ -75,7 +75,7 @@ function handlePost(PDO $db, ?array $user): never
         switch ($action) {
             case 'checkout':
                 startCheckout($db, $client, (int)field('plan'));
-                redirectTo('/#checkout');
+                redirectTo('/?view=add');
             case 'simulate_payment':
             case 'cancel_checkout':
                 $paid = $action === 'simulate_payment';
@@ -124,6 +124,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+if ($user) {
+    seedPreviewTimes($db);
+}
 $notice = $_SESSION['notice'] ?? '';
 $recovery = $_SESSION['recovery'] ?? '';
 unset($_SESSION['notice'], $_SESSION['recovery']);
@@ -136,7 +139,7 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   <title><?= ($user['role'] ?? '') === 'coach' ? 'Coach dashboard' : 'Client area' ?> | Simply Bayan preview</title>
   <link rel="icon" href="/assets/simply-bayan-mark.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/portal.css">
+  <link rel="stylesheet" href="/portal.css?v=<?= filemtime(__DIR__ . '/portal.css') ?>">
 </head>
 <body>
 <header class="wrap bar">
@@ -163,8 +166,10 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
       signIn(is_string($screen) ? $screen : 'login', $plan);
   } elseif ($user['role'] === 'coach') {
       coachView($db, $clientId);
+  } elseif (isset(PLANS[$plan]) || in_array($screen, ['add', 'checkout', 'simulate_payment', 'cancel_checkout'], true)) {
+      purchaseView($db, $user, $plan);
   } else {
-      clientView($db, $user, $plan);
+      clientView($db, $user);
   }
   ?>
 </main>

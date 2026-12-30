@@ -55,6 +55,28 @@ class Browser:
             assert f'<dd id="{key}">{value}</dd>' in html, f"Expected {value} {key}"
 
 
+def section(html, title):
+    blocks = re.split(r"<h2\b[^>]*>", html)[1:]
+    for block in blocks:
+        heading, body = block.split("</h2>", 1)
+        if re.sub(r"<[^>]+>", "", heading).strip() == title:
+            return body
+    raise AssertionError(f"Missing heading {title}")
+
+
+def check_dashboard(client, has_package):
+    html = client.visit()
+    assert "Review package" not in html and 'name="plan"' not in html
+    assert ("Add more sessions" if has_package else "Add sessions") in html
+    choices = client.visit("/?view=add")
+    assert "Review package" in choices and 'name="action" value="checkout"' in choices
+    for count in (1, 3, 6):
+        assert f'name="plan" value="{count}"' in choices
+    selected = client.visit("/?plan=3")
+    assert "Review package" in selected
+    assert re.search(r'<input\b[^>]*name="plan" value="3"[^>]*\bchecked\b', selected)
+
+
 def check(url, code, db):
     first, second, coach = Browser(url), Browser(url), Browser(url)
     password = secrets.token_urlsafe(24)
@@ -77,6 +99,7 @@ def check(url, code, db):
     assert 'name="age"' not in registered
     first.balance(0, 0, 0)
     second.post("register", **other)
+    check_dashboard(second, has_package=False)
     second.post("checkout", plan=99, expected=invalid)
     second.post("cancel_checkout", id=1, expected=invalid)
     second.post("simulate_payment", id=1, expected=invalid)
@@ -96,6 +119,10 @@ def check(url, code, db):
     paid = first.post("simulate_payment", id=1, plan=6, amount=1)
     assert 'Your package is active' in paid and '$255 USD' in paid
     assert 'Simulate payment' not in paid and 'Simulated payment' in paid
+    assert "$255 USD" in section(paid, "Purchase history")
+    assert "Cancel session" not in section(paid, "Upcoming sessions")
+    assert 'name="action" value="book"' not in section(paid, "Schedule a session")
+    check_dashboard(first, has_package=True)
     first.post("simulate_payment", id=1, expected=invalid)
     first.post("cancel_checkout", id=1, expected=invalid)
     first.balance(3, 0, 3)
@@ -104,9 +131,13 @@ def check(url, code, db):
     first.post("add_slot", starts=f"{day}T12:00", expected=forbidden)
     coach.post("add_slot", starts=f"{day}T12:00")
     coach.post("add_slot", starts=f"{day}T12:30", expected=invalid)
+    available = section(first.visit(), "Schedule a session")
+    assert 'name="action" value="book"' in available and "Schedule session" in available
+    assert re.search(r'<input\b(?=[^>]*name="id")(?=[^>]*type="radio")[^>]*value="1"', available)
     second.post("book", id=1, expected=invalid)
     first.post("book", id=1)
     first.balance(3, 1, 2)
+    assert "Cancel session" in section(first.visit(), "Upcoming sessions")
     second.post("checkout", plan=1)
     second.balance(0, 0, 0)
     second.post("simulate_payment", id=2)
@@ -117,6 +148,10 @@ def check(url, code, db):
     first.balance(3, 1, 2)
     first.post("cancel", id=1)
     first.balance(3, 0, 3)
+    cancelled = first.visit()
+    upcoming = section(cancelled, "Upcoming sessions")
+    assert "Cancel session" not in upcoming and "Cancelled" not in upcoming
+    assert "Cancelled" in section(cancelled, "Session history")
     second.post("book", id=1)
     second.balance(1, 1, 0)
     coach.post("add_slot", starts=f"{day}T14:00")
@@ -129,10 +164,15 @@ def check(url, code, db):
     second.post("complete", id=2, expected=forbidden)
     coach.post("complete", id=2)
     second.balance(1, 0, 0, completed=1)
+    completed = second.visit()
+    assert "Completed" not in section(completed, "Upcoming sessions")
+    assert "Completed" in section(completed, "Session history")
     second.post("checkout", plan=6)
     second.post("cancel_checkout", id=3)
     second.post("simulate_payment", id=3, expected=invalid)
     second.balance(1, 0, 0, completed=1)
+    purchases = section(second.visit(), "Purchase history")
+    assert "$95 USD" in purchases and "$480 USD" not in purchases
     second.post("checkout", plan=6)
     second.post("simulate_payment", id=4)
     second.post("simulate_payment", id=4, expected=invalid)

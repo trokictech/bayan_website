@@ -92,4 +92,24 @@ check(balance($db, 1) === ['purchased' => 9, 'completed' => 1, 'forfeited' => 1,
 changeBooking($db, 4, 'scheduled');
 changeBooking($db, 4, 'completed');
 check(balance($db, 1)['completed'] === 2 && balance($db, 1)['available'] === 5);
+
+/* The sample calendar belongs only to the temporary preview. */
+$sampleDb = new PDO('sqlite::memory:');
+ledgerInit($sampleDb);
+$_SERVER['SERVER_NAME'] = 'example.invalid';
+seedPreviewTimes($sampleDb);
+check(openSlots($sampleDb) === []);
+$_SERVER['SERVER_NAME'] = PREVIEW_HOST;
+seedPreviewTimes($sampleDb);
+seedPreviewTimes($sampleDb);
+$samples = openSlots($sampleDb);
+check(count($samples) === 18 && array_sum(array_column($samples, 'sample')) === 18);
+check($samples[0]['starts'] > time() + 12 * 3600);
+removeSlot($sampleDb, $samples[0]['id']);
+seedPreviewTimes($sampleDb);
+check(count(openSlots($sampleDb)) === 17);
+addSlot($sampleDb, $samples[0]['starts']);
+check(openSlots($sampleDb)[0]['sample'] === 0);
+seedPreviewTimes($db);
+check($db->query("SELECT COUNT(*) FROM preview_slots")->fetchColumn() === 0);
 echo "Ledger tests passed.\n";
