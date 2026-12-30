@@ -5,31 +5,26 @@
       <p class="eyebrow">Testimonials</p>
       <h2>In their <em>own words.</em></h2>
     {% endunless %}
-    <div class="stories" id="stories" aria-atomic="true">
-      {% for story in site.data.testimonials %}
-        {% assign passage = story.excerpt %}
-        {% if include.id and include.short != true and story.feature %}{% assign passage = story.feature %}{% endif %}
-        <figure data-story="{{ story.id }}">
-          <blockquote><span class="story-excerpt">{{ passage | escape }}</span><span class="story-full">{{ story.quote | escape }}</span></blockquote>
-          <figcaption><strong>{{ story.name | escape }}</strong> · {{ story.location | escape }}</figcaption>
-        </figure>
-      {% endfor %}
-    </div>
-    <div class="story-actions" hidden>
-      <button type="button" class="text-link story-toggle" aria-expanded="false" aria-controls="stories">
-        <span>Read full story</span>
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="story-controls" role="group" aria-label="Testimonial controls">
-        <button type="button" class="story-previous" aria-label="Previous testimonial"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button type="button" class="story-playback" aria-label="Pause automatic rotation" hidden>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
+    </button>
+    <div class="story-window">
+      <div class="stories" id="stories">
         {% for story in site.data.testimonials %}
-          <button type="button" class="story-dot" aria-label="Show {{ story.name | escape }}’s testimonial, {{ forloop.index }} of {{ forloop.length }}"></button>
+          {% assign passage = story.excerpt %}
+          {% if include.id and include.short != true and story.feature %}{% assign passage = story.feature %}{% endif %}
+          <figure data-story="{{ story.id }}">
+            <blockquote id="quote-{{ story.id }}"><span class="story-excerpt">{{ passage | escape }}</span><span class="story-full">{{ story.quote | escape }}</span></blockquote>
+            <figcaption><strong>{{ story.name | escape }}</strong> · {{ story.location | escape }}</figcaption>
+            <button type="button" class="text-link story-toggle" aria-expanded="false" aria-controls="quote-{{ story.id }}" hidden>
+              <span>Read full story</span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </figure>
         {% endfor %}
-        <button type="button" class="story-next" aria-label="Next testimonial"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-        <button type="button" class="story-playback" aria-label="Pause automatic rotation">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
-        </button>
       </div>
     </div>
+    <button type="button" class="story-previous" aria-label="Previous testimonial" hidden><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button type="button" class="story-next" aria-label="Next testimonial" hidden><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
   </div>
 </section>
