@@ -30,7 +30,6 @@
 .stories blockquote::before { content: "“"; color: var(--plum); }
 .stories blockquote::after { content: "”"; color: var(--plum); }
 .stories figcaption { margin-top: 20px; font-size: calc(14px * var(--type-scale)); }
-.testimonials strong { color: var(--plum); }
 .story-excerpt, .testimonials [hidden] { display: none; }
 
 /* Before the carousel starts, every complete story is readable. */
