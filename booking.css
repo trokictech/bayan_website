@@ -43,7 +43,7 @@
   padding: clamp(26px, 3vw, 48px);
   border-radius: 7px;
   background: white;
-  box-shadow: 0 16px 46px #1744690c;
+  box-shadow: 0 16px 46px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 .booking-summary .eyebrow { margin-bottom: 12px; }
 .booking-summary h2 {

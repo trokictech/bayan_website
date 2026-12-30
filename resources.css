@@ -25,7 +25,7 @@
   width: 95%;
   height: auto;
   transform: rotate(-5deg);
-  box-shadow: 0 16px 36px #48346821, 0 4px 6px #48346810;
+  box-shadow: var(--cover-shadow);
 }
 .reading-guide .eyebrow { font-size: 11px; letter-spacing: .1em; margin-bottom: 12px; }
 .inner .reading-guide h2 { font-size: clamp(25px, 2.35vw, 34px); line-height: 1.12; }
@@ -78,7 +78,7 @@
   border-radius: 50%;
 }
 .reading-row:hover h3, .reading-row:focus-visible h3 { color: var(--plum); }
-.reading-row:hover .reading-arrow, .reading-row:focus-visible .reading-arrow { background: var(--lavender); border-color: var(--lavender); }
+.reading-row:hover .reading-arrow, .reading-row:focus-visible .reading-arrow { background: var(--berry-tint); border-color: var(--berry-tint); }
 .reading-note { font-size: 15px; }
 
 /* Article pages */

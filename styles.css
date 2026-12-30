@@ -21,14 +21,19 @@
 :root {
   --paper: #f4f5f6;
   --ink: #174e78;
-  --blue: #306d77;
-  --text: #334d59;
-  --indigo: #483468;
-  --plum: #7b4180;
-  --lavender: #ede9f5;
-  --rule: #ced3e0;
-  --navy: #174469;
-  --brand-gradient: linear-gradient(65deg, var(--indigo), #364b78 48%, var(--navy));
+  --blue: #265e87;
+  --text: #334c60;
+  --indigo: #3d416e;
+  --plum: #902659;
+  --rule: #ccd6df;
+  --berry-light: #f6d7e6;
+  --berry-tint: #f7edf2;
+  --blue-tint: #eaf1f7;
+  /* The curve starts with a slightly deeper berry than the four dots. */
+  --brand-gradient: linear-gradient(65deg, #90205a, var(--indigo) 50%, var(--ink));
+  --section-gradient: linear-gradient(110deg, var(--berry-tint), var(--blue-tint));
+  --cover-shadow: 0 16px 40px color-mix(in srgb, var(--indigo) 13%, transparent),
+                  0 3px 8px color-mix(in srgb, var(--indigo) 8%, transparent);
   --sans: Manrope, Arial, sans-serif;
   --serif: Newsreader, Georgia, serif;
 }
@@ -110,7 +115,7 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 }
 .button {
   color: white;
-  background: var(--navy) var(--brand-gradient);
+  background: var(--ink) var(--brand-gradient);
   padding: 19px 28px;
   gap: 21px;
   border-radius: 40px;
@@ -181,7 +186,7 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   content: "";
   position: absolute;
   inset: -15px -16px 14px 15px;
-  border: 1px solid #877aa7;
+  border: 1px solid color-mix(in srgb, var(--plum) 52%, var(--paper));
   border-radius: inherit;
   z-index: -1;
 }
@@ -249,17 +254,17 @@ details[open] summary::after { content: "−"; }
 details p { padding: 0 5% 24px 0; font-size: 16px; }
 
 /* Closing invitation and footer */
-.closing { text-align: center; background: var(--navy) var(--brand-gradient); color: white; padding: 76px 6%; }
-.closing .sun { color: var(--lavender); width: 58px; height: 43px; margin-bottom: 18px; }
+.closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding: 76px 6%; }
+.closing .sun { color: var(--berry-tint); width: 58px; height: 43px; margin-bottom: 18px; }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
-.closing em { color: #ead5f0; }
+.closing em { color: var(--berry-light); }
 .closing p { max-width: 36em; margin: 16px auto 28px; }
 .closing .button { background: var(--paper); color: var(--ink); }
-.closing .button:hover { background: var(--lavender); color: var(--plum); }
-.closing :focus-visible { outline-color: var(--lavender); }
+.closing .button:hover { background: var(--berry-tint); color: var(--plum); }
+.closing :focus-visible { outline-color: var(--berry-tint); }
 .closing .actions { justify-content: center; }
 .closing .text-link { color: white; }
-.closing .text-link:hover { color: var(--lavender); }
+.closing .text-link:hover { color: var(--berry-tint); }
 footer {
   display: grid;
   grid-template-columns: 1.35fr 1fr 1.22fr 1fr;
@@ -319,7 +324,7 @@ footer a { font-size: 14px; min-height: 38px; }
     border: 1px solid var(--rule);
     border-radius: 6px;
     background: var(--paper);
-    box-shadow: 0 18px 30px #40344e14;
+    box-shadow: 0 18px 30px color-mix(in srgb, var(--indigo) 8%, transparent);
     gap: 0;
   }
   .masthead nav.open { display: grid; }
