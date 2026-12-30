@@ -136,7 +136,7 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 }
 .button {
   color: white;
-  background: var(--ink) var(--brand-gradient);
+  background: var(--ink) url("assets/swoosh-gradient.svg") center / 100% 100% no-repeat;
   padding: 19px 28px;
   gap: 21px;
   border-radius: 40px;

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="swoosh" x1="4%" y1="72%" x2="95%" y2="35%">
+      <stop offset="0%" stop-color="#90205A"/>
+      <stop offset="50%" stop-color="#3D416E"/>
+      <stop offset="100%" stop-color="#174E78"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#swoosh)"/>
+</svg>
