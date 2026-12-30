@@ -137,13 +137,8 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   height: 98px;
   z-index: 2;
 }
-.brand { display: inline-flex; align-items: center; height: 70px; overflow: hidden; }
-.brand img {
-  width: 220px;
-  height: auto;
-  /* Center the artwork within the original logo's uneven transparent margins. */
-  transform: translateY(4%);
-}
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.brand img { width: clamp(175px, 14.2vw, 203px); height: auto; }
 .masthead nav { display: flex; align-items: center; gap: clamp(18px, 1.8vw, 26px); }
 .masthead nav a, footer a {
   display: inline-flex;
@@ -272,7 +267,7 @@ footer {
   padding: 60px 0 16px;
   border-top: 1px solid var(--rule);
 }
-footer .brand { justify-self: start; height: 58px; }
+footer .brand { justify-self: start; align-self: start; }
 footer div { display: flex; flex-direction: column; align-items: flex-start; }
 footer .eyebrow { margin-bottom: 11px; }
 .footline {
@@ -285,7 +280,7 @@ footer .eyebrow { margin-bottom: 11px; }
   padding-top: 14px;
 }
 .footline small { margin-right: auto; }
-footer .brand img { width: 185px; }
+footer .brand img { width: 172px; max-width: 100%; }
 footer a { font-size: 14px; min-height: 38px; }
 
 @media (max-width: 1160px) {
@@ -293,7 +288,7 @@ footer a { font-size: 14px; min-height: 38px; }
   .portrait { aspect-ratio: 1 / 1.24; border-radius: 50% 50% 5px 5px / 40% 40% 5px 5px; }
   .offers h3 { font-size: 26px; }
   .masthead { height: 82px; }
-  .brand img { width: 196px; }
+  .brand img { width: 181px; }
   .header-call { margin-left: auto; }
   .menu {
     order: 1;
@@ -370,8 +365,7 @@ footer a { font-size: 14px; min-height: 38px; }
 }
 @media (max-width: 660px) {
   footer { grid-template-columns: 1fr 1fr; padding-top: 38px; }
-  footer .brand { grid-column: 1; height: auto; align-self: start; width: 100%; aspect-ratio: 3.3; }
-  footer .brand img { width: 100%; max-width: 185px; }
+  footer .brand { grid-column: 1; width: 100%; }
   .footline { gap: 0 18px; }
   .footline small { width: 100%; }
   footer a { line-height: 1.45; }
@@ -380,7 +374,7 @@ footer a { font-size: 14px; min-height: 38px; }
   body { font-size: 16px; }
   .button { font-size: 14px; padding: 16px 20px; gap: 12px; }
   .masthead { height: 74px; gap: 8px; }
-  .masthead .brand img { width: min(40vw, 190px); }
+  .masthead .brand img { width: min(40vw, 152px); }
   .header-call { font-size: 12px; padding: 10px 15px; }
   .header-call .icon { display: none; }
   .lead { font-size: 16px; line-height: 1.6; }
