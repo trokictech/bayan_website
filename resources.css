@@ -1,5 +1,5 @@
 /* Resource library */
-.reading-intro h1 { font-size: clamp(44px, 5.3vw, 76px); }
+.reading-intro h1 { font-size: clamp(37px, 4.5vw, 64px); }
 .reading-intro h1 em { display: block; }
 .reading-intro h1 + p, .reading-head h1 + p {
   margin: 22px 0 12px;
@@ -21,7 +21,7 @@
   box-shadow: var(--cover-shadow);
 }
 .reading-guide .eyebrow { font-size: 11px; letter-spacing: .1em; margin-bottom: 12px; }
-.inner .reading-guide h2 { font-size: clamp(25px, 2.35vw, 34px); line-height: 1.12; }
+.inner .reading-guide h2 { font-size: clamp(20px, 2.25vw, 32px); line-height: 1.15; }
 .reading-guide h2 + p { font-size: 15px; margin: 12px 0 4px; }
 .reading-shelf header { margin-bottom: var(--section-gap); }
 .reading-shelf header p { margin-top: 12px; font-size: 15px; text-wrap: pretty; }
@@ -42,7 +42,7 @@
   padding-block: var(--row-space);
   text-decoration: none;
 }
-.reading-title { font: 400 clamp(27px, 2.45vw, 35px)/1.1 var(--serif); letter-spacing: -.039em; text-wrap: balance; }
+.reading-title { font: 480 clamp(27px, 2.45vw, 35px)/1.15 var(--sans); letter-spacing: -.039em; text-wrap: balance; }
 .reading-row p { font-size: 16px; color: var(--text); text-wrap: pretty; margin-top: 10px; max-width: 70ch; }
 .reading-time { font-size: 13px; font-weight: 550; color: var(--blue); }
 .reading-meta {
@@ -104,7 +104,7 @@
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
 }
-.reading-suggestion > span { font: 400 clamp(24px, 2.4vw, 30px)/1.2 var(--serif); }
+.reading-suggestion > span { font: 480 clamp(24px, 2.4vw, 30px)/1.2 var(--sans); }
 .reading-suggestion .eyebrow { font-family: var(--sans); margin-bottom: 9px; }
 .reading-next .text-link { margin-top: 14px; }
 @media (min-width: 801px) and (min-height: 630px) {
@@ -116,7 +116,8 @@
 }
 @media (max-width: 800px) {
   .reading-layout { grid-template-columns: 1fr; gap: var(--section-gap); }
-  .reading-intro h1 { font-size: clamp(37px, 11.2vw, 64px); }
+  .reading-intro h1 { font-size: clamp(32px, 10vw, 64px); }
+  .inner .reading-guide h2 { font-size: clamp(18px, 5.8vw, 32px); }
   .reading-guide { grid-template-columns: 31% 63%; padding-top: 28px; border-top: 1px solid var(--rule); }
   .reading-guide img { width: 88%; justify-self: center; }
   .reading-topic { grid-template-columns: 1fr; }

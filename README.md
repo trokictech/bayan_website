@@ -17,7 +17,7 @@ GitHub Pages builds the `main` branch with Jekyll at [bayan.trokic.tech](https:/
 | Rescheduling, late arrival and refund time limits | `_data/policy.yml` |
 | Email, live domain, guide signup and search visibility | `_config.yml` |
 
-The homepage introduces Jenny and her approach. Edit her story, Islamic foundation and the meaning of Bayan in `about/index.html`. The session, faith, pricing and package sections live in `coaching-for-women/index.html`. Its `hero.jumps` link to section IDs. The separate Google Ads page uses `_data/campaign.yml` and the sections in `_includes/campaign/`.
+Edit Jenny’s approach and the meaning of Bayan in the homepage `index.html`. Her story and Islamic foundation are in `about/index.html`. The session, faith, pricing and package sections live in `coaching-for-women/index.html`. Its `hero.jumps` link to section IDs. The separate Google Ads page uses `_data/campaign.yml` and the sections in `_includes/campaign/`.
 
 For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 

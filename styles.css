@@ -4,28 +4,6 @@
   font-weight: 200 800;
   font-display: swap;
 }
-/* Set the dollar sign in Manrope at the height of the Newsreader figures. */
-@font-face {
-  font-family: "Price symbol";
-  src: url("assets/manrope-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-  unicode-range: U+0024;
-  size-adjust: 84%;
-}
-@font-face {
-  font-family: Newsreader;
-  src: url("assets/newsreader-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: Newsreader;
-  src: url("assets/newsreader-latin-wght-italic.woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
 
 :root {
   --paper: #f4f5f6;
@@ -47,7 +25,6 @@
   --cover-shadow: 0 16px 40px color-mix(in srgb, var(--indigo) 13%, transparent),
                   0 3px 8px color-mix(in srgb, var(--indigo) 8%, transparent);
   --sans: Manrope, Arial, sans-serif;
-  --serif: Newsreader, Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -60,17 +37,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p, blockquote, figure { margin: 0; }
+button { font-family: inherit; }
 h1, h2, h3, blockquote {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 480;
   letter-spacing: -.039em;
-  line-height: 1.05;
+  line-height: 1.15;
   color: var(--ink);
   text-wrap: balance;
 }
-h1 { font-size: clamp(48px, 6.1vw, 90px); line-height: 1.02; }
-h2 { font-size: clamp(36px, 3.75vw, 56px); line-height: 1.1; }
-h3 { font-size: clamp(27px, 2.3vw, 35px); }
+h1 { font-size: clamp(44px, 5.65vw, 84px); line-height: 1.08; }
+h2 { font-size: clamp(32px, 3.5vw, 50px); }
+h3 { font-size: clamp(25px, 2.15vw, 32px); }
 em { color: var(--plum); font-weight: 380; }
 a { color: var(--ink); text-underline-offset: .23em; }
 a:hover { color: var(--plum); }
@@ -395,7 +372,7 @@ footer nav {
 @media (max-width: 800px) {
   .wrap { width: min(88%, 610px); }
   .split { grid-template-columns: minmax(0, 1fr); }
-  h2 { font-size: clamp(29px, 9vw, 48px); }
+  h2 { font-size: clamp(26px, 8.2vw, 44px); }
   .lead { margin-top: 16px; max-width: 32em; }
   .portrait {
     margin: 16px auto 0;
