@@ -52,7 +52,7 @@
   gap: 0 12px;
   font-size: calc(13px * var(--type-scale));
   font-weight: 750;
-  color: var(--teal);
+  color: var(--deep-plum);
   margin-bottom: 12px;
 }
 .reading-meta span, .reading-meta time { color: var(--blue); font-weight: 550; }

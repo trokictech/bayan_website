@@ -51,7 +51,7 @@
   display: block;
   margin-bottom: 12px;
   font: 750 calc(14px * var(--type-scale))/1.4 var(--sans);
-  color: var(--teal);
+  color: var(--deep-plum);
   letter-spacing: .12em;
 }
 .policy-text section {
