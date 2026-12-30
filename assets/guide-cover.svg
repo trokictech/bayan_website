@@ -1,0 +1,39 @@
+---
+layout: null
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="1224" height="1584" viewBox="0 0 1224 1584"
+     role="img" aria-label="{{ site.guide_title | escape }}" text-anchor="middle">
+  <rect width="1224" height="1584" fill="white"/>
+
+  <!-- Inline both site logos at build time so the cover works in an img element. -->
+  <svg x="332" y="114" width="560" height="166">
+    {% include_relative simply-bayan.svg %}
+  </svg>
+  <svg x="550" y="1306" width="124" height="97">
+    {% include_relative simply-bayan-mark.svg %}
+  </svg>
+
+  <rect width="1224" height="14" fill="url(#webJ2mark)"/>
+  <svg y="380" width="1224" height="660" overflow="hidden">
+    <rect width="1224" height="660" fill="url(#webJ2mark)"/>
+    <g fill="white" fill-opacity=".065">
+      <circle cx="1084" cy="80" r="300"/>
+      <circle cx="140" cy="620" r="220"/>
+    </g>
+    <g fill="white" font-family="Georgia, 'Times New Roman', serif">
+      <text x="612" y="256" font-size="80">
+        <tspan>{{ site.guide_title | escape | replace: ' Never ', '</tspan> <tspan x="612" y="344">Never ' }}</tspan>
+      </text>
+      <path d="M560 396h104" stroke="white" stroke-width="2" opacity=".65"/>
+      <text x="612" y="460" font-size="32" font-style="italic">A gentle guide to doing your part,
+        <tspan x="612" y="500">and handing the rest to Allah</tspan>
+      </text>
+    </g>
+  </svg>
+
+  <g font-family="Arial, sans-serif" fill="#174e78">
+    <text x="612" y="1156" fill="#902659" font-size="16" font-weight="bold" letter-spacing="5">PERSONAL GROWTH &amp; MINDSET COACHING</text>
+    <text x="612" y="1200" font-size="22">Reflections, a worksheet, and a five-minute evening practice</text>
+    <text x="612" y="1444" font-size="18">simplybayan.com</text>
+  </g>
+</svg>
