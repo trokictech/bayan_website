@@ -1,13 +1,10 @@
-h2 { font-size: clamp(44px, 4.35vw, 66px); }
-.section { padding-block: clamp(72px, 8vw, 120px); }
-
 /* Introduction */
 .hero {
   display: grid;
   grid-template-columns: 50% 43%;
   justify-content: space-between;
   align-items: center;
-  padding: clamp(46px, 4vw, 62px) 1.4% clamp(68px, 5.6vw, 86px) 0;
+  padding: clamp(46px, 4vw, 62px) 1.4% var(--section-space) 0;
 }
 .hero h1 { font-size: clamp(76px, 7.7vw, 114px); line-height: .99; }
 .intro .eyebrow { margin-bottom: 32px; }
@@ -18,21 +15,12 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 .section-nav { display: none; }
 
 /* The Simply Bayan approach */
-.approach {
-  display: grid;
-  grid-template-columns: 47% 45%;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: clamp(56px, 6vw, 88px);
-  border-bottom: 1px solid var(--rule);
-}
 .approach-mark {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 32px;
-  margin-bottom: 54px;
 }
 .approach-mark::before, .approach-mark::after { content: ""; width: 42px; height: 1px; background: var(--rule); }
 .approach-mark span {
@@ -40,7 +28,7 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   aspect-ratio: 124 / 97;
   background: url("assets/simply-bayan-mark.svg") no-repeat center / contain;
 }
-.approach h2 { font-size: clamp(35px, 3.9vw, 54px); line-height: 1.1; margin-bottom: 30px; }
+.approach h2 { margin-bottom: 24px; }
 .approach-copy p:not(.eyebrow) { margin-top: 18px; max-width: 32em; text-wrap: pretty; }
 .approach-copy p em { font-family: var(--serif); font-size: 1.12em; white-space: nowrap; }
 .meaning { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 24px); }
@@ -62,24 +50,13 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
 .principles .text-link { margin-top: 18px; }
 
 /* Coach and session options */
-.about, .guide .wrap, .faq {
-  display: grid;
-  grid-template-columns: 40% 50%;
-  align-items: center;
-  justify-content: space-between;
-}
-.copy { max-width: 550px; }
-.copy p:not(.eyebrow) { margin-top: 16px; }
-.copy .actions, .copy > a { margin-top: 23px; }
-.sessions { border-top: 1px solid var(--rule); }
+.copy p:not(.eyebrow) { margin-top: 18px; }
+.copy .actions, .copy > a { margin-top: 24px; }
 .session-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; align-items: center; }
 .session-links:has(h2) { margin-bottom: 14px; }
 .session-links .text-link { text-align: left; text-wrap: balance; padding-block: 7px 12px; }
 
 /* Guide and common questions */
-.guide { background: var(--blue-tint); padding-block: 72px; }
-.guide .wrap { grid-template-columns: 46% 46%; }
-.guide h2 { font-size: clamp(38px, 3.6vw, 56px); }
 .guide-preview { position: relative; padding-left: 15%; margin-block: 5%; }
 .guide-preview img { display: block; width: 100%; height: auto; border-radius: 5px; }
 .guide-preview img + img {
@@ -92,7 +69,7 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   box-shadow: 0 14px 32px color-mix(in srgb, var(--indigo) 32%, transparent),
               0 3px 10px color-mix(in srgb, var(--indigo) 12%, transparent);
 }
-.faq { grid-template-columns: 35% 56%; align-items: start; }
+.faq { align-items: start; }
 .faq h2 { margin-bottom: 18px; }
 
 @media (max-width: 1160px) {
@@ -107,10 +84,8 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   .intro .actions { gap: 14px; }
   .hero { grid-template-columns: 52% 42%; }
   .hero h1 { font-size: 8.2vw; }
-  .about, .guide .wrap { gap: 6%; }
 }
 @media (max-width: 800px) {
-  .section { padding-block: 44px; }
   html { scroll-padding-top: 58px; }
   .section-nav {
     display: block;
@@ -156,25 +131,19 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   }
   .section-nav details a { width: min(88%, 610px); margin: auto; border-top: 1px solid var(--rule); }
   .section-nav details a:hover { color: var(--plum); }
-  .hero, .approach, .about, .guide .wrap, .faq { grid-template-columns: 1fr; gap: 40px; }
-  .approach { padding-block: 44px; gap: 30px; }
-  .approach-mark { margin-bottom: 0; }
   .approach-mark span { width: 56px; }
-  .approach h2 { font-size: clamp(31px, 8.7vw, 50px); }
   .principles > div { column-gap: 14px; }
-  .hero { padding: 34px 0 38px; }
+  .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: clamp(64px, 13.9vw, 90px); }
   .intro .eyebrow { font-size: 11px; margin-bottom: 23px; }
   .intro .actions { gap: 24px; margin-top: 24px; }
   .intro .button { padding: 17px 22px; }
   .about .copy { grid-row: 1; }
-  .faq { gap: 24px; }
   .faq h2 { margin-bottom: 8px; }
-  .guide { padding-block: 44px; }
   .guide-preview { width: min(93%, 400px); justify-self: center; }
 }
 @media (max-width: 560px) {
-  .hero { padding-top: 30px; gap: 33px; }
+  .hero { padding-top: 30px; }
   .intro .eyebrow { gap: 8px; font-size: clamp(9px, 2.5vw, 11px); letter-spacing: .095em; }
   .intro .sun { width: 30px; height: 24px; }
   .hero h1 { font-size: 16.5vw; }
@@ -184,9 +153,6 @@ h2 { font-size: clamp(44px, 4.35vw, 66px); }
   .intro .button { gap: 10px; padding-inline: 16px; }
   .intro .text-link { gap: 4px; }
   .copy .actions { gap: 15px; justify-content: space-between; }
-  .sessions .offers { margin-top: 20px; }
-  .sessions .offers article { padding-block: 24px; }
-  .faq summary { padding-block: 16px; }
 }
 @media (max-width: 370px) {
   .intro .button { padding-inline: 14px; gap: 8px; }

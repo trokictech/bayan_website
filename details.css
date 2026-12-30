@@ -1,11 +1,4 @@
 /* Contact */
-.contact-jenny, .policy-layout {
-  display: grid;
-  grid-template-columns: 43% 48%;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: clamp(50px, 6vw, 92px) clamp(72px, 8vw, 120px);
-}
 .contact-jenny .lead { margin-top: 30px; }
 .contact-email {
   display: inline-flex;
@@ -43,6 +36,9 @@
 
 /* Booking terms and privacy */
 .policy-layout {
+  display: grid;
+  justify-content: space-between;
+  padding-block: var(--section-space);
   align-items: start;
   grid-template-columns: 36% 56%;
 }
@@ -90,11 +86,9 @@
   .policy-index ol { max-height: none; }
 }
 @media (max-width: 800px) {
-  .contact-jenny { grid-template-columns: 1fr; gap: 42px; }
   .contact-photo { width: min(90%, 380px); }
 }
 @media (max-width: 560px) {
-  .contact-jenny, .policy-layout { padding-block: 38px 58px; }
   .policy-layout .eyebrow { font-size: 10px; gap: 10px; }
   .policy-text .actions { gap: 14px 24px; }
 }

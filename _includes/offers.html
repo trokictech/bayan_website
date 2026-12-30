@@ -12,7 +12,7 @@
       {% endif %}
       <p class="price">{% include booking-price.html offer=offer %}</p>
       {% unless include.compact %}<p>{{ offer.summary | escape }}</p>{% endunless %}
-      <a class="text-link" href="{{ offer.url }}">View {% if offer.count == 1 %}single session{% else %}{{ offer.count }} sessions{% endif %} <svg class="icon{% if include.compact %} diagonal{% endif %}" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="text-link" href="{{ offer.url }}">View {% if offer.count == 1 %}single session{% else %}{{ offer.count }} sessions{% endif %} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </article>
   {% endfor %}
 </div>

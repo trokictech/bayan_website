@@ -84,12 +84,10 @@ layout: default
 
 {% if kind == 'call' %}{% include testimonials.html id="sara" %}{% endif %}
 
-<section class="booking-info" aria-labelledby="booking-info">
-  <div class="wrap booking-notes">
-    {% if kind == 'call' %}
-      {% include booking-discovery.html %}
-    {% else %}
-      {% include booking-coaching.html %}
-    {% endif %}
-  </div>
+<section class="wrap section split booking-notes" aria-labelledby="booking-info">
+  {% if kind == 'call' %}
+    {% include booking-discovery.html %}
+  {% else %}
+    {% include booking-coaching.html %}
+  {% endif %}
 </section>

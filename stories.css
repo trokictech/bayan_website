@@ -1,14 +1,9 @@
 .testimonials {
   position: relative;
   text-align: center;
-  background: var(--section-gradient);
-  padding-block: clamp(40px, 4.5vw, 68px);
 }
 .testimonials .eyebrow { justify-content: center; }
-.testimonials h2 { margin-bottom: clamp(26px, 3vw, 44px); }
-.client-quote {
-  padding-block: clamp(36px, 3.5vw, 54px);
-}
+.testimonials h2 { margin-bottom: var(--section-gap); }
 .story-window { overflow: clip; position: relative; }
 .stories { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); }
 .stories figure + figure::before {
@@ -24,7 +19,7 @@
   grid-template-rows: 1fr auto auto;
   justify-items: center;
   align-items: center;
-  padding: 0 clamp(18px, 2.5vw, 40px) 8px;
+  padding: 0 var(--column-inset) 8px;
 }
 .stories blockquote {
   font-size: clamp(20px, 1.6vw, 24px);
@@ -63,7 +58,7 @@
   border-radius: 50%;
   color: var(--blue);
 }
-.story-playback { right: 10px; top: 8px; }
+.story-playback { right: max(10px, (100% - var(--content-width)) / 2); top: 8px; }
 .story-playback .icon { width: 16px; stroke-width: 2.5; }
 .story-playback .play, .story-playback.paused .pause { display: none; }
 .story-playback.paused .play { display: block; }

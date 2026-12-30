@@ -1,6 +1,6 @@
 /* Sessions and pricing */
-.session-choices { padding-block: clamp(36px, 4vw, 66px) clamp(48px, 5vw, 80px); }
-.session-heading, .session-intro .wrap, .booking-body, .booking-notes {
+.session-choices { padding-block: clamp(36px, 4vw, 66px) var(--section-space); }
+.session-heading, .booking-body {
   display: grid;
   align-items: center;
   justify-content: space-between;
@@ -14,14 +14,10 @@
   border-left: 1px solid var(--rule);
   font-size: 15px;
 }
-.session-choices .offers { margin-block: 36px 20px; }
-.session-choices .offers h2 { font-size: clamp(26px, 2.5vw, 36px); }
 .session-choices .offers p:not([class]) { text-wrap: pretty; margin-block: 4px 14px; }
 .session-choices .price { margin-top: 20px; }
 .session-choices .offers .text-link { margin-top: auto; }
 .session-choices .note { max-width: 72em; }
-.session-intro { background: white; padding-block: clamp(48px, 6vw, 92px); }
-.session-intro .wrap { grid-template-columns: 51% 43%; }
 .session-intro img {
   width: 100%;
   height: auto;
@@ -33,7 +29,7 @@
 .session-intro .lead + p { margin-block: 14px 24px; max-width: 32em; text-wrap: pretty; }
 
 /* Discovery calls and coaching appointments */
-.booking-main { padding-block: 26px clamp(56px, 6vw, 92px); }
+.booking-main { padding-block: 26px var(--section-space); }
 .booking-back { margin-bottom: clamp(32px, 4vw, 64px); }
 .booking-back .icon { transform: rotate(180deg); }
 .booking-body { grid-template-columns: 51% 40%; }
@@ -77,21 +73,15 @@
   transform-origin: 50% 35%;
 }
 .booking-coach span { display: flex; border-radius: 50%; overflow: hidden; }
-.booking-notes {
-  grid-template-columns: 39% 53%;
-  align-items: start;
-  padding-block: clamp(50px, 6vw, 90px);
-}
+.booking-notes { align-items: start; }
 .booking-notes h2 { max-width: 12em; }
 .booking-notes > div > p:not(.eyebrow) { margin-top: 18px; max-width: 24em; }
 .booking-notes .text-link { margin-top: 12px; }
 .booking-notes details p { text-wrap: pretty; }
-.booking-info { background: white; }
 .booking-main .text-link, .booking-notes .text-link { max-width: 100%; }
 .booking-main .text-link { font-size: 14px; }
 
 @media (max-width: 1000px) {
-  .session-choices .offers h2 { grid-column: 1; font-size: 30px; }
   .session-choices .offers p:not([class]), .session-choices .price, .session-choices .offers .text-link { margin: 0; }
   .session-intro img { aspect-ratio: .88; }
   .booking-body { grid-template-columns: 49% 45%; }
@@ -99,10 +89,9 @@
   .booking-main h1 { font-size: clamp(48px, 5.9vw, 62px); }
 }
 @media (max-width: 800px) {
-  .session-heading, .session-intro .wrap, .booking-body, .booking-notes { grid-template-columns: 1fr; }
+  .session-heading, .booking-body { grid-template-columns: 1fr; }
   .session-heading { gap: 14px; }
   .session-existing { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; border: 0; padding: 0; }
-  .session-choices .offers { margin-top: 18px; }
   .session-intro img { aspect-ratio: 1.8; border-radius: 5px; }
   .booking-main { padding-top: 12px; }
   .booking-back { margin-bottom: 24px; }
@@ -113,10 +102,9 @@
   .booking-notes > div > p:not(.eyebrow), .booking-notes h2 { max-width: none; }
 }
 @media (max-width: 560px) {
-  .session-choices { padding-block: 28px 40px; }
+  .session-choices { padding-top: 28px; }
   .session-heading .eyebrow { margin-bottom: 14px; }
   .session-existing { font-size: 14px; }
-  .session-choices .offers article { padding-block: 24px 18px; }
   .session-choices .price { margin-block: 8px; }
   .session-intro .button { padding-inline: 16px; }
   .booking-main h1, .session-heading h1 { font-size: clamp(43px, 11.8vw, 58px); }
