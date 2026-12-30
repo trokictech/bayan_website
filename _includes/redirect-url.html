@@ -1,9 +1,7 @@
 {%- assign target = include.target | default: page.destination | default: page.offer -%}
 {%- assign offer = site.data.offers[target] -%}
 {%- if target == 'request-time' -%}
-  {{- site.live_url }}{{ site.data.offers.discovery.request -}}
-{%- elsif offer.checkout and offer.url == nil -%}
-  {{- site.live_url }}{{ offer.checkout -}}
+  mailto:{{ site.email }}?subject=Discovery%20call%20availability
 {%- else -%}
-  {{- offer.url | default: target -}}
+  {{- offer.url | default: offer.checkout | default: target -}}
 {%- endif -%}

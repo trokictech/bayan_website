@@ -23,7 +23,7 @@
       const destination = fragments[location.hash] || {{ destination | jsonify }};
       if (destination) {
         const target = new URL(destination, location.origin);
-        target.search = location.search;
+        if (target.origin === location.origin) target.search = location.search;
         location.replace(target);
       }
     </script>

@@ -5,7 +5,7 @@
     {% continue %}
   {% endif %}
   {% assign target = link.url %}
-  {% if link.offer %}{% assign target = site.data.offers[link.offer].checkout | prepend: site.live_url %}{% endif %}
+  {% if link.offer %}{% assign target = site.data.offers[link.offer].checkout %}{% endif %}
   {% assign path = target | split: '#' | first %}
   {% assign current = '' %}
   {% if page.url == path %}

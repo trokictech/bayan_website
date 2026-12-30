@@ -9,9 +9,15 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 
-FREE_CALL = "https://simplybayan.com/discovery#discovery-book"
-REQUEST_TIME = "https://simplybayan.com/discovery#discovery-request"
-PREPAID_BOOKING = "https://simplybayan.com/product/book-a-remaining-coaching-session"
+CHECKOUT = "https://checkout.hostinger.com/l/"
+FREE_CALL = CHECKOUT + "free-discovery-call-simply-bayan"
+REQUEST_TIME = "mailto:jenny@simplybayan.com?subject=Discovery%20call%20availability"
+PREPAID_BOOKING = CHECKOUT + "book-remaining-coaching-session"
+PURCHASES = {
+    "heart": CHECKOUT + "simply-bayan-coaching-703oqd",
+    "clarity": CHECKOUT + "simply-bayan-coaching-nweuz0",
+    "rooted": CHECKOUT + "simply-bayan-coaching-ok60ff",
+}
 PRICING = "/coaching-for-women/#pricing"
 REDIRECTS = {
     "/approach/": "/coaching-for-women/#in-session",
@@ -116,20 +122,20 @@ def check(output):
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
             if not pricing or f'href="{PREPAID_BOOKING}"' not in pricing[0].rpartition("</article>")[2]:
                 page.errors.append("missing prepaid scheduling link below the offers")
-            for path, target in REDIRECTS.items():
-                if path.startswith("/product/") and target.startswith("/coaching-for-women/"):
-                    key = urlsplit(target).fragment
-                    offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
-                    if not offer or "<details>" not in offer[0] or f'href="https://simplybayan.com{path.rstrip("/")}"' not in offer[0]:
-                        page.errors.append(f"missing {key} package details or checkout")
+            for key, checkout in PURCHASES.items():
+                offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
+                if not offer or "<details>" not in offer[0] or f'href="{checkout}"' not in offer[0]:
+                    page.errors.append(f"missing {key} package details or checkout")
+        if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/")) for link in page.links):
+            page.errors.append("obsolete booking link")
         if url in {"/index.html", "/free-guide/index.html"} and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
             page.errors.append("expected one guide signup")
         if url in {"/index.html", "/google-ads/index.html"} and REQUEST_TIME not in page.links:
             page.errors.append("missing discovery time request")
-        if url in {"/booking/index.html", "/sessions/index.html"}:
+        if url in {"/booking/index.html", "/sessions/index.html", "/discovery/index.html"}:
             mapping = re.search(r'const fragments = (\{.*?\});', html, re.S)
             fragments = json.loads(mapping[1]) if mapping else {}
-            expected = {"#returning": PREPAID_BOOKING}
+            expected = {"#discovery-request": REQUEST_TIME} if url == "/discovery/index.html" else {"#returning": PREPAID_BOOKING}
             if url == "/booking/index.html":
                 expected.update({"#purchase": PRICING, "#request-time": REQUEST_TIME,
                                  "#booking-info": "/coaching-for-women/#questions"})

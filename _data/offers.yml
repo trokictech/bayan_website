@@ -1,7 +1,7 @@
 # The coaching comparison uses each offer key as its section ID. Prices are totals in USD.
 heart:
   url: /coaching-for-women/#heart
-  checkout: /product/heart-and-mind-session1
+  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-703oqd
   name: ["Heart & Mind", "Session"]
   count: 1
   price: 95
@@ -12,7 +12,7 @@ heart:
 
 clarity:
   url: /coaching-for-women/#clarity
-  checkout: /product/the-clarity-journey1
+  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-nweuz0
   name: ["The Clarity", "Journey"]
   count: 3
   price: 255
@@ -23,7 +23,7 @@ clarity:
 
 rooted:
   url: /coaching-for-women/#rooted
-  checkout: /product/rooted-in-yourself1
+  checkout: https://checkout.hostinger.com/l/simply-bayan-coaching-ok60ff
   name: ["Rooted in", "Yourself"]
   count: 6
   price: 480
@@ -34,8 +34,7 @@ rooted:
 
 # Existing clients and introductory calls have no new charge.
 remaining:
-  checkout: /product/book-a-remaining-coaching-session
+  checkout: https://checkout.hostinger.com/l/book-remaining-coaching-session
 
 discovery:
-  checkout: /discovery#discovery-book
-  request: /discovery#discovery-request
+  checkout: https://checkout.hostinger.com/l/free-discovery-call-simply-bayan

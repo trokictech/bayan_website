@@ -21,9 +21,9 @@ Edit Jenny’s approach and the meaning of Bayan in the homepage `index.html`. H
 
 For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 
-Free calls and prepaid sessions link directly to the live calendars configured in `_data/offers.yml`. Coaching & pricing links to `/coaching-for-women/#pricing`, where `_includes/offers.html` renders the three purchase options and their checkout links. Keep `/booking/` as a redirect for old bookmarks only.
+Free calls, prepaid sessions and purchases use Hostinger appointment checkout links configured in `_data/offers.yml`. Keep the corresponding appointment products visible on the Payment links channel. Coaching & pricing links to `/coaching-for-women/#pricing`, where `_includes/offers.html` renders the three purchase options. Keep `/booking/` as a redirect for old bookmarks only.
 
-Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Fragment targets can be local URLs, offer keys or `request-time` for the availability form. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
+Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Fragment targets can be local URLs, offer keys or `request-time` to email Jenny about availability. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
 
 ## Check locally
 
@@ -35,4 +35,4 @@ python scripts/check_site.py _site
 python -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. Booking, checkout, guide signup and opt-out still hand off to the live Simply Bayan service. Avoid submitting real transactions while testing.
+Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. Booking and payment links open live Hostinger checkout. Avoid submitting real transactions while testing.
