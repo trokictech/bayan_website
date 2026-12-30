@@ -26,7 +26,6 @@
   justify-items: center;
   align-items: center;
   padding: 0 clamp(18px, 2.5vw, 40px) 8px;
-  scroll-margin-top: 14px;
 }
 .stories blockquote {
   font-size: clamp(20px, 1.6vw, 24px);
@@ -37,19 +36,17 @@
 .stories blockquote::before { content: "“"; color: var(--plum); }
 .stories blockquote::after { content: "”"; color: var(--plum); }
 .stories figcaption { margin-top: 20px; font-size: 14px; }
-.stories strong { color: var(--plum); }
+.testimonials strong { color: var(--plum); }
 .story-excerpt, .testimonials [hidden] { display: none; }
 
 /* Before the carousel starts, every complete story is readable. */
-.cycling .stories figure:not(.expanded) blockquote {
+.cycling .stories blockquote {
   font-size: clamp(23px, 2.05vw, 31px);
   line-height: 1.26;
   text-wrap: balance;
 }
-.cycling figure:not(.expanded) .story-excerpt { display: inline; }
-.cycling figure:not(.expanded) .story-full { display: none; }
-.cycling .expanded blockquote { text-align: left; }
-.cycling .stories:has(.expanded) figure:not(.expanded) { grid-template-rows: auto auto auto; align-content: center; }
+.cycling .story-excerpt { display: inline; }
+.cycling .story-full { display: none; }
 .testimonials button {
   border: none;
   background: transparent;
@@ -58,7 +55,6 @@
   font-family: var(--sans);
 }
 .story-toggle { margin-top: 4px; font-size: 14px; }
-.story-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .story-playback, .story-previous, .story-next {
   display: grid;
   place-items: center;
@@ -81,13 +77,77 @@
   .stories figure + figure::before { display: none; }
   .stories { grid-auto-flow: row; grid-auto-columns: 100%; row-gap: 36px; }
   .cycling .stories { grid-auto-flow: column; touch-action: pan-y pinch-zoom; }
-  .cycling .stories .expanded { order: -1; }
   .stories figure { padding-inline: 0; }
-  .cycling .stories figure:not(.expanded) { padding-inline: 24px; }
-  .cycling .stories figure:not(.expanded) blockquote { font-size: clamp(23px, 5vw, 30px); }
+  .cycling .stories figure { padding-inline: 24px; }
+  .cycling .stories blockquote { font-size: clamp(23px, 5vw, 30px); }
   .story-previous, .story-next { top: calc(50% - 22px); }
   .story-previous { left: 0; }
   .story-next { right: 0; }
   .story-previous .icon { transform: rotate(180deg); }
   .story-playback { right: 0; top: 0; }
+}
+
+/* Keep the carousel in place while reading a full story. */
+html:has(#story-reader[open]) { overflow: hidden; }
+html:has(#story-reader[open].with-gutter) { scrollbar-gutter: stable; }
+#story-reader:not([open]) { display: none; }
+#story-reader {
+  --reading-inset: clamp(22px, 6vw, 52px);
+  width: min(92vw, 680px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  text-align: left;
+  box-shadow: 0 22px 80px #14284030;
+}
+#story-reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#story-reader::backdrop { background: #14284099; }
+.story-heading, .story-controls { display: flex; align-items: center; justify-content: space-between; }
+.story-heading { padding: 14px 14px 0 var(--reading-inset); }
+.story-heading .eyebrow { margin: 0; }
+#story-reader button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  color: var(--blue);
+  font: 650 14px/1.4 var(--sans);
+}
+#story-reader button:hover { color: var(--plum); }
+#story-reader .story-close { border-radius: 50%; background: var(--paper); }
+.story-body {
+  padding: 16px var(--reading-inset) 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.story-body:focus-visible { outline-offset: -4px; }
+.story-body blockquote {
+  font-size: clamp(22px, 4vw, 29px);
+  letter-spacing: -.02em;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.story-body blockquote::before {
+  content: "“";
+  display: block;
+  height: 36px;
+  color: var(--plum);
+  font-size: 72px;
+  line-height: 1;
+}
+.story-body figcaption { margin-top: 22px; font-size: 15px; }
+.story-controls { margin-inline: var(--reading-inset); padding-block: 12px; border-top: 1px solid var(--rule); }
+.reader-previous .icon { transform: rotate(180deg); }
+@media (max-height: 600px) {
+  .story-heading { padding-top: 6px; }
+  .story-body { padding-block: 8px 16px; }
+  .story-body blockquote { font-size: 20px; }
+  .story-body blockquote::before { display: inline; font-size: inherit; }
+  .story-body blockquote::after { content: "”"; color: var(--plum); }
+  .story-controls { padding-block: 4px; }
 }

@@ -3,11 +3,18 @@ for (const section of document.querySelectorAll('[data-stories]')) {
   const playback = section.querySelector('.story-playback');
   const previous = section.querySelector('.story-previous');
   const next = section.querySelector('.story-next');
+  const reader = section.querySelector('#story-reader');
+  if (!reader?.showModal) continue;
+  const body = reader.querySelector('.story-body');
+  const position = reader.querySelector('#story-position');
   const narrow = matchMedia('(max-width: 800px)');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const first = Array.from(track.children).find(card => card.dataset.story === section.dataset.stories);
   if (first) while (track.firstElementChild !== first) track.append(track.firstElementChild);
+  const stories = Array.from(track.children);
 
+  let current = 0;
+  let opener;
   let paused = motion.matches;
   let hovering = false;
   let focused = false;
@@ -18,26 +25,23 @@ for (const section of document.querySelectorAll('[data-stories]')) {
 
   function schedule() {
     clearTimeout(timer);
-    const expanded = !!track.querySelector('.expanded');
-    const rotate = visible && !document.hidden && !paused && !expanded && !hovering && !focused && !moving;
-    playback.hidden = expanded;
+    const rotate = visible && !document.hidden && !paused && !reader.open && !hovering && !focused && !moving;
     playback.classList.toggle('paused', paused);
     playback.ariaLabel = paused ? 'Start automatic rotation' : 'Pause automatic rotation';
-    previous.hidden = next.hidden = !narrow.matches || expanded;
+    previous.hidden = next.hidden = !narrow.matches;
     track.setAttribute('aria-live', rotate ? 'off' : 'polite');
     if (rotate) timer = setTimeout(() => shift(1), 8000);
   }
 
   function updateCards() {
-    const active = track.querySelector('.expanded') || track.firstElementChild;
     Array.from(track.children).forEach((card, i) => {
-      card.inert = narrow.matches ? card !== active : i >= 3;
+      card.inert = i >= (narrow.matches ? 1 : 3);
     });
     schedule();
   }
 
   function shift(direction, keepFocus = false) {
-    if (moving || track.querySelector('.expanded')) return;
+    if (moving || reader.open) return;
     moving = true;
     clearTimeout(timer);
     const forward = direction > 0;
@@ -47,7 +51,6 @@ for (const section of document.querySelectorAll('[data-stories]')) {
     if (!narrow.matches && track.children.length === 3 && !motion.matches) {
       edge = outgoing.cloneNode(true);
       edge.inert = true;
-      edge.querySelector('blockquote').removeAttribute('id');
       track.append(edge);
     }
     if (!forward) track.prepend(outgoing);
@@ -67,40 +70,50 @@ for (const section of document.querySelectorAll('[data-stories]')) {
     animation.onfinish = animation.oncancel = finish;
   }
 
-  function setExpanded(card, expanded) {
-    const toggle = card.querySelector('.story-toggle');
-    const name = card.querySelector('strong').textContent;
-    card.classList.toggle('expanded', expanded);
-    toggle.setAttribute('aria-expanded', String(expanded));
-    toggle.querySelector('span').textContent = expanded ? 'Show less' : 'Read full story';
-    toggle.ariaLabel = expanded ? 'Show less of the story from ' + name : 'Read full story from ' + name;
+  function showStory(index) {
+    current = (index + stories.length) % stories.length;
+    const card = stories[current];
+    position.textContent = 'Client story ' + (current + 1) + ' of ' + stories.length;
+    body.querySelector('blockquote').textContent = card.querySelector('.story-full').textContent;
+    body.querySelector('figcaption').replaceWith(card.querySelector('figcaption').cloneNode(true));
+    if (!reader.open) reader.showModal();
+    body.scrollTop = 0;
   }
 
-  for (const card of track.children) {
+  stories.forEach((card, index) => {
     const toggle = card.querySelector('.story-toggle');
     toggle.hidden = false;
-    setExpanded(card, false);
     toggle.addEventListener('click', () => {
-      const open = track.querySelector('.expanded');
-      if (open) setExpanded(open, false);
-      if (open !== card) setExpanded(card, true);
-      else if (narrow.matches) {
-        // Keep the same story in view after a desktop reader rotates to portrait.
-        while (track.firstElementChild !== card) track.append(track.firstElementChild);
-      }
-      updateCards();
-      if (card.getBoundingClientRect().top < 64) card.scrollIntoView({ block: 'start' });
+      opener = card;
+      reader.classList.toggle('with-gutter', window.innerWidth > document.documentElement.clientWidth);
+      showStory(index);
+      schedule();
     });
-  }
+  });
+  reader.querySelector('.story-close').addEventListener('click', () => reader.close());
+  reader.querySelector('.reader-previous').addEventListener('click', () => showStory(current - 1));
+  reader.querySelector('.reader-next').addEventListener('click', () => showStory(current + 1));
+  reader.addEventListener('click', event => {
+    if (event.target === reader) reader.close();
+  });
+  reader.addEventListener('close', () => {
+    // Keep the original button reachable if the viewport narrowed while reading.
+    if (narrow.matches) while (track.firstElementChild !== opener) track.append(track.firstElementChild);
+    updateCards();
+    opener.querySelector('.story-toggle').focus({ preventScroll: true });
+  });
 
   previous.addEventListener('click', () => shift(-1));
   next.addEventListener('click', () => shift(1));
   section.addEventListener('keydown', event => {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (track.querySelector('.expanded')) return;
     event.preventDefault();
     const right = event.key === 'ArrowRight';
+    if (reader.open) {
+      showStory(current + (right ? 1 : -1));
+      return;
+    }
     if (!narrow.matches && event.target.closest('figure')) {
       const card = event.target.closest('figure');
       const adjacent = right ? card.nextElementSibling || track.firstElementChild : card.previousElementSibling || track.lastElementChild;
@@ -143,5 +156,6 @@ for (const section of document.querySelectorAll('[data-stories]')) {
     observer.observe(track);
   }
   section.classList.add('cycling');
+  playback.hidden = false;
   updateCards();
 }
