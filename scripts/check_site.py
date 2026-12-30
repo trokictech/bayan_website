@@ -39,7 +39,7 @@ class Page(HTMLParser):
             if attrs["id"] in self.ids:
                 self.errors.append(f"duplicate id #{attrs['id']}")
             self.ids.add(attrs["id"])
-        for key in ("href", "src", "action", "poster"):
+        for key in ("href", "src", "action", "poster", "cite"):
             if key in attrs:
                 self.links.add(attrs[key])
         for key in ("aria-controls", "aria-labelledby", "aria-describedby", "for"):
@@ -71,7 +71,10 @@ def check(output):
         if not version or version[1] != shared.setdefault("release", version[1]):
             page.errors.append("missing or inconsistent build version")
         else:
-            for asset in ("styles.css", "site.js"):
+            assets = ["styles.css", "site.js"]
+            if "testimonials" in page.ids:
+                assets.extend(["stories.css", "stories.js"])
+            for asset in assets:
                 if f"/{asset}?v={version[1]}" not in page.links:
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
@@ -79,8 +82,8 @@ def check(output):
         if any(link.startswith("/product/free-30-minute-discovery-session/") for link in page.links):
             page.errors.append("link to legacy free call page")
         if url.startswith("/resources/") and url != "/resources/index.html":
-            if html.count('class="reading-suggestion"') != 2:
-                page.errors.append("expected a related article and a reflection")
+            if html.count('class="reading-suggestion"') != 1:
+                page.errors.append("expected one related article")
         discovery = url in {"/discovery/index.html", "/product/free-30-minute-discovery-session/index.html"}
         for tag, marker in (("header", "masthead"), ("footer", "wrap")):
             matches = re.findall(rf"<{tag}\b[^>]*\b{marker}\b.*?</{tag}>", html, re.S)

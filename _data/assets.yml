@@ -1,7 +1,6 @@
 # Shared styles and the menu script load for every page.
 home:
-  styles: [home, stories, reflection]
-  scripts: [stories, reflection]
+  styles: [home]
 editorial:
   styles: [pages]
 booking:

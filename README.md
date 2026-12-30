@@ -11,15 +11,15 @@ GitHub Pages builds the `main` branch with Jekyll at [bayan.trokic.tech](https:/
 | Typography, colors, navigation, responsive layout and common controls | `styles.css` |
 | Styles and scripts for each page type | `_data/assets.yml` |
 | Photo files, dimensions and alternative text | `_data/photos.yml` |
-| Testimonials, story reader and full client stories | `_data/testimonials.yml` |
-| Coaching principles, worked example and reflection prompts | `_data/method.yml` and `_data/reflections.yml` |
+| Testimonial excerpts and full stories | `_data/testimonials.yml` and `_includes/testimonials.html` |
+| Coaching principles and worked example | `_data/method.yml` |
 | Coaching packages, totals in USD and external booking destinations | `_data/offers.yml` |
 | Rescheduling, late arrival and refund time limits | `_data/policy.yml` |
 | Email, live domain, guide signup and search visibility | `_config.yml` |
 
 For an editorial page, update the `hero` fields and body in its own file. Both campaign pages use `_data/campaign.yml` and the sections in `_includes/campaign/`. A product page selects an offer with its `offer` key. The homepage, session comparison, and booking layouts use the same prices.
 
-For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article and `reflection` to a key from `_data/reflections.yml`. Use a plain `<h2>` for each section after the introduction. The contents links and the Resources and Faith & Mindset lists update automatically. Keep existing section order stable where other pages link to numbered sections.
+For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and the Resources and Faith & Mindset lists update automatically. Keep existing section order stable where other pages link to numbered sections.
 
 Send visitors to `/discovery/` for free calls. The previous product URL still uses the same discovery offer for bookmarked links. Both pages take visitors directly to the live scheduler from the header and the booking card.
 

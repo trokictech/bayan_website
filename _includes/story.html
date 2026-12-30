@@ -1,4 +1,0 @@
-<figure {% if include.dialog %}id="story-{{ include.story.id }}" hidden{% else %}class="voice" id="{{ include.story.id }}"{% endif %}>
-  <blockquote{% if include.dialog %} cite="/testimonials/#{{ include.story.id }}"{% endif %}>{{ include.story.quote | escape }}</blockquote>
-  <figcaption>{{ include.story.name | escape }} <span>{{ include.story.location | escape }}</span></figcaption>
-</figure>

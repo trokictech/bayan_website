@@ -20,6 +20,10 @@
   {% for name in assets.styles %}
   <link rel="stylesheet" href="/{{ name }}.css?v={{ release }}">
   {% endfor %}
+  {% if content contains 'data-stories' %}
+  <link rel="stylesheet" href="/stories.css?v={{ release }}">
+  <script src="/stories.js?v={{ release }}" defer></script>
+  {% endif %}
   <script src="/site.js?v={{ release }}" data-release="{{ release }}" defer></script>
   {% for name in assets.scripts %}
   <script src="/{{ name }}.js?v={{ release }}" defer></script>

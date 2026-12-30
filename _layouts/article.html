@@ -37,17 +37,10 @@ layout: default
 
       {% assign related_url = '/resources/' | append: page.related_article | append: '/' %}
       {% assign related = site.pages | where: 'url', related_url | first %}
-      {% assign reflection = site.data.reflections[page.reflection] %}
-      <nav class="reading-next" aria-label="Related reading and reflection">
+      <nav class="reading-next" aria-label="Related reading">
         {% if related %}
           <a class="reading-suggestion" href="{{ related.url }}">
             <span><span class="eyebrow">Related article · {{ related.minutes }} min</span>{{ related.short_title | escape }}</span>
-            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-          </a>
-        {% endif %}
-        {% if reflection %}
-          <a class="reading-suggestion" href="/#reflection-{{ page.reflection }}">
-            <span><span class="eyebrow">One-minute reflection</span>{{ reflection.title | escape }}</span>
             <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
           </a>
         {% endif %}

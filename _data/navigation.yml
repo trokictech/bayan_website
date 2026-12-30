@@ -6,7 +6,6 @@ links:
   questions:    { label: FAQs, url: /#questions }
   guide:        { label: Free guide, url: /free-guide/ }
   approach:     { label: My approach, url: /approach/ }
-  testimonials: { label: Testimonials, url: /testimonials/ }
   contact:      { label: Contact Jenny, url: /contact/ }
   coaching:     { label: Coaching for women, url: /coaching-for-women/ }
   discovery:    { label: Free discovery call, offer: discovery }
@@ -17,7 +16,7 @@ links:
   terms:        { label: Booking terms, url: /terms/ }
 footer:
   - heading: Simply Bayan
-    links: [about, approach, testimonials, contact]
+    links: [about, approach, contact]
   - heading: Coaching
     links: [coaching, sessions, discovery, remaining]
   - heading: Explore
