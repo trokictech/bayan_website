@@ -28,10 +28,10 @@
   --deep-plum: #543769;
   --teal: #176c78;
   --rule: #ccd6df;
-  --berry-light: #f3e0f3;
+  --blue-light: #c8e5ff;
   --berry-tint: #f7edf2;
   --blue-tint: #eaf1f7;
-  --brand-gradient: linear-gradient(65deg, var(--plum), var(--indigo) 50%, var(--ink));
+  --brand-gradient: linear-gradient(65deg, var(--ink), var(--teal));
   --section-gradient: linear-gradient(110deg, var(--berry-tint), var(--blue-tint));
   --content-width: 1216px;
   --section-space: clamp(48px, 6vw, 88px);
@@ -295,11 +295,11 @@ details p { padding: 0 5% 24px 0; font-size: calc(15px * var(--type-scale)); }
 .closing { text-align: center; background: var(--ink) var(--brand-gradient); color: white; padding-inline: 6%; }
 .closing .bayan-mark { width: 58px; margin: 0 auto 24px; filter: brightness(0) invert(1); }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
-.closing em { color: var(--berry-light); }
+.closing em { color: var(--blue-light); }
 .closing p { max-width: 36em; margin: 16px auto 28px; }
 .closing .button { background: var(--paper); color: var(--ink); }
-.closing .button:hover { background: var(--berry-tint); color: var(--plum); }
-.closing :focus-visible { outline-color: var(--berry-tint); }
+.closing .button:hover { background: var(--blue-light); color: var(--ink); }
+.closing :focus-visible { outline-color: var(--blue-tint); }
 footer {
   display: flex;
   align-items: center;
