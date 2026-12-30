@@ -100,13 +100,13 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
 }
 .diagonal { transform: rotate(-45deg); }
 .down { transform: rotate(90deg); }
-.sun { width: 39px; height: 30px; stroke-width: 1.45; }
 .bayan-mark {
   display: block;
   width: 74px;
   aspect-ratio: 124 / 97;
   background: url("assets/simply-bayan-mark.svg?v=3") no-repeat center / contain;
 }
+.eyebrow .bayan-mark { width: 3.25em; flex-shrink: 0; }
 .eyebrow {
   display: flex;
   align-items: center;

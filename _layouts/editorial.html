@@ -5,7 +5,7 @@ layout: default
 {% if hero == 'campaign' %}{% assign hero = site.data.campaign %}{% endif %}
 <section class="wrap section split spread" aria-labelledby="intro-title">
   <div class="story-copy">
-    <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg>{{ hero.eyebrow | escape }}</p>
+    <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>{{ hero.eyebrow | escape }}</p>
     <h1 id="intro-title">{{ hero.heading }}</h1>
     <p class="lead">{{ hero.lead | escape }}</p>
     {% for paragraph in hero.paragraphs %}

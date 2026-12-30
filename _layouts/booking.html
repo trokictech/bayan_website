@@ -18,19 +18,19 @@ layout: default
     <div class="booking-copy">
       {% case kind %}
       {% when 'paid' %}
-        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> {% if offer.count == 1 %}Individual coaching{% else %}{{ offer.count }} coaching sessions{% endif %}</p>
+        <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>{% if offer.count == 1 %}Individual coaching{% else %}{{ offer.count }} coaching sessions{% endif %}</p>
         <h1 id="booking-title">{{ offer.name[0] | escape }}<br><em>{{ offer.name[1] | escape }}</em></h1>
         <p class="lead">{{ offer.lead | escape }}</p>
         {% for paragraph in offer.paragraphs %}
           <p>{{ paragraph | escape }}</p>
         {% endfor %}
       {% when 'remaining' %}
-        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> Returning clients</p>
+        <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>Returning clients</p>
         <h1 id="booking-title">Book your<br><em>next session.</em></h1>
         <p class="lead">Use a session you’ve already paid for in {{ site.data.offers.clarity.name | join: ' ' | escape }} or {{ site.data.offers.rooted.name | join: ' ' | escape }}.</p>
         <p>Package sessions do not expire. If you’re new here, <a href="/sessions/#sessions">compare coaching options</a> or start with a <a href="{{ site.data.offers.discovery.url }}">free discovery call</a>.</p>
       {% when 'call' %}
-        <p class="eyebrow"><svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg> A gentle first step</p>
+        <p class="eyebrow"><span class="bayan-mark" aria-hidden="true"></span>A gentle first step</p>
         <h1 id="booking-title">Free <em>discovery call</em></h1>
         <p class="lead">{{ offer.lead | escape }}</p>
         <p>{{ offer.intro | escape }}</p>
