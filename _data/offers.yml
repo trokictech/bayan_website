@@ -34,12 +34,8 @@ rooted:
 
 # Existing clients and introductory calls have no new charge.
 remaining:
-  url: /booking/#returning
   checkout: /product/book-a-remaining-coaching-session
 
 discovery:
-  url: /booking/#discovery
   checkout: /discovery#discovery-book
   request: /discovery#discovery-request
-  lead: What’s one thing you wish felt a little easier right now?
-  intro: We can start there. I’ll listen to what’s on your heart, answer your questions, and share how we might work together. You can decide in your own time.

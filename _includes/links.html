@@ -1,8 +1,10 @@
 {% for key in include.keys %}
   {% assign link = site.data.navigation.links[key] %}
   {% assign target = link.url %}
+  {% if link.offer %}{% assign target = site.data.offers[link.offer].checkout | prepend: site.live_url %}{% endif %}
+  {% assign path = target | split: '#' | first %}
   {% assign current = '' %}
-  {% if page.url == target %}
+  {% if page.url == path %}
     {% assign current = 'page' %}
   {% elsif key == 'resources' %}
     {% if page.layout == 'article' or page.url == '/free-guide/' %}{% assign current = 'location' %}{% endif %}

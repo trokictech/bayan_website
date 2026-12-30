@@ -11,17 +11,23 @@
 <head>
   <meta charset="utf-8">
   {% if page.layout == 'redirect' or page.fragments %}
-    {% assign destination = page.destination | default: site.data.offers[page.offer].url %}
+    {% capture destination %}{% include redirect-url.html %}{% endcapture %}
     <script>
-      const fragments = {{ page.fragments | jsonify }};
-      const destination = fragments?.[location.hash] || {{ destination | default: '' | jsonify }};
+      const fragments = {
+        {% for fragment in page.fragments %}
+          {% assign key = fragment[1] %}
+          {% capture url %}{% include redirect-url.html target=key %}{% endcapture %}
+          {{ fragment[0] | jsonify }}: {{ url | jsonify }}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      };
+      const destination = fragments[location.hash] || {{ destination | jsonify }};
       if (destination) {
         const target = new URL(destination, location.origin);
         target.search = location.search;
         location.replace(target);
       }
     </script>
-    {% if destination %}<noscript><meta http-equiv="refresh" content="0; url={{ destination }}"></noscript>{% endif %}
+    {% if destination != '' %}<noscript><meta http-equiv="refresh" content="0; url={{ destination }}"></noscript>{% endif %}
   {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="{{ site.robots }}">

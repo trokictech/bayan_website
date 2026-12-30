@@ -1,5 +1,6 @@
 """Check a built Simply Bayan site offline with python scripts/check_site.py _site."""
 
+import json
 import os
 import re
 import sys
@@ -8,19 +9,23 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 
+FREE_CALL = "https://simplybayan.com/discovery#discovery-book"
+REQUEST_TIME = "https://simplybayan.com/discovery#discovery-request"
+PREPAID_BOOKING = "https://simplybayan.com/product/book-a-remaining-coaching-session"
+PRICING = "/coaching-for-women/#pricing"
 REDIRECTS = {
     "/approach/": "/coaching-for-women/#in-session",
     "/faith-mindset/": "/coaching-for-women/#faith",
     "/clarity-call/": "/about/#my-story",
-    "/sessions/": "/coaching-for-women/#pricing",
+    "/sessions/": PRICING,
     "/product/heart-and-mind-session1/": "/coaching-for-women/#heart",
     "/product/the-clarity-journey1/": "/coaching-for-women/#clarity",
     "/product/rooted-in-yourself1/": "/coaching-for-women/#rooted",
-    "/discovery/": "/booking/#discovery",
-    "/product/free-30-minute-discovery-session/": "/booking/#discovery",
-    "/product/book-a-remaining-coaching-session/": "/booking/#returning",
+    "/booking/": FREE_CALL,
+    "/discovery/": FREE_CALL,
+    "/product/free-30-minute-discovery-session/": FREE_CALL,
+    "/product/book-a-remaining-coaching-session/": PREPAID_BOOKING,
 }
-PREPAID_BOOKING = "https://simplybayan.com/product/book-a-remaining-coaching-session"
 
 
 def files(root):
@@ -93,7 +98,7 @@ def check(output):
                 if f"/{asset}?v={version[1]}" not in page.links:
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
-            page.errors.append("expected one menu and one Book with Jenny button in the header")
+            page.errors.append("expected one menu and one free call button in the header")
         if any(urlsplit(link).path in REDIRECTS and not urlsplit(link).netloc for link in page.links):
             page.errors.append("link to a retired page")
         redirect = REDIRECTS.get(url.removesuffix("index.html"))
@@ -104,7 +109,7 @@ def check(output):
         if url == "/index.html":
             if page.ids & {"sessions", "pricing"}:
                 page.errors.append("unexpected homepage pricing section")
-            if "/coaching-for-women/#pricing" not in page.links:
+            if PRICING not in page.links:
                 page.errors.append("missing homepage link to coaching prices")
         if url == "/coaching-for-women/index.html":
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
@@ -118,16 +123,17 @@ def check(output):
                         page.errors.append(f"missing {key} package details or checkout")
         if url in {"/index.html", "/free-guide/index.html"} and html.count('href="https://simplybayan.com/free-guide#guide-first-name-guide-page"') != 1:
             page.errors.append("expected one guide signup")
-        if url == "/booking/index.html":
-            if "purchase" not in page.ids or "/coaching-for-women/#pricing" not in page.links:
-                page.errors.append("missing purchase path")
-            for option, endpoint in (("discovery", "/discovery#discovery-book"),
-                                     ("returning", "/product/book-a-remaining-coaching-session")):
-                section = re.search(rf'<section id="{option}".*?</section>', html, re.S)
-                if not section or f'href="https://simplybayan.com{endpoint}"' not in section[0]:
-                    page.errors.append(f"missing {option} calendar")
-            if "https://simplybayan.com/discovery#discovery-request" not in page.links:
-                page.errors.append("missing discovery time request")
+        if url in {"/index.html", "/google-ads/index.html"} and REQUEST_TIME not in page.links:
+            page.errors.append("missing discovery time request")
+        if url in {"/booking/index.html", "/sessions/index.html"}:
+            mapping = re.search(r'const fragments = (\{.*?\});', html, re.S)
+            fragments = json.loads(mapping[1]) if mapping else {}
+            expected = {"#returning": PREPAID_BOOKING}
+            if url == "/booking/index.html":
+                expected.update({"#purchase": PRICING, "#request-time": REQUEST_TIME,
+                                 "#booking-info": "/coaching-for-women/#questions"})
+            if not expected.items() <= fragments.items():
+                page.errors.append("incorrect booking bookmark destinations")
         if url.startswith("/resources/") and url != "/resources/index.html":
             if html.count('class="reading-suggestion"') != 1:
                 page.errors.append("expected one related article")
@@ -137,13 +143,15 @@ def check(output):
                 page.errors.append(f"expected one shared {tag}")
                 continue
             markup = re.sub(r'\s+aria-current="[^"]+"', "", matches[0])
-            if 'href="/booking/"' not in markup:
-                page.errors.append(f"missing shared booking link in {tag}")
+            if markup.count(f'href="{FREE_CALL}"') != 1 or "Book a free call" not in markup:
+                page.errors.append(f"expected one direct free call link in {tag}")
+            if f'href="{PRICING}"' not in markup:
+                page.errors.append(f"missing direct pricing link in {tag}")
             if tag == "header":
                 if markup.count(f'href="{PREPAID_BOOKING}"') != 1:
                     page.errors.append("expected one returning client shortcut in the header")
                 nav = re.search(r'<nav id="navigation".*?</nav>', markup, re.S)
-                if not nav or re.findall(r'href="([^"]+)"', nav[0]) != ["/about/", "/coaching-for-women/", "/resources/"]:
+                if not nav or re.findall(r'href="([^"]+)"', nav[0]) != ["/about/", PRICING, "/resources/"]:
                     page.errors.append("unexpected primary navigation")
             markup = " ".join(markup.split())
             if markup != shared.setdefault(tag, markup):

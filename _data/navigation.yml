@@ -1,12 +1,11 @@
-primary: [about, coaching, resources]
-footer: [about, coaching, resources, contact, booking]
+primary: [about, pricing, resources]
+footer: [about, pricing, resources, contact, discovery]
 legal: [privacy, terms]
 links:
   about:        { label: Meet Jenny, url: /about/ }
-  coaching:     { label: Coaching & pricing, url: /coaching-for-women/ }
-  pricing:      { label: Sessions & pricing, url: /coaching-for-women/#pricing }
+  pricing:      { label: Coaching & pricing, url: /coaching-for-women/#pricing }
   resources:    { label: Resources, url: /resources/ }
   contact:      { label: Contact, url: /contact/ }
-  booking:      { label: Book with Jenny, url: /booking/ }
+  discovery:    { label: Book a free call, offer: discovery }
   privacy:      { label: Privacy, url: /privacy/ }
   terms:        { label: Booking terms, url: /terms/ }

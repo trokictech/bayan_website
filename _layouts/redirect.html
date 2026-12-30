@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{% assign destination = page.destination | default: site.data.offers[page.offer].url %}
+{% capture destination %}{% include redirect-url.html %}{% endcapture %}
 <section class="wrap section">
   <h1>{{ page.title | split: ' | ' | first | escape }}</h1>
   <p class="lead"><a href="{{ destination }}">Continue to Simply Bayan</a></p>

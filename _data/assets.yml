@@ -3,8 +3,6 @@ home:
   styles: [home]
 editorial:
   styles: [pages]
-booking:
-  styles: [booking]
 resources:
   styles: [resources]
 article:
