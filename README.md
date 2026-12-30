@@ -19,7 +19,7 @@ GitHub Pages builds the `main` branch with Jekyll at [bayan.trokic.tech](https:/
 
 For an editorial page, update the `hero` fields and body in its own file. Both campaign pages use `_data/campaign.yml` and the sections in `_includes/campaign/`. A product page selects an offer with its `offer` key. The homepage, session comparison, and booking layouts use the same prices.
 
-For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and the Resources and Faith & Mindset lists update automatically. Keep existing section order stable where other pages link to numbered sections.
+For a new article, copy an existing article under `resources/`, update its metadata and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Faith & Mindset links directly to `/resources/#articles`. Keep existing section order stable where other pages link to numbered sections.
 
 Send visitors to `/discovery/` for free calls. The previous product URL still uses the same discovery offer for bookmarked links. Both pages take visitors directly to the live scheduler from the header and the booking card.
 

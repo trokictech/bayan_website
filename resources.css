@@ -24,6 +24,8 @@
 .inner .reading-guide h2 { font-size: clamp(25px, 2.35vw, 34px); line-height: 1.12; }
 .reading-guide h2 + p { font-size: 15px; margin: 12px 0 4px; }
 .reading-tools { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+.reading-tools header { flex: 1 1 25rem; }
+.reading-tools .reading-note { margin-top: 12px; text-wrap: pretty; }
 .reading-filters:not([hidden]) { display: flex; gap: clamp(12px, 3vw, 38px); }
 .reading-filters button {
   background: none;
@@ -128,7 +130,7 @@
   .reading-tools { gap: 12px; }
   .reading-row { grid-template-columns: 1fr auto; gap: 12px; }
   .reading-row p { grid-column: 1 / -1; }
-  .reading-arrow { width: 40px; height: 40px; }
+  .reading-arrow { grid-area: 1 / 2; width: 40px; height: 40px; }
   .reading-filters button { font-size: 14px; }
   .reading-head { padding-block: 16px 30px; text-align: left; }
   .reading-head .reading-meta { justify-content: start; }

@@ -36,10 +36,6 @@
 .reflection h2 { max-width: 21em; margin: auto; }
 .reflection p:not(.eyebrow) { max-width: 38em; margin: 20px auto 0; }
 .reflection .text-link { margin-top: 18px; }
-.story-index a { display: flex; gap: 18px; justify-content: space-between; align-items: center; padding: 20px 0; text-decoration: none; border-top: 1px solid var(--rule); font-weight: 650; }
-.story-index a:last-child { border-bottom: 1px solid var(--rule); }
-.story-index span { flex-shrink: 0; font-weight: 550; font-size: 13px; color: var(--blue); }
-.story-index a:hover { text-decoration: underline; }
 .bayan-name { display: block; font: 400 58px/1.4 Georgia, serif; color: var(--plum); margin-bottom: 24px; }
 .guide-art { width: min(82%, 356px); justify-self: center; }
 .guide-art img { width: 100%; height: auto; display: block; box-shadow: var(--cover-shadow); }
@@ -48,9 +44,6 @@
 .peek blockquote { font-size: clamp(28px, 2.5vw, 38px); line-height: 1.24; }
 .peek p { margin-top: 20px; }
 
-@media (max-width: 1000px) {
-  .story-index a { font-size: 15px; }
-}
 @media (max-width: 800px) {
   .spread.flip .story-copy { grid-column: auto; grid-row: 1; }
   .inner .story-copy h1 { font-size: clamp(44px, 10.5vw, 65px); }
@@ -64,5 +57,4 @@
 }
 @media (max-width: 480px) {
   .story-copy .actions { gap: 12px 20px; }
-  .story-index a { gap: 10px; }
 }
