@@ -133,7 +133,7 @@ main > .wrap + .wrap { border-top: 1px solid var(--rule); }
   gap: 21px;
   border-radius: 40px;
 }
-.button:hover { background: var(--plum); color: white; }
+.button:hover { background: var(--indigo); color: white; }
 .text-link { position: relative; gap: 8px; color: var(--blue); }
 .text-link:hover { color: var(--plum); }
 .text-link::after {
@@ -291,7 +291,8 @@ details p { padding: 0 5% 24px 0; font-size: 16px; }
 .closing h2 { color: white; max-width: 19em; margin: auto; }
 .closing em { color: var(--berry-light); }
 .closing p { max-width: 36em; margin: 16px auto 28px; }
-:where(.closing) .button { background: var(--paper); color: var(--ink); }
+.closing .button { background: var(--paper); color: var(--ink); }
+.closing .button:hover { background: var(--berry-tint); color: var(--plum); }
 .closing :focus-visible { outline-color: var(--berry-tint); }
 .closing .actions { justify-content: center; }
 .closing .text-link { color: white; }
