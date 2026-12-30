@@ -54,12 +54,10 @@
 
 /* Compare offers without leaving the coaching page. */
 .page-jumps .text-link { gap: 5px; }
-.price-intro { display: flex; align-items: end; justify-content: space-between; gap: 16px 36px; flex-wrap: wrap; }
-.price-intro .story-copy p { max-width: 40em; }
 .offers {
   margin: var(--section-gap) 0 22px;
-  padding-block: 34px;
-  border-block: 1px solid var(--rule);
+  padding-top: 34px;
+  border-top: 1px solid var(--rule);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -88,6 +86,21 @@
 .offers details { width: 100%; border-bottom: 0; }
 .offers summary { padding-block: 12px; font-size: 15px; gap: 10px; }
 .offers details p { padding: 0 0 12px; }
+#pricing .note a { display: inline-block; }
+.returning-client {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--rule);
+}
+.returning-client p { margin-top: 10px; font-size: 16px; }
+@media (min-width: 901px) and (max-width: 1000px) {
+  .offers .button { padding-inline: 16px; gap: 10px; }
+}
 @media (max-width: 900px) {
   .offers { display: block; padding: 0; }
   .offers article { display: block; padding-block: 26px 14px; scroll-margin-top: 18px; }
