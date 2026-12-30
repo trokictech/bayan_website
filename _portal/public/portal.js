@@ -98,9 +98,12 @@ if (purchase?.showModal) {
     const body = new FormData(form);
     purchase.setAttribute('aria-busy', 'true');
     alert.hidden = true;
-    let failure = 'Couldn’t confirm the update. Refresh My sessions to check your balance before trying again.';
+    let failure = body.get('action') === 'checkout'
+      ? 'Couldn’t load the review. No payment was made. Please try again.'
+      : 'Couldn’t confirm the update. Refresh My sessions to check your balance before trying again.';
     try {
-      const response = await fetch(form.action, { method: 'POST', body, signal: AbortSignal.timeout?.(20000) });
+      /* The hidden field named "action" shadows form.action. */
+      const response = await fetch(form.getAttribute('action'), { method: 'POST', body, signal: AbortSignal.timeout?.(20000) });
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = page.querySelector('#add-sessions');
       if (!next) {
