@@ -148,7 +148,31 @@ def check_refunds(client, other, coach, db):
     print("Passed refund requests, ownership, quantity, withdrawal and expiry checks.")
 
 
-def check_public_checkout(url, coach):
+def check_discovery_changes(client, other, db, slot, replacement):
+    call = db.execute("SELECT id FROM discovery_calls WHERE slot_id=?", (slot,)).fetchone()[0]
+    invalid = (422,)
+    other.post("move_discovery", call=call, id=replacement, expected=(403, 422))
+    other.post("cancel_discovery", id=call, expected=(403, 422))
+    client.post("move_discovery", call=call, id=replacement)
+    assert db.execute("SELECT slot_id FROM discovery_calls WHERE id=?", (call,)).fetchone() == (int(replacement),)
+    assert db.execute("SELECT id FROM unbooked_slots WHERE id=?", (slot,)).fetchone()
+    client.balance(0, 0, 0)
+
+    # Move the test call inside the notice period, then restore it to cancel.
+    starts = db.execute("SELECT starts FROM slots WHERE id=?", (replacement,)).fetchone()[0]
+    db.execute("UPDATE slots SET starts=? WHERE id=?", (int(time.time()) + 11 * 3600, replacement))
+    db.commit()
+    client.post("move_discovery", call=call, id=slot, expected=invalid)
+    client.post("cancel_discovery", id=call, expected=invalid)
+    db.execute("UPDATE slots SET starts=? WHERE id=?", (starts, replacement))
+    db.commit()
+    client.post("cancel_discovery", id=call)
+    assert db.execute("SELECT id FROM unbooked_slots WHERE id=?", (replacement,)).fetchone()
+    assert "Free discovery call" not in client.visit()
+    client.balance(0, 0, 0)
+
+
+def check_public_checkout(url, coach, db, other):
     call = "/checkout.php?flow=call"
     buy = "/checkout.php?flow=buy"
 
@@ -158,18 +182,82 @@ def check_public_checkout(url, coach):
         browser.opener.addheaders = [("Origin", origin)]
         return browser.visit(path, urlencode(values).encode(), expected)
 
+    def key(html):
+        return re.search(r'name="key" value="([^"]+)"', html)[1]
+
+    def cancel_call():
+        calls = section(coach.visit(), "Upcoming discovery calls")
+        assert guest["email"] in calls
+        coach.post("cancel_discovery", id=re.search(r'name="id" value="(\d+)"', calls)[1])
+        assert f'name="id" value="{slot}"' in Browser(url).visit(call)
+
+    def linked_client(html):
+        assert 'data-checkout-screen="linked"' in html and "simulate_payment" not in html
+        client = Browser(url)
+        dashboard = submit(buy, browser=client, action="dashboard", key=key(html))
+        assert "Free discovery call" in dashboard and "Guest Tester" in dashboard
+        assert "No purchases yet" in section(dashboard, "Purchase history")
+        client.balance(0, 0, 0)
+        return client
+
     times = Browser(url).visit(call)
     assert 'class="calendar"' in times and 'name="password"' not in times
-    slot = re.search(r'type="radio" name="id" value="(\d+)"', times)[1]
-    guest = dict(id=slot, name="Guest Tester", email="guest@example.test")
+    assert 'name="last_name"' in times and 'name="age"' in times
+    slot, replacement = re.findall(r'type="radio" name="id" value="(\d+)"', times)[:2]
+    guest = dict(id=slot, name="Guest", last_name="Tester", age=34, email="guest@example.test")
     submit(call, expected=(403,), origin="https://other.example", **guest)
-    assert 'data-checkout-screen="booked"' in submit(call, **guest)
+    for field in ("last_name", "age"):
+        submit(call, expected=(422,), **{k: v for k, v in guest.items() if k != field})
+    for age in (17, 121):
+        submit(call, expected=(422,), **dict(guest, age=age))
+    submit(call, expected=(422,), **dict(guest, last_name="  "))
+    booked = submit(call, **guest)
+    assert 'data-checkout-screen="booked"' in booked and 'name="password"' not in booked
+    assert "Create my account" in booked and "Maybe later" in booked
     submit(call, expected=(422,), **guest)
     assert f'name="id" value="{slot}"' not in Browser(url).visit(call)
-    calls = section(coach.visit(), "Upcoming discovery calls")
-    assert guest["email"] in calls
-    coach.post("cancel_discovery", id=re.search(r'name="id" value="(\d+)"', calls)[1])
-    assert f'name="id" value="{slot}"' in Browser(url).visit(call)
+    assert not db.execute("SELECT 1 FROM users WHERE email=?", (guest["email"],)).fetchone()
+    cancel_call()
+
+    # A new reservation at the same time cannot be claimed with an old or expired key.
+    expired = key(submit(call, **guest))
+    submit(call, action="signup", key=key(booked), expected=(422,))
+    db.execute("UPDATE discovery_links SET expires=?", (int(time.time()) - 1,))
+    db.commit()
+    submit(call, action="signup", key=expired, expected=(422,))
+    cancel_call()
+
+    booked = submit(call, **guest)
+    submit(call, action="signup", key="invalid", expected=(422,))
+    signup = submit(call, action="signup", key=key(booked))
+    assert 'data-checkout-screen="signup"' in signup and guest["name"] in signup and guest["email"] in signup
+    assert 'name="password"' in signup
+    assert not re.search(r'<input\b(?![^>]*type="hidden")[^>]*name="(?:name|last_name|age|email)"', signup)
+    password = secrets.token_urlsafe(24)
+    register = dict(action="register", key=key(signup), password=password)
+    submit(call, **dict(register, password="short"), expected=(422,))
+    assert guest["email"] in section(coach.visit(), "Upcoming discovery calls")
+    assert f'name="id" value="{slot}"' not in Browser(url).visit(call)
+    linked = submit(call, **register, age=77, name="Wrong", last_name="Wrong", email="wrong@example.test", plan=6)
+    assert re.search(r"<code>[0-9a-f]+</code>", linked)
+    assert db.execute("SELECT age FROM users WHERE email=?", (guest["email"],)).fetchone() == (guest["age"],)
+    client = linked_client(linked)
+    submit(call, action="signup", key=key(booked), expected=(422,))
+    cancel_call()
+    assert "Free discovery call" not in client.visit()
+
+    # Booking with an existing email alone must not attach the new call.
+    booked = submit(call, **guest)
+    submit(call, action="register", key=key(booked), password=password, expected=(422,))
+    signin = submit(call, action="signin", key=key(booked))
+    assert 'name="password"' in signin and 'name="age"' not in signin and 'name="last_name"' not in signin
+    submit(call, action="login", key=key(signin), password="wrong-password", expected=(422,))
+    assert "Free discovery call" not in client.visit()
+    login = dict(action="login", key=key(signin), password=password)
+    returning = linked_client(submit(call, **login))
+    submit(call, **login, expected=(422,))
+    check_discovery_changes(returning, other, db, slot, replacement)
+    assert guest["email"] not in section(coach.visit(), "Upcoming discovery calls")
 
     user = dict(email="modal@example.test", password=secrets.token_urlsafe(24))
     choices = Browser(url).visit(buy)
@@ -178,29 +266,34 @@ def check_public_checkout(url, coach):
         assert f"${price} USD" in Browser(url).visit(f"{buy}&plan={count}")
     for action, count, price, total in [("register", 3, 255, 3), ("login", 1, 95, 4)]:
         path = f"{buy}&plan={count}&view={action}"
-        assert ('name="age"' in Browser(url).visit(path)) == (action == "register")
-        signup = dict(name="Modal Tester", age=32) if action == "register" else {}
+        form = Browser(url).visit(path)
+        for field in ("age", "last_name"):
+            assert (f'name="{field}"' in form) == (action == "register")
+        signup = dict(name="Modal", last_name="Tester", age=32) if action == "register" else {}
+        if action == "register":
+            submit(path, action=action, **user, **dict(signup, last_name=""), expected=(422,))
         review = submit(path, action=action, **user, **signup)
         assert 'data-checkout-screen="review"' in review and f"${price} USD" in review
-        payment = dict(action="simulate_payment", key=re.search(r'name="key" value="([^"]+)"', review)[1])
+        payment = dict(action="simulate_payment", key=key(review))
         submit(buy, expected=(403,), origin="https://other.example", **payment)
         paid = submit(buy, plan=6, amount=1, **payment)
         assert 'data-checkout-screen="paid"' in paid and f"${price} USD" in paid
         submit(buy, expected=(422,), **payment)
-        handoff = dict(action="dashboard", key=re.search(r'name="key" value="([^"]+)"', paid)[1])
+        handoff = dict(action="dashboard", key=key(paid))
         client = Browser(url)
         dashboard = submit(buy, browser=client, **handoff)
+        assert "Modal Tester" in dashboard
         assert f"${price} USD" in section(dashboard, "Purchase history")
         client.balance(total, 0, total)
         submit(buy, expected=(422,), **handoff)
-    print("Passed guest calls, account checkout without cookies, payment replay checks and dashboard handoff.")
+    print("Passed guest calls, optional signup and sign-in, cookie-free checkout, replay checks and dashboard handoff.")
 
 
 def check(url, code, db):
     first, second, coach = Browser(url), Browser(url), Browser(url)
     password = secrets.token_urlsafe(24)
-    client = dict(name="First Tester", email="first@example.test", password=password, age=33)
-    other = dict(name="Second Tester", email="second@example.test", password=password, age=46)
+    client = dict(name="First", last_name="Tester", email="first@example.test", password=password, age=33)
+    other = dict(name="Second", last_name="Tester", email="second@example.test", password=password, age=46)
     invalid = (422,)
     forbidden = (403, 422)
     for count, price in [(1, 95), (3, 255), (6, 480)]:
@@ -208,7 +301,9 @@ def check(url, code, db):
         register = first.visit(f"/?plan={count}")
         assert f"${price} USD" in login and 'name="age"' not in login
         assert f'name="plan" value="{count}"' in register and 'name="age"' in register
+        assert 'name="last_name"' in register and 'name="last_name"' not in login
     first.post("register", **client, plan=3, csrf="bad-token", expected=(403,))
+    first.post("register", **dict(client, last_name="  "), expected=invalid)
     first.post("register", **dict(client, age=""), expected=invalid)
     first.post("register", **dict(client, email="Jenny@simplybayan.com"), expected=invalid)
     registered = first.post("register", **client, plan=3, role="coach")
@@ -319,7 +414,7 @@ def check(url, code, db):
     first.post("cancel_checkout", id=5)
     first.balance(3, 0, 3)
     check_future_month(coach, first)
-    check_public_checkout(url, coach)
+    check_public_checkout(url, coach, db, second)
     coach.post("logout")
     coach.post("activate", code=code, password=password, expected=forbidden)
     empty = Browser(url)

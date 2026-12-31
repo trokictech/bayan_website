@@ -45,12 +45,22 @@ function redeemKey(PDO $db, string $action): array
     return $row;
 }
 
+function callForm(string $action, string $key): void
+{
+    ?>
+    <form method="post" action="/checkout.php?flow=call" class="stack">
+      <input type="hidden" name="action" value="<?= $action ?>">
+      <input type="hidden" name="key" value="<?= h($key) ?>">
+    <?php
+}
+
 $db = database();
 $call = ($_GET['flow'] ?? '') === 'call';
 $plan = (int)($_GET['plan'] ?? 0);
 $screen = $call ? 'call' : (isset(PLANS[$plan]) ? (($_GET['view'] ?? '') === 'login' ? 'login' : 'register') : 'choose');
 $error = $recovery = '';
-if ($post && !$call) {
+$action = field('action');
+if ($post && (!$call || in_array($action, ['register', 'login'], true))) {
     $db->exec("CREATE TABLE IF NOT EXISTS checkout_keys (
         digest TEXT PRIMARY KEY, client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         version INTEGER NOT NULL, action TEXT NOT NULL, count INTEGER NOT NULL, expires INTEGER NOT NULL
@@ -58,14 +68,29 @@ if ($post && !$call) {
 }
 
 try {
-    if ($call) {
+    if ($call && $post && $action !== '') {
+        $screen = 'inactive';
+        $key = field('key');
+        $guest = discoveryInvite($db, $key);
+        $starts = $guest['starts'];
+        $screen = match ($action) {
+            'signup', 'register' => 'signup',
+            'signin', 'login' => 'signin',
+            default => throw new DomainException('Please reopen your booking confirmation.'),
+        };
+        if ($action === 'register' || $action === 'login') {
+            [$user, $recovery] = linkDiscovery($db, $key, $action);
+            $key = checkoutKey($db, $user, 'dashboard', 0);
+            $screen = 'linked';
+        }
+    } elseif ($call) {
         seedPreviewTimes($db);
         if ($post) {
-            $starts = bookDiscovery($db, (int)field('id'), field('name'), field('email'));
+            $key = bin2hex(random_bytes(32));
+            $starts = bookDiscovery($db, (int)field('id'), field('name'), field('email'), field('last_name'), field('age'), $key);
             $screen = 'booked';
         }
     } elseif ($post) {
-        $action = field('action');
         if ($action === 'dashboard') {
             $user = redeemKey($db, 'dashboard');
             startSession($db);
@@ -135,7 +160,7 @@ if ($screen === 'call') {
             <strong></strong>
             <button type="button" class="text-link">Change time</button>
           </div>
-          <label>First name<input name="name" autocomplete="given-name" maxlength="40" required value="<?= h(field('name')) ?>"></label>
+          <?php profileFields(); ?>
           <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required value="<?= h(field('email')) ?>"></label>
           <p class="note">Use test details. This saves a preview booking only. Jenny’s calendar won’t change and no email will be sent.</p>
           <button class="button">Confirm free call</button>
@@ -146,6 +171,36 @@ if ($screen === 'call') {
     <h1>Call <em>scheduled.</em></h1>
     <p class="summary"><strong><?= date('l, F j, Y · g:i a T', $starts) ?></strong><br>Free discovery call · 30 minutes</p>
     <p class="note">Saved in the preview. No email or Zoom invitation will be sent.</p>
+    <div class="invite">
+      <strong>Would you like a client account?</strong>
+      <p class="note">Manage your call and future coaching sessions in one place. Your booking is confirmed either way.</p>
+      <?php callForm('signup', $key); ?>
+        <button class="button">Create my account</button>
+      </form>
+      <div class="alternatives">
+        <?php callForm('signin', $key); ?>
+          <button class="text-link">Sign in</button>
+        </form>
+        <a href="<?= HOME ?>/" class="text-link" data-done>Maybe later</a>
+      </div>
+    </div>
+  <?php elseif ($screen === 'signup' || $screen === 'signin'): ?>
+    <?php $register = $screen === 'signup'; ?>
+    <h1><?= $register ? 'Create your <em>account.</em>' : 'Sign <em>in.</em>' ?></h1>
+    <p class="note">Your free call is already confirmed.</p>
+    <p class="summary"><strong><?= fullName($guest) ?></strong><?= $register ? ' · Age ' . (int)$guest['age'] : '' ?><br><?= h($guest['email']) ?></p>
+    <?php callForm($register ? 'register' : 'login', $key); ?>
+      <?php accountFields($register ? 'register' : 'login', $guest); ?>
+      <p class="note"><?= $register ? 'This creates a test account on the preview. Jenny can see your profile and sessions.' : 'Sign in to add this call to My sessions.' ?></p>
+      <button class="button"><?= $register ? 'Create account' : 'Sign in' ?></button>
+    </form>
+    <div class="alternatives">
+      <?php callForm($register ? 'signin' : 'signup', $key); ?>
+        <button class="text-link"><?= $register ? 'Sign in instead' : 'Create my account' ?></button>
+      </form>
+      <a href="<?= HOME ?>/" class="text-link" data-done>Maybe later</a>
+    </div>
+  <?php elseif ($screen === 'inactive'): ?>
     <a href="<?= HOME ?>/" class="button" data-done>Done</a>
   <?php elseif ($screen === 'choose'): ?>
     <h1>Purchase <em>sessions.</em></h1>
@@ -167,7 +222,7 @@ if ($screen === 'call') {
       <form method="post" action="/checkout.php?flow=buy&amp;plan=<?= $plan ?>&amp;view=<?= $screen ?>" class="stack">
         <input type="hidden" name="action" value="<?= $screen ?>">
         <?php accountFields($screen); ?>
-        <p class="note"><?= $screen === 'register' ? 'Use test details. Jenny can see your profile and sessions.' : 'Sign in with your preview account.' ?></p>
+        <p class="note"><?= $screen === 'register' ? 'Use test details. This account is saved on the preview only. Jenny can see your profile and sessions.' : 'Sign in with your preview account.' ?></p>
         <button class="button"><?= $screen === 'register' ? 'Create account' : 'Sign in' ?> and review</button>
       </form>
     </div>
@@ -184,10 +239,19 @@ if ($screen === 'call') {
       <button class="button">Simulate payment</button>
     </form>
     <a href="<?= HOME ?>/" class="text-link" data-done>Cancel checkout</a>
-  <?php elseif ($screen === 'paid'): ?>
-    <h1>Sessions <em>added.</em></h1>
-    <p class="summary"><strong><?= packageName($plan) ?></strong><br>$<?= PLANS[$plan][1] ?> USD · Simulated payment</p>
-    <p>You have <strong><?= $available ?> <?= $available === 1 ? 'session' : 'sessions' ?> available</strong> to book. No money was charged.</p>
+  <?php elseif ($screen === 'paid' || $screen === 'linked'): ?>
+    <?php if ($screen === 'linked'): ?>
+      <h1><?= $recovery ? 'Account <em>created.</em>' : 'Call <em>linked.</em>' ?></h1>
+      <p class="summary"><strong><?= date('l, F j, Y · g:i a T', $starts) ?></strong><br>Free discovery call · 30 minutes</p>
+      <p class="note">Your call is now in My sessions. You can sign in anytime through Returning clients.</p>
+      <?php if ($recovery): ?>
+        <div class="notice">Save your account recovery code. It’s shown only once.<code><?= h($recovery) ?></code></div>
+      <?php endif ?>
+    <?php else: ?>
+      <h1>Sessions <em>added.</em></h1>
+      <p class="summary"><strong><?= packageName($plan) ?></strong><br>$<?= PLANS[$plan][1] ?> USD · Simulated payment</p>
+      <p>You have <strong><?= $available ?> <?= $available === 1 ? 'session' : 'sessions' ?> available</strong> to book. No money was charged.</p>
+    <?php endif ?>
     <form method="post" action="/checkout.php?flow=buy" target="_top">
       <input type="hidden" name="action" value="dashboard">
       <input type="hidden" name="key" value="<?= h($key) ?>">

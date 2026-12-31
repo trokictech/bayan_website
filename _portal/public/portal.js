@@ -1,7 +1,10 @@
 function setupTimes(activeDate) {
-  const form = document.querySelector('.times');
-  if (!form) return;
+  for (const form of document.querySelectorAll('.times')) {
+    setupCalendar(form, form.classList.contains('move-call') ? undefined : activeDate);
+  }
+}
 
+function setupCalendar(form, activeDate) {
   const views = form.querySelector('.time-views');
   const [list, calendar] = views.querySelectorAll('button');
   const panel = form.querySelector('.calendar');
@@ -126,10 +129,10 @@ if (purchase?.showModal) {
       if (body.get('action') === 'simulate_payment') {
         const trigger = document.querySelector('.session-heading a');
         trigger.textContent = page.querySelector('.session-heading a').textContent;
-        const activeDate = document.querySelector('.times')?.dataset.date;
-        const selected = document.querySelector('.times input:checked');
+        const activeDate = document.querySelector('.times:not(.move-call)')?.dataset.date;
+        const selected = document.querySelector('.times:not(.move-call) input:checked');
         if (selected) {
-          const match = page.querySelector('.times input[value="' + selected.value + '"]');
+          const match = page.querySelector('.times:not(.move-call) input[value="' + selected.value + '"]');
           if (match) match.checked = true;
         }
         for (const selector of ['.session-balance', '#purchases', '.sessions > section']) {

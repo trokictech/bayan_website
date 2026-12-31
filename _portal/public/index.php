@@ -76,6 +76,12 @@ function handlePost(PDO $db, ?array $user): never
     } else {
         $client = $user['id'];
         switch ($action) {
+            case 'move_discovery':
+                changeDiscovery($db, $client, (int)field('call'), $id);
+                redirectTo('/', 'Your free discovery call has been rescheduled.');
+            case 'cancel_discovery':
+                changeDiscovery($db, $client, $id, null);
+                redirectTo('/', 'Your free discovery call has been cancelled.');
             case 'request_refund':
                 requestRefund($db, $client, $id, (int)filter_var(field('quantity'), FILTER_VALIDATE_INT));
                 redirectTo('/#purchases', 'Refund requested in the preview. Your balance and bookings are unchanged.');

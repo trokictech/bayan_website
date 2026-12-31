@@ -51,7 +51,15 @@ function ledgerInit(PDO $db): void
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             slot_id INTEGER NOT NULL UNIQUE REFERENCES slots(id),
             name TEXT NOT NULL,
+            last_name TEXT NOT NULL DEFAULT '',
+            age INTEGER,
             email TEXT NOT NULL COLLATE NOCASE
+        );
+        CREATE TABLE IF NOT EXISTS discovery_links (
+            call_id INTEGER PRIMARY KEY REFERENCES discovery_calls(id) ON DELETE CASCADE,
+            digest TEXT UNIQUE,
+            expires INTEGER NOT NULL,
+            client_id INTEGER REFERENCES users(id) ON DELETE CASCADE
         );
         CREATE VIEW IF NOT EXISTS unbooked_slots AS
             SELECT id, starts FROM slots
@@ -315,14 +323,11 @@ function slotStart(PDO $db, int $slot): int
     return (int)$starts;
 }
 
-function bookDiscovery(PDO $db, int $slot, string $name, string $email): int
+function bookDiscovery(PDO $db, int $slot, string $name, string $email, string $last, string $years, string $invite = ''): int
 {
     requirePreviewHost();
-    $name = trim($name);
+    [$name, $last, $age] = clientDetails($name, $last, $years);
     $email = strtolower(trim($email));
-    if ($name === '' || strlen($name) > 120 || preg_match('/[\x00-\x1f]/', $name)) {
-        throw new DomainException('Please enter your name.');
-    }
     if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         throw new DomainException('Please enter a valid email address.');
     }
@@ -335,7 +340,7 @@ function bookDiscovery(PDO $db, int $slot, string $name, string $email): int
     if ($requests > 10) {
         throw new DomainException('Please wait 15 minutes before trying again.');
     }
-    ledgerWrite($db, function () use ($db, $slot, $name, $email, &$starts) {
+    ledgerWrite($db, function () use ($db, $slot, $name, $last, $age, $email, $invite, &$starts) {
         $starts = slotStart($db, $slot);
         $existing = ledgerQuery($db, 'SELECT 1 FROM discovery_calls d JOIN slots s ON d.slot_id = s.id
             WHERE d.email = ? AND s.starts > ?', [$email, time()])->fetchColumn();
@@ -343,9 +348,35 @@ function bookDiscovery(PDO $db, int $slot, string $name, string $email): int
             throw new DomainException('Only one upcoming discovery call is available per email address.');
         }
         /* A 30-minute call reserves the entire preview slot, without touching client credits. */
-        ledgerQuery($db, 'INSERT INTO discovery_calls (slot_id, name, email) VALUES (?, ?, ?)', [$slot, $name, $email]);
+        ledgerQuery($db, 'INSERT INTO discovery_calls (slot_id, name, last_name, age, email) VALUES (?, ?, ?, ?, ?)',
+            [$slot, $name, $last, $age, $email]);
+        if ($invite !== '') {
+            $call = (int)$db->lastInsertId();
+            ledgerQuery($db, 'DELETE FROM discovery_links WHERE client_id IS NULL AND expires <= ?', [time()]);
+            ledgerQuery($db, 'INSERT INTO discovery_links (call_id, digest, expires) VALUES (?, ?, ?)',
+                [$call, hash('sha256', $invite), time() + 900]);
+        }
     });
     return $starts;
+}
+
+function discoveryInvite(PDO $db, string $invite): array
+{
+    $call = ledgerQuery($db, 'SELECT d.id, d.name, d.last_name, d.age, d.email, s.starts FROM discovery_links l
+        JOIN discovery_calls d ON d.id = l.call_id JOIN slots s ON s.id = d.slot_id
+        WHERE l.digest = ? AND l.client_id IS NULL AND l.expires > ? AND s.starts > ?',
+        [hash('sha256', $invite), time(), time()])->fetch(PDO::FETCH_ASSOC);
+    if (!$call) {
+        throw new DomainException('This signup link is no longer active. You can close this window and use Returning clients.');
+    }
+    return $call;
+}
+
+function discoveryFor(PDO $db, int $client): ?array
+{
+    return ledgerQuery($db, 'SELECT d.id, s.starts FROM discovery_links l
+        JOIN discovery_calls d ON d.id = l.call_id JOIN slots s ON s.id = d.slot_id
+        WHERE l.client_id = ? AND s.starts > ?', [$client, time()])->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
 function cancelDiscovery(PDO $db, int $id): void
@@ -356,6 +387,26 @@ function cancelDiscovery(PDO $db, int $id): void
     if (!$deleted->rowCount()) {
         throw new DomainException('This discovery call is no longer scheduled.');
     }
+}
+
+function changeDiscovery(PDO $db, int $client, int $id, ?int $slot): void
+{
+    requirePreviewHost();
+    ledgerWrite($db, function () use ($db, $client, $id, $slot) {
+        $call = discoveryFor($db, $client);
+        if (!$call || $call['id'] !== $id) {
+            throw new DomainException('This call is unavailable.');
+        }
+        if ($call['starts'] < time() + 12 * 3600) {
+            throw new DomainException('Please contact Jenny about changes within 12 hours of your call.');
+        }
+        if ($slot === null) {
+            cancelDiscovery($db, $id);
+        } else {
+            slotStart($db, $slot);
+            ledgerQuery($db, 'UPDATE discovery_calls SET slot_id=? WHERE id=?', [$slot, $id]);
+        }
+    });
 }
 
 function bookSlot(PDO $db, int $client, int $slot): void

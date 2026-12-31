@@ -26,6 +26,7 @@ function database(): PDO
         role TEXT NOT NULL CHECK (role IN ('client','coach')),
         email TEXT NOT NULL COLLATE NOCASE UNIQUE,
         name TEXT NOT NULL,
+        last_name TEXT NOT NULL DEFAULT '',
         age INTEGER,
         password TEXT NOT NULL,
         recovery TEXT NOT NULL,
@@ -36,6 +37,23 @@ function database(): PDO
         bucket TEXT PRIMARY KEY, failures INTEGER NOT NULL, expires INTEGER NOT NULL
     )");
     ledgerInit($db);
+    /* Existing preview records have no surname. Leave the original names intact. */
+    $columns = [
+        'users' => ['last_name' => "TEXT NOT NULL DEFAULT ''"],
+        'discovery_calls' => ['last_name' => "TEXT NOT NULL DEFAULT ''", 'age' => 'INTEGER'],
+    ];
+    foreach ($columns as $table => $fields) {
+        $present = $db->query("SELECT name FROM pragma_table_info('$table')")->fetchAll(PDO::FETCH_COLUMN);
+        if (array_diff(array_keys($fields), $present)) {
+            ledgerWrite($db, function () use ($db, $table, $fields) {
+                foreach ($fields as $field => $type) {
+                    if (!$db->query("SELECT 1 FROM pragma_table_info('$table') WHERE name='$field'")->fetchColumn()) {
+                        $db->exec("ALTER TABLE $table ADD COLUMN $field $type");
+                    }
+                }
+            });
+        }
+    }
     return $db;
 }
 
@@ -52,7 +70,7 @@ function startSession(PDO $db): ?array
     if (!isset($_SESSION['uid'])) {
         return null;
     }
-    $query = $db->prepare('SELECT id,name,email,age,role FROM users WHERE id=? AND version=?');
+    $query = $db->prepare('SELECT id,name,last_name,email,age,role FROM users WHERE id=? AND version=?');
     $query->execute([$_SESSION['uid'], $_SESSION['version']]);
     $user = $query->fetch();
     if (!$user || time() - $_SESSION['seen'] > 1800 || time() - $_SESSION['since'] > 28800) {
@@ -85,10 +103,26 @@ function passwordHash(string $password): string
     return password_hash($password, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT);
 }
 
-function authenticateAccount(PDO $db, string $action): array
+function clientDetails(string $first, string $last, string $years): array
+{
+    $first = trim($first);
+    $last = trim($last);
+    foreach (['first' => $first, 'last' => $last] as $label => $value) {
+        if ($value === '' || strlen($value) > 120 || preg_match('/[\x00-\x1f]/', $value)) {
+            throw new DomainException("Please enter your $label name.");
+        }
+    }
+    $age = filter_var($years, FILTER_VALIDATE_INT);
+    if ($age < 18 || $age > 120) {
+        throw new DomainException('Please enter your age in years. The preview is for adults.');
+    }
+    return [$first, $last, $age];
+}
+
+function authenticateAccount(PDO $db, string $action, ?array $guest = null): array
 {
     $coach = $action === 'activate';
-    $email = $coach ? COACH : strtolower(trim(field('email')));
+    $email = $coach ? COACH : ($guest['email'] ?? strtolower(trim(field('email'))));
     if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         throw new DomainException('Please enter a valid email address.');
     }
@@ -134,18 +168,12 @@ function authenticateAccount(PDO $db, string $action): array
                 throw new DomainException('This setup code is invalid or has already been used.');
             }
         }
-        $name = $coach ? 'Jenny' : trim(field('name'));
-        $age = $coach ? null : filter_var(field('age'), FILTER_VALIDATE_INT);
-        if ($name === '' || strlen($name) > 120 || preg_match('/[\x00-\x1f]/', $name)) {
-            throw new DomainException('Please enter your first name.');
-        }
-        if (!$coach && ($age < 18 || $age > 120)) {
-            throw new DomainException('Please enter your age in years. The preview is for adults.');
-        }
-        $insert = $db->prepare('INSERT INTO users (role,email,name,age,password,recovery,created_at)
-            VALUES (?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING');
+        [$name, $last, $age] = $coach ? ['Jenny', '', null] : clientDetails(
+            $guest['name'] ?? field('name'), $guest['last_name'] ?? field('last_name'), (string)($guest['age'] ?? field('age')));
+        $insert = $db->prepare('INSERT INTO users (role,email,name,last_name,age,password,recovery,created_at)
+            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING');
         if ((!$coach && $email === COACH) || $user ||
-            !$insert->execute([$coach ? 'coach' : 'client', $email, $name, $age, passwordHash($password), hash('sha256', $recovery), time()]) ||
+            !$insert->execute([$coach ? 'coach' : 'client', $email, $name, $last, $age, passwordHash($password), hash('sha256', $recovery), time()]) ||
             !$insert->rowCount()) {
             throw new DomainException('This address cannot be registered. Try signing in.');
         }
@@ -153,6 +181,28 @@ function authenticateAccount(PDO $db, string $action): array
     }
     $db->prepare('DELETE FROM attempts WHERE bucket=?')->execute([$key]);
     return [$user, $action === 'login' ? '' : $recovery];
+}
+
+/* Only the confirmation for this specific call can link it to an account. */
+function linkDiscovery(PDO $db, string $invite, string $action): array
+{
+    ledgerWrite($db, function () use ($db, $invite, $action, &$result, &$failure) {
+        $guest = discoveryInvite($db, $invite);
+        try {
+            $result = authenticateAccount($db, $action, $guest);
+        } catch (DomainException $error) {
+            /* Keep the attempt counters and leave the invitation usable for a retry. */
+            $failure = $error;
+            return;
+        }
+        if ($result[0]['role'] !== 'client') {
+            throw new DomainException('Please use a client account.');
+        }
+        ledgerQuery($db, 'UPDATE discovery_links SET client_id=?, digest=NULL WHERE call_id=?',
+            [$result[0]['id'], $guest['id']]);
+    });
+    if ($failure) throw $failure;
+    return $result;
 }
 
 function account(PDO $db, string $action): void

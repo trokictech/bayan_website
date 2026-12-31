@@ -89,14 +89,31 @@ function signIn(string $view, int $plan): void
     <?php
 }
 
-function accountFields(string $view): void
+function fullName(array $row): string
+{
+    return h(trim($row['name'] . ' ' . $row['last_name']));
+}
+
+function profileFields(): void
 {
     ?>
-    <?php if ($view === 'register'): ?>
+    <div class="names">
       <label>First name<input name="name" autocomplete="given-name" required maxlength="40" value="<?= h(field('name')) ?>"></label>
-      <label>Age in years <span class="note">· Adults only</span><input name="age" type="number" min="18" max="120" inputmode="numeric" required value="<?= h(field('age')) ?>"></label>
+      <label>Last name<input name="last_name" autocomplete="family-name" required maxlength="40" value="<?= h(field('last_name')) ?>"></label>
+    </div>
+    <label>Age in years <span class="note">· Adults only</span><input name="age" type="number" min="18" max="120" inputmode="numeric" required value="<?= h(field('age')) ?>"></label>
+    <?php
+}
+
+function accountFields(string $view, ?array $guest = null): void
+{
+    ?>
+    <?php if ($guest): ?>
+      <input type="hidden" name="email" autocomplete="username" value="<?= h($guest['email']) ?>">
+    <?php elseif ($view === 'register'): ?>
+      <?php profileFields(); ?>
     <?php endif ?>
-    <?php if ($view !== 'activate'): ?>
+    <?php if (!$guest && $view !== 'activate'): ?>
       <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required value="<?= h(field('email')) ?>"></label>
     <?php endif ?>
     <?php if ($view === 'activate' || $view === 'recover'): ?>
@@ -276,7 +293,7 @@ function showTimes(array $slots, int $available): void
     <?php endif;
 }
 
-function timeFields(array $slots, int $available): void
+function timeFields(array $slots, int $available, string $label = 'schedule'): void
 {
     $days = [];
     foreach ($slots as $slot) {
@@ -284,7 +301,7 @@ function timeFields(array $slots, int $available): void
     }
     showCalendar($days);
     ?>
-    <fieldset aria-labelledby="schedule" <?= $available ? '' : 'disabled' ?>>
+    <fieldset aria-labelledby="<?= $label ?>" <?= $available ? '' : 'disabled' ?>>
       <?php foreach ($days as $date => $times): ?>
         <div class="day" data-date="<?= $date ?>">
           <strong><?= date('D, M j', $times[0]['starts']) ?></strong>
@@ -303,7 +320,35 @@ function timeFields(array $slots, int $available): void
     <?php
 }
 
-function showBookings(array $bookings, int $client = 0): void
+function showDiscovery(array $call, array $slots): void
+{
+    ?>
+    <h2 id="discovery">Free discovery call</h2>
+    <div class="row">
+      <div>
+        <strong><?= date('D, M j, Y · g:i a T', $call['starts']) ?></strong>
+        <p class="note">30 minutes · No session credit needed</p>
+      </div>
+      <?php if ($call['starts'] >= time() + 12 * 3600): ?>
+        <?php actionButton('cancel_discovery', 'Cancel call', $call['id']); ?>
+      <?php else: ?>
+        <a href="mailto:<?= COACH ?>">Contact Jenny to change</a>
+      <?php endif ?>
+    </div>
+    <?php if ($slots && $call['starts'] >= time() + 12 * 3600): ?>
+      <details class="history">
+        <summary>Reschedule call</summary>
+        <p class="note">Choose a new time in Pacific time. Your current booking stays in place until you confirm.</p>
+        <?php formStart('move_discovery', 'times move-call'); ?>
+          <input type="hidden" name="call" value="<?= $call['id'] ?>">
+          <?php timeFields($slots, 1, 'discovery'); ?>
+          <button class="button">Confirm new time</button>
+        </form>
+      </details>
+    <?php endif;
+}
+
+function showBookings(array $bookings, int $client = 0, bool $hasCall = false): void
 {
     $history = [];
     if (!$client) {
@@ -317,7 +362,7 @@ function showBookings(array $bookings, int $client = 0): void
     }
     ?>
     <h2><?= $client ? 'Appointments' : 'Upcoming sessions' ?></h2>
-    <?php if (!$bookings): ?><p class="note">No sessions scheduled yet.</p><?php endif ?>
+    <?php if (!$bookings): ?><p class="note"><?= $hasCall ? 'No paid sessions scheduled yet.' : 'No sessions scheduled yet.' ?></p><?php endif ?>
     <?php bookingRows($bookings, $client); ?>
     <?php if (!$client && $bookings): ?>
       <p class="note">Cancel at least 12 hours ahead to get your credit back. To reschedule, cancel and choose another time.</p>
@@ -396,10 +441,12 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
     $id = $user['id'];
     $plans = plansFor($db, $id);
     $balance = balance($db, $id);
+    $call = discoveryFor($db, $id);
+    $slots = openSlots($db);
     ?>
     <div class="wash" id="my-sessions">
       <div class="wrap intro overview">
-        <p class="eyebrow">Client preview · <?= h($user['name']) ?></p>
+        <p class="eyebrow">Client preview · <?= fullName($user) ?></p>
         <div class="session-heading">
           <h1>My <em>sessions.</em></h1>
           <a class="button returning-client" href="#add-sessions" aria-haspopup="dialog"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
@@ -409,14 +456,18 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
       </div>
     </div>
     <div class="wrap dashboard split sessions">
-      <section><?php showTimes(openSlots($db), $balance['available']); ?></section>
+      <section>
+        <?php if ($call) showDiscovery($call, $slots); ?>
+        <?php if (!$call || $balance['available']) showTimes($slots, $balance['available']); ?>
+      </section>
       <div class="records">
-        <section><?php showBookings(bookingsFor($db, $id)); ?></section>
+        <section><?php showBookings(bookingsFor($db, $id), 0, (bool)$call); ?></section>
         <section id="purchases">
           <?php showPackages($plans); ?>
           <?php if (!$plans): ?>
-            <details class="remove"><summary>Remove this empty account</summary>
+            <details class="remove"><summary><?= $call ? 'Remove my account' : 'Remove this empty account' ?></summary>
               <p class="note">Your registration will be permanently deleted.</p>
+              <?php if ($call): ?><p class="note">Your discovery call will stay booked as a guest.</p><?php endif ?>
               <?php actionButton('delete_empty', 'Delete my account'); ?>
             </details>
           <?php endif ?>
@@ -430,7 +481,7 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
 function coachView(PDO $db, int $client): void
 {
     if ($client) {
-        $row = ledgerQuery($db, "SELECT name,email,age FROM users WHERE id=? AND role='client'", [$client])->fetch();
+        $row = ledgerQuery($db, "SELECT name,last_name,email,age FROM users WHERE id=? AND role='client'", [$client])->fetch();
         if (!$row) {
             echo '<p class="wrap">Client unavailable. <a href="/">Back to dashboard</a></p>';
             return;
@@ -439,7 +490,7 @@ function coachView(PDO $db, int $client): void
         <div class="wash">
           <div class="wrap intro">
             <a href="/" class="text-link">← All clients</a>
-            <h1><?= h($row['name']) ?></h1>
+            <h1><?= fullName($row) ?></h1>
             <p><?= h($row['email']) ?> · Age at registration <?= $row['age'] ?></p>
             <p class="note">Preview only. The email is self-reported. Simulated payments activate packages automatically.</p>
             <?php showBalance(balance($db, $client)); ?>
@@ -452,12 +503,12 @@ function coachView(PDO $db, int $client): void
         <?php
         return;
     }
-    $clients = $db->query("SELECT id, name, email FROM users WHERE role='client' ORDER BY name")->fetchAll();
-    $refunds = $db->query('SELECT r.*, u.id AS client, u.name, p.count FROM refund_requests r
+    $clients = $db->query("SELECT id, name, last_name, email FROM users WHERE role='client' ORDER BY name, last_name")->fetchAll();
+    $refunds = $db->query('SELECT r.*, u.id AS client, u.name, u.last_name, p.count FROM refund_requests r
         JOIN plans p ON p.id = r.plan_id JOIN users u ON u.id = p.client_id ORDER BY r.requested_at')->fetchAll();
-    $schedule = $db->query("SELECT b.starts, u.id, u.name FROM bookings b JOIN users u ON b.client_id=u.id
+    $schedule = $db->query("SELECT b.starts, u.id, u.name, u.last_name FROM bookings b JOIN users u ON b.client_id=u.id
         WHERE b.status='scheduled' ORDER BY b.starts")->fetchAll();
-    $calls = ledgerQuery($db, 'SELECT d.id, d.name, d.email, s.starts FROM discovery_calls d
+    $calls = ledgerQuery($db, 'SELECT d.id, d.name, d.last_name, d.age, d.email, s.starts FROM discovery_calls d
         JOIN slots s ON d.slot_id = s.id WHERE s.starts > ? ORDER BY s.starts', [time()])->fetchAll();
     ?>
     <div class="wash">
@@ -474,7 +525,7 @@ function coachView(PDO $db, int $client): void
           <h2>Refund requests</h2>
           <?php foreach ($refunds as $row): ?>
             <div class="row"><div>
-              <a href="/?client=<?= $row['client'] ?>"><strong><?= h($row['name']) ?></strong> · Purchase #<?= $row['plan_id'] ?></a>
+              <a href="/?client=<?= $row['client'] ?>"><strong><?= fullName($row) ?></strong> · Purchase #<?= $row['plan_id'] ?></a>
               <p class="note"><?= h(PLANS[$row['count']][0]) ?> · <?= $row['quantity'] ?> of <?= $row['count'] ?> requested · <?= date('M j, Y', $row['requested_at']) ?></p>
             </div></div>
           <?php endforeach ?>
@@ -483,7 +534,7 @@ function coachView(PDO $db, int $client): void
         <?php if (!$clients): ?><p>No registrations yet.</p><?php endif ?>
         <?php foreach ($clients as $row): ?>
           <div class="row">
-            <div><a href="/?client=<?= $row['id'] ?>"><strong><?= h($row['name']) ?></strong> · <?= h($row['email']) ?></a>
+            <div><a href="/?client=<?= $row['id'] ?>"><strong><?= fullName($row) ?></strong> · <?= h($row['email']) ?></a>
             </div>
             <a class="text-link" href="/?client=<?= $row['id'] ?>">View account →</a>
           </div>
@@ -491,7 +542,7 @@ function coachView(PDO $db, int $client): void
         <h2>Scheduled sessions</h2>
         <?php if (!$schedule): ?><p>No sessions scheduled yet.</p><?php endif ?>
         <?php foreach ($schedule as $row): ?>
-          <div class="row"><a href="/?client=<?= $row['id'] ?>"><?= h($row['name']) ?> · <?= date('M j, Y · g:i a T', $row['starts']) ?></a>
+            <div class="row"><a href="/?client=<?= $row['id'] ?>"><?= fullName($row) ?> · <?= date('M j, Y · g:i a T', $row['starts']) ?></a>
             <?= $row['starts'] <= time() ? 'Record attendance' : '' ?></div>
         <?php endforeach ?>
         <h2>Upcoming discovery calls</h2>
@@ -500,7 +551,7 @@ function coachView(PDO $db, int $client): void
           <div class="row">
             <div>
               <strong><?= date('D, M j, Y · g:i a T', $row['starts']) ?> · 30 minutes</strong>
-              <p class="note"><?= h($row['name']) ?> · <?= h($row['email']) ?></p>
+              <p class="note"><?= fullName($row) ?><?= $row['age'] ? ' · Age ' . (int)$row['age'] : '' ?> · <?= h($row['email']) ?></p>
             </div>
             <?php actionButton('cancel_discovery', 'Cancel call', $row['id']); ?>
           </div>
