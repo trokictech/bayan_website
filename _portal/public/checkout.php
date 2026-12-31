@@ -173,7 +173,7 @@ if ($screen === 'call') {
     <p class="note">Saved in the preview. No email or Zoom invitation will be sent.</p>
     <div class="invite">
       <strong>Would you like a client account?</strong>
-      <p class="note">Manage your call and future coaching sessions in one place. Your booking is confirmed either way.</p>
+      <p class="note">Your booking is confirmed either way. If you sign up later, use “Link a guest booking” in Upcoming sessions.</p>
       <?php callForm('signup', $key); ?>
         <button class="button">Create my account</button>
       </form>

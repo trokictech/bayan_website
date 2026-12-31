@@ -95,6 +95,9 @@ input:not([type=radio]) {
 .history summary { padding-block: 14px; }
 .history summary h2 { font: 650 .95rem/1.5 var(--sans); letter-spacing: normal; margin: 0; }
 .history .row:last-child { border: none; }
+#guest-booking .note { padding-bottom: 8px; }
+.history .stack { margin-bottom: 12px; }
+.history input[type=checkbox] { display: inline; width: auto; margin: 0; accent-color: var(--teal); }
 .refund { border: none; }
 .refund summary { width: fit-content; gap: 8px; padding: 8px 0 0; }
 .refund .stack { gap: 8px; margin-top: 12px; }
@@ -230,7 +233,7 @@ footer { padding-block: 25px; gap: 14px; }
   .overview .session-balance { row-gap: 12px; }
   .records { display: contents; }
   .records section + section { margin: 0; }
-  .records section:first-child:has(> .row) { order: -1; }
+  #upcoming { order: -1; }
   .times .button, .choices .button { width: 100%; }
 }
 @media (max-width: 379px) {

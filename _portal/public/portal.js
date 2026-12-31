@@ -135,7 +135,7 @@ if (purchase?.showModal) {
           const match = page.querySelector('.times:not(.move-call) input[value="' + selected.value + '"]');
           if (match) match.checked = true;
         }
-        for (const selector of ['.session-balance', '#purchases', '.sessions > section']) {
+        for (const selector of ['.session-balance', '.records', '.sessions > section']) {
           document.querySelector(selector).replaceWith(page.querySelector(selector));
         }
         setupTimes(activeDate);

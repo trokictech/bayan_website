@@ -62,6 +62,12 @@ function handlePost(PDO $db, ?array $user): never
             case 'remove_slot':
                 removeSlot($db, $id);
                 redirectTo('/', 'Time removed.');
+            case 'link_guest':
+                if (field('verified') !== '1') {
+                    throw new DomainException('Confirm the client’s identity before linking the booking.');
+                }
+                ledgerWrite($db, fn() => attachDiscovery($db, (int)field('client'), $id));
+                redirectTo('/', 'The guest booking is now in the client’s upcoming sessions.');
             case 'cancel_discovery':
                 cancelDiscovery($db, $id);
                 redirectTo('/', 'Discovery call cancelled. The time is available again.');
@@ -76,6 +82,14 @@ function handlePost(PDO $db, ?array $user): never
     } else {
         $client = $user['id'];
         switch ($action) {
+            case 'send_discovery_code':
+                sendDiscoveryCode($db, $client);
+                $_SESSION['discovery_sent'] = true;
+                redirectTo('/#guest-booking');
+            case 'claim_discovery':
+                claimDiscovery($db, $client, trim(field('code')));
+                unset($_SESSION['discovery_sent']);
+                redirectTo('/#upcoming', 'Your discovery call is now in Upcoming sessions.');
             case 'move_discovery':
                 changeDiscovery($db, $client, (int)field('call'), $id);
                 redirectTo('/', 'Your free discovery call has been rescheduled.');

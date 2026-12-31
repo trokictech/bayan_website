@@ -320,13 +320,36 @@ function timeFields(array $slots, int $available, string $label = 'schedule'): v
     <?php
 }
 
+function guestBooking(string $email): void
+{
+    $sent = !empty($_SESSION['discovery_sent']);
+    ?>
+    <details class="history" id="guest-booking" <?= $sent || field('action') === 'send_discovery_code' ? 'open' : '' ?>>
+      <summary>Link a guest booking</summary>
+      <?php if ($sent): ?>
+        <p class="note">If there’s an upcoming guest call for <strong><?= h($email) ?></strong>, check that inbox for an eight-digit code. It expires in 10 minutes.</p>
+        <?php formStart('claim_discovery', 'stack'); ?>
+          <label>Booking code
+            <input name="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required>
+          </label>
+          <button class="button">Link my call</button>
+        </form>
+      <?php else: ?>
+        <p class="note">Booked a discovery call before signing up? Request a code to link it. This sends a real email to <strong><?= h($email) ?></strong> if there’s a matching guest call.</p>
+      <?php endif ?>
+      <?php actionButton('send_discovery_code', $sent ? 'Send another code' : 'Email me a code'); ?>
+      <p class="note">Can’t access that inbox? <a href="mailto:<?= COACH ?>">Ask Jenny</a> to verify your booking.</p>
+    </details>
+    <?php
+}
+
 function showDiscovery(array $call, array $slots): void
 {
     ?>
-    <h2 id="discovery">Free discovery call</h2>
     <div class="row">
       <div>
-        <strong><?= date('D, M j, Y · g:i a T', $call['starts']) ?></strong>
+        <strong id="discovery">Free discovery call</strong>
+        <p><?= date('D, M j, Y · g:i a T', $call['starts']) ?></p>
         <p class="note">30 minutes · No session credit needed</p>
       </div>
       <?php if ($call['starts'] >= time() + 12 * 3600): ?>
@@ -348,7 +371,7 @@ function showDiscovery(array $call, array $slots): void
     <?php endif;
 }
 
-function showBookings(array $bookings, int $client = 0, bool $hasCall = false): void
+function showBookings(array $bookings, int $client = 0, ?array $call = null, array $slots = [], string $email = ''): void
 {
     $history = [];
     if (!$client) {
@@ -362,11 +385,13 @@ function showBookings(array $bookings, int $client = 0, bool $hasCall = false): 
     }
     ?>
     <h2><?= $client ? 'Appointments' : 'Upcoming sessions' ?></h2>
-    <?php if (!$bookings): ?><p class="note"><?= $hasCall ? 'No paid sessions scheduled yet.' : 'No sessions scheduled yet.' ?></p><?php endif ?>
+    <?php if ($call) showDiscovery($call, $slots); ?>
+    <?php if (!$bookings && !$call): ?><p class="note">No sessions scheduled yet.</p><?php endif ?>
     <?php bookingRows($bookings, $client); ?>
     <?php if (!$client && $bookings): ?>
       <p class="note">Cancel at least 12 hours ahead to get your credit back. To reschedule, cancel and choose another time.</p>
     <?php endif ?>
+    <?php if (!$client && !$call) guestBooking($email); ?>
     <?php if ($history): ?>
       <details class="history">
         <summary><h2>Session history</h2></summary>
@@ -456,12 +481,9 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
       </div>
     </div>
     <div class="wrap dashboard split sessions">
-      <section>
-        <?php if ($call) showDiscovery($call, $slots); ?>
-        <?php if (!$call || $balance['available']) showTimes($slots, $balance['available']); ?>
-      </section>
+      <section><?php showTimes($slots, $balance['available']); ?></section>
       <div class="records">
-        <section><?php showBookings(bookingsFor($db, $id), 0, (bool)$call); ?></section>
+        <section id="upcoming"><?php showBookings(bookingsFor($db, $id), 0, $call, $slots, $user['email']); ?></section>
         <section id="purchases">
           <?php showPackages($plans); ?>
           <?php if (!$plans): ?>
@@ -508,8 +530,11 @@ function coachView(PDO $db, int $client): void
         JOIN plans p ON p.id = r.plan_id JOIN users u ON u.id = p.client_id ORDER BY r.requested_at')->fetchAll();
     $schedule = $db->query("SELECT b.starts, u.id, u.name, u.last_name FROM bookings b JOIN users u ON b.client_id=u.id
         WHERE b.status='scheduled' ORDER BY b.starts")->fetchAll();
-    $calls = ledgerQuery($db, 'SELECT d.id, d.name, d.last_name, d.age, d.email, s.starts FROM discovery_calls d
-        JOIN slots s ON d.slot_id = s.id WHERE s.starts > ? ORDER BY s.starts', [time()])->fetchAll();
+    $calls = ledgerQuery($db, "SELECT d.id, d.name, d.last_name, d.age, d.email, s.starts, l.client_id,
+        u.id AS candidate, u.name AS first, u.last_name AS last FROM discovery_calls d
+        JOIN slots s ON d.slot_id = s.id LEFT JOIN discovery_links l ON l.call_id=d.id
+        LEFT JOIN users u ON u.email=d.email AND u.role='client'
+        WHERE s.starts > ? ORDER BY s.starts", [time()])->fetchAll();
     ?>
     <div class="wash">
       <div class="wrap intro">
@@ -555,6 +580,17 @@ function coachView(PDO $db, int $client): void
             </div>
             <?php actionButton('cancel_discovery', 'Cancel call', $row['id']); ?>
           </div>
+          <?php if ($row['candidate'] && !$row['client_id']): ?>
+            <details class="history">
+              <summary>Link guest call to <?= h(trim($row['first'] . ' ' . $row['last'])) ?></summary>
+              <?php formStart('link_guest', 'stack'); ?>
+                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                <input type="hidden" name="client" value="<?= $row['candidate'] ?>">
+                <label><input type="checkbox" name="verified" value="1" required> I’ve verified that this client made the guest booking.</label>
+                <button class="button">Link to account</button>
+              </form>
+            </details>
+          <?php endif ?>
         <?php endforeach ?>
       </section>
       <section><?php showCoachTimes(openSlots($db)); ?></section>

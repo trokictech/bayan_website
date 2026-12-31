@@ -183,7 +183,7 @@ function authenticateAccount(PDO $db, string $action, ?array $guest = null): arr
     return [$user, $action === 'login' ? '' : $recovery];
 }
 
-/* Only the confirmation for this specific call can link it to an account. */
+/* The original confirmation proves possession of this specific guest booking. */
 function linkDiscovery(PDO $db, string $invite, string $action): array
 {
     ledgerWrite($db, function () use ($db, $invite, $action, &$result, &$failure) {
@@ -198,8 +198,7 @@ function linkDiscovery(PDO $db, string $invite, string $action): array
         if ($result[0]['role'] !== 'client') {
             throw new DomainException('Please use a client account.');
         }
-        ledgerQuery($db, 'UPDATE discovery_links SET client_id=?, digest=NULL WHERE call_id=?',
-            [$result[0]['id'], $guest['id']]);
+        attachDiscovery($db, $result[0]['id'], $guest['id']);
     });
     if ($failure) throw $failure;
     return $result;

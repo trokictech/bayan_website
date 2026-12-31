@@ -172,6 +172,18 @@ def check_discovery_changes(client, other, db, slot, replacement):
     client.balance(0, 0, 0)
 
 
+def discovery_code(client, db, email):
+    log = Path(db.execute("PRAGMA database_list").fetchone()[2]).with_name("discovery-mail.log")
+    before = log.read_text(encoding="utf-8") if log.exists() else ""
+    prompt = client.post("send_discovery_code", email="override@example.test")
+    assert 'value="claim_discovery"' in prompt and 'name="code"' in prompt
+    message = log.read_text(encoding="utf-8")[len(before):]
+    assert email in message and "override@example.test" not in message
+    code = re.search(r"\b[0-9]{8}\b", message)[0]
+    assert code not in prompt
+    return code
+
+
 def check_public_checkout(url, coach, db, other):
     call = "/checkout.php?flow=call"
     buy = "/checkout.php?flow=buy"
@@ -259,6 +271,53 @@ def check_public_checkout(url, coach, db, other):
     check_discovery_changes(returning, other, db, slot, replacement)
     assert guest["email"] not in section(coach.visit(), "Upcoming discovery calls")
 
+    # A guest skips signup and registers separately after the checkout invitation is gone.
+    email = "later@example.test"
+    submit(call, **dict(guest, email=email))
+    db.execute("DELETE FROM discovery_links WHERE client_id IS NULL")
+    db.commit()
+    later = Browser(url)
+    dashboard = later.post("register", name="Later", last_name="Tester", age=34,
+                           email=email.upper(), password=secrets.token_urlsafe(24))
+    upcoming = section(dashboard, "Upcoming sessions")
+    assert "Link a guest booking" in upcoming and "Guest Tester" not in dashboard
+    assert 'value="cancel_discovery"' not in dashboard
+    code = discovery_code(later, db, email)
+    other.post("claim_discovery", email=email, code=code, expected=(422,))
+    later.post("claim_discovery", code="00000000", expected=(422,))
+    assert 'value="cancel_discovery"' not in later.visit()
+    linked = section(later.post("claim_discovery", code=code), "Upcoming sessions")
+    assert "Free discovery call" in linked and 'value="cancel_discovery"' in linked
+    assert "No sessions scheduled yet." not in linked and "Link a guest booking" not in linked
+    later.post("claim_discovery", code=code, expected=(422,))
+    later.balance(0, 0, 0)
+    call_id = db.execute("SELECT id FROM discovery_calls WHERE email=?", (email,)).fetchone()[0]
+    later.post("cancel_discovery", id=call_id)
+
+    submit(call, **guest)
+    expired = discovery_code(returning, db, guest["email"])
+    db.execute("UPDATE discovery_codes SET expires=?", (int(time.time()) - 1,))
+    db.commit()
+    returning.post("claim_discovery", code=expired, expected=(422,))
+    locked = discovery_code(returning, db, guest["email"])
+    for _ in range(5):
+        returning.post("claim_discovery", code="00000000", expected=(422,))
+    returning.post("claim_discovery", code=locked, expected=(422,))
+    assert 'value="cancel_discovery"' not in returning.visit()
+
+    # Only the coach can confirm a manual match, and only for the right account.
+    call_id, owner = db.execute("SELECT d.id, u.id FROM discovery_calls d JOIN users u ON u.email=d.email "
+                                "WHERE d.email=?", (guest["email"],)).fetchone()
+    non_owner = db.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()[0]
+    returning.post("link_guest", id=call_id, client=owner, verified="1", expected=(403,))
+    coach.post("link_guest", id=call_id, client=owner, expected=(422,))
+    coach.post("link_guest", id=call_id, client=non_owner, verified="1", expected=(422,))
+    assert 'value="cancel_discovery"' not in returning.visit()
+    coach.post("link_guest", id=call_id, client=owner, verified="1")
+    assert "Free discovery call" in section(returning.visit(), "Upcoming sessions")
+    coach.post("link_guest", id=call_id, client=owner, verified="1", expected=(422,))
+    cancel_call()
+
     user = dict(email="modal@example.test", password=secrets.token_urlsafe(24))
     choices = Browser(url).visit(buy)
     for count, price in [(1, 95), (3, 255), (6, 480)]:
@@ -286,6 +345,16 @@ def check_public_checkout(url, coach, db, other):
         assert f"${price} USD" in section(dashboard, "Purchase history")
         client.balance(total, 0, total)
         submit(buy, expected=(422,), **handoff)
+
+    # A paid client can also claim a guest call. The original signup link is then spent.
+    booked = submit(call, **dict(guest, email=user["email"]))
+    assert 'value="cancel_discovery"' not in client.visit()
+    code = discovery_code(client, db, user["email"])
+    client.post("claim_discovery", code=code)
+    assert "Free discovery call" in section(client.visit(), "Upcoming sessions")
+    submit(call, action="signin", key=key(booked), expected=(422,))
+    client.balance(4, 0, 4)
+    print("Passed later signup, guest call verification, code ownership, expiry, replay and coach linking.")
     print("Passed guest calls, optional signup and sign-in, cookie-free checkout, replay checks and dashboard handoff.")
 
 

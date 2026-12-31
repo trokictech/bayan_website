@@ -61,6 +61,14 @@ function ledgerInit(PDO $db): void
             expires INTEGER NOT NULL,
             client_id INTEGER REFERENCES users(id) ON DELETE CASCADE
         );
+        CREATE TABLE IF NOT EXISTS discovery_codes (
+            client_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            call_id INTEGER NOT NULL REFERENCES discovery_calls(id) ON DELETE CASCADE,
+            version INTEGER NOT NULL,
+            digest TEXT NOT NULL,
+            expires INTEGER NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0
+        );
         CREATE VIEW IF NOT EXISTS unbooked_slots AS
             SELECT id, starts FROM slots
             WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')
@@ -272,11 +280,16 @@ function notifyRefund(array $plan, int $quantity): bool
         . PLANS[$plan['count']][0] . " (purchase #$id, " . date('M j, Y', $plan['paid_at'] ?? $plan['created_at']) . ")\n"
         . "Requested refund of $" . $amount . " USD\n\n"
         . "Sign in to review the current request and balance.\nhttps://" . PREVIEW_HOST . "/?client=$client\n";
+    return previewMail(COACH, $subject, $body, 'refund');
+}
+
+function previewMail(string $recipient, string $subject, string $body, string $kind): bool
+{
     if (in_array(PHP_SAPI, ['cli', 'cli-server'], true)) {
-        return file_put_contents(dirname(__DIR__) . '/private/refund-mail.log',
-            COACH . "\n$subject\n$body\n", FILE_APPEND | LOCK_EX) !== false;
+        return file_put_contents(dirname(__DIR__) . "/private/$kind-mail.log",
+            "$recipient\n$subject\n$body\n", FILE_APPEND | LOCK_EX) !== false;
     }
-    return function_exists('mail') && mail(COACH, $subject, $body, [
+    return function_exists('mail') && mail($recipient, $subject, $body, [
         'From' => 'Simply Bayan preview <no-reply@' . PREVIEW_HOST . '>',
         'Content-Type' => 'text/plain; charset=UTF-8',
     ]);
@@ -377,6 +390,76 @@ function discoveryFor(PDO $db, int $client): ?array
     return ledgerQuery($db, 'SELECT d.id, s.starts FROM discovery_links l
         JOIN discovery_calls d ON d.id = l.call_id JOIN slots s ON s.id = d.slot_id
         WHERE l.client_id = ? AND s.starts > ?', [$client, time()])->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+/* An account email is self-reported. Only send proof to the booking address. */
+function sendDiscoveryCode(PDO $db, int $client): void
+{
+    requirePreviewHost();
+    $now = time();
+    $db->exec('DELETE FROM attempts WHERE expires <= ' . $now);
+    $db->exec('DELETE FROM discovery_codes WHERE expires <= ' . $now);
+    $email = ledgerQuery($db, "SELECT email FROM users WHERE id=? AND role='client'", [$client])->fetchColumn();
+    foreach (['ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'cli') => 15, 'email:' . $email => 5] as $source => $limit) {
+        $sent = ledgerQuery($db, 'INSERT INTO attempts VALUES (?, 1, ?)
+            ON CONFLICT(bucket) DO UPDATE SET failures=failures+1 RETURNING failures',
+            [hash('sha256', 'discovery-mail:' . $source), $now + 3600])->fetchColumn();
+        if ($sent > $limit) {
+            throw new DomainException('Please wait before requesting another code or contact Jenny.');
+        }
+    }
+    $guest = ledgerQuery($db, "SELECT d.id, d.email, u.version FROM users u
+        JOIN discovery_calls d ON d.email=u.email JOIN slots s ON s.id=d.slot_id
+        LEFT JOIN discovery_links l ON l.call_id=d.id
+        WHERE u.id=? AND u.role='client' AND s.starts>? AND l.client_id IS NULL", [$client, $now])->fetch();
+    if (!$guest) {
+        return;
+    }
+    $code = (string)random_int(10000000, 99999999);
+    $digest = password_hash($code, PASSWORD_DEFAULT);
+    ledgerQuery($db, 'INSERT OR REPLACE INTO discovery_codes (client_id,call_id,version,digest,expires)
+        VALUES (?,?,?,?,?)', [$client, $guest['id'], $guest['version'], $digest, $now + 600]);
+    $body = "Enter this code in My sessions to link your guest booking to your Simply Bayan preview account.\n\n"
+        . "$code\n\nIt expires in 10 minutes. Only enter it if you requested it. Please don’t share it.";
+    if (!previewMail($guest['email'], '[Simply Bayan preview] Your booking code', $body, 'discovery')) {
+        ledgerQuery($db, 'DELETE FROM discovery_codes WHERE client_id=? AND digest=?', [$client, $digest]);
+        throw new DomainException('We couldn’t send the code. Please try again later or contact Jenny.');
+    }
+}
+
+function claimDiscovery(PDO $db, int $client, string $code): void
+{
+    requirePreviewHost();
+    $linked = false;
+    ledgerWrite($db, function () use ($db, $client, $code, &$linked) {
+        $proof = ledgerQuery($db, 'UPDATE discovery_codes SET attempts=attempts+1
+            WHERE client_id=? AND version=(SELECT version FROM users WHERE id=?)
+            AND attempts<5 AND expires>? RETURNING call_id, digest', [$client, $client, time()])->fetch();
+        if ($proof && preg_match('/^[0-9]{8}$/D', $code) && password_verify($code, $proof['digest'])) {
+            attachDiscovery($db, $client, $proof['call_id']);
+            $linked = true;
+        }
+    });
+    /* Count incorrect attempts even though the form is rejected. */
+    if (!$linked) {
+        throw new DomainException('Check your latest eight-digit booking code or request a new one.');
+    }
+}
+
+/* Recheck the specific booking under the write lock, including older calls without an invite. */
+function attachDiscovery(PDO $db, int $client, int $call): void
+{
+    requirePreviewHost();
+    $link = ledgerQuery($db, "INSERT INTO discovery_links (call_id, client_id, expires)
+        SELECT d.id, u.id, 0 FROM discovery_calls d JOIN slots s ON s.id=d.slot_id
+        JOIN users u ON u.email=d.email
+        WHERE d.id=? AND u.id=? AND u.role='client' AND s.starts>?
+        ON CONFLICT(call_id) DO UPDATE SET client_id=excluded.client_id, digest=NULL, expires=0
+        WHERE discovery_links.client_id IS NULL", [$call, $client, time()]);
+    if (!$link->rowCount()) {
+        throw new DomainException('This guest booking is no longer available to link.');
+    }
+    ledgerQuery($db, 'DELETE FROM discovery_codes WHERE call_id=?', [$call]);
 }
 
 function cancelDiscovery(PDO $db, int $id): void
