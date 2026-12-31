@@ -135,7 +135,7 @@ html:has(#story-reader[open].with-gutter) { scrollbar-gutter: stable; }
 }
 .story-body figcaption { margin-top: 22px; font-size: calc(15px * var(--type-scale)); }
 .story-controls { margin-inline: var(--reading-inset); padding-block: 12px; border-top: 1px solid var(--rule); }
-.reader-previous .icon { transform: rotate(180deg); }
+.story-controls button { flex-basis: 6em; }
 @media (max-height: 600px) {
   .story-heading { padding-top: 6px; }
   .story-body { padding-block: 8px 16px; }

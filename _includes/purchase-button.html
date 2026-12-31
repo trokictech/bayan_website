@@ -1,3 +1,3 @@
 <a class="button{% unless include.count %} purchase{% endunless %}" href="{{ site.data.offers.remaining.url }}{{ site.data.offers.purchase.checkout }}{% if include.count %}&amp;plan={{ include.count }}{% endif %}" {% include checkout-attributes.html %}>
-  {% if include.count %}Choose {{ include.count }} session{% if include.count > 1 %}s{% endif %}{% else %}Purchase sessions{% endif %} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+  {% if include.count %}Choose {{ include.count }} session{% if include.count > 1 %}s{% endif %}{% else %}Purchase sessions{% endif %}
 </a>
