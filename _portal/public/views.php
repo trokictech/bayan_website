@@ -99,7 +99,7 @@ function currentPasswordField(string $email): void
     <?php
 }
 
-function accountSettings(array $user): void
+function accountSettings(PDO $db, array $user): void
 {
     $pending = $_SESSION['email_change'] ?? null;
     if ($pending && $pending['expires'] <= time()) {
@@ -157,6 +157,14 @@ function accountSettings(array $user): void
           <button class="button">Update password</button>
         </form>
       </section>
+      <?php if ($user['role'] === 'client' && !plansFor($db, $user['id'])): ?>
+        <?php [, $previous, $call] = clientBookings($db, $user['id']); ?>
+        <details class="remove"><summary><?= $call || $previous ? 'Remove my account' : 'Remove this empty account' ?></summary>
+          <p class="note">Your registration will be permanently deleted.</p>
+          <?php if ($call): ?><p class="note">Your discovery call will stay booked as a guest.</p><?php endif ?>
+          <?php actionButton('delete_empty', 'Delete my account'); ?>
+        </details>
+      <?php endif ?>
     </div>
     <?php
 }
@@ -534,7 +542,7 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
         <p class="eyebrow">Client preview · <?= fullName($user) ?></p>
         <div class="session-heading">
           <h1>My <em>sessions.</em></h1>
-          <a class="button returning-client" href="#add-sessions" aria-haspopup="dialog"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
+          <a class="button<?= $balance['available'] ? ' returning-client' : '' ?>" href="#add-sessions" aria-haspopup="dialog"><?= $balance['purchased'] ? 'Add more sessions' : 'Add sessions' ?></a>
         </div>
         <p class="note">Preview only. No charges or bookings on Jenny’s live calendar.</p>
         <?php showBalance($balance); ?>
@@ -549,16 +557,7 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
           <?php if (!$previous): ?><p class="note">No previous sessions yet.</p><?php endif ?>
           <?php bookingRows($previous, 0); ?>
         </section>
-        <section id="purchases">
-          <?php showPackages($plans); ?>
-          <?php if (!$plans): ?>
-            <details class="remove"><summary><?= $call || $previous ? 'Remove my account' : 'Remove this empty account' ?></summary>
-              <p class="note">Your registration will be permanently deleted.</p>
-              <?php if ($call): ?><p class="note">Your discovery call will stay booked as a guest.</p><?php endif ?>
-              <?php actionButton('delete_empty', 'Delete my account'); ?>
-            </details>
-          <?php endif ?>
-        </section>
+        <section id="purchases"><?php showPackages($plans); ?></section>
       </div>
     </div>
     <?php

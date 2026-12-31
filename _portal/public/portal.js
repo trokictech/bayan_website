@@ -128,7 +128,9 @@ if (purchase?.showModal) {
       if (notice) document.querySelector('#my-sessions').before(notice);
       if (body.get('action') === 'simulate_payment') {
         const trigger = document.querySelector('.session-heading a');
-        trigger.textContent = page.querySelector('.session-heading a').textContent;
+        const updatedTrigger = page.querySelector('.session-heading a');
+        trigger.textContent = updatedTrigger.textContent;
+        trigger.className = updatedTrigger.className;
         const activeDate = document.querySelector('.times:not(.move-call)')?.dataset.date;
         const selected = document.querySelector('.times:not(.move-call) input:checked');
         if (selected) {

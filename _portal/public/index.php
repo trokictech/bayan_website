@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (DomainException $exception) {
         http_response_code(422);
         $error = $exception->getMessage();
-        $screen = in_array(field('action'), SETTINGS_ACTIONS, true) ? 'settings' : field('action');
+        $screen = in_array(field('action'), [...SETTINGS_ACTIONS, 'delete_empty'], true) ? 'settings' : field('action');
         $plan = (int)field('plan');
         $clientId = (int)field('client');
         if (!$user && isset($_SESSION['uid'])) {
@@ -190,7 +190,7 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/portal.css?v=<?= filemtime(__DIR__ . '/portal.css') ?>">
 </head>
-<body>
+<body class="portal">
 <header class="wrap bar">
   <a class="brand" href="<?= HOME ?>/" aria-label="Simply Bayan home"><img src="/assets/simply-bayan.svg" alt="Simply Bayan" width="1019" height="302"></a>
   <nav aria-label="Account">
@@ -215,7 +215,7 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   if (!$user) {
       signIn(is_string($screen) ? $screen : 'login', $plan);
   } elseif ($settings) {
-      accountSettings($user);
+      accountSettings($db, $user);
   } elseif ($user['role'] === 'coach') {
       coachView($db, $clientId);
   } else {

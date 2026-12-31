@@ -51,6 +51,8 @@ class Browser:
 
     def balance(self, purchased, scheduled, available, completed=0):
         html = self.visit()
+        style = "button returning-client" if available else "button"
+        assert f'class="{style}" href="#add-sessions"' in html
         for key, value in dict(purchased=purchased, scheduled=scheduled, completed=completed, available=available).items():
             assert f'<dd id="{key}">{value}</dd>' in html, f"Expected {value} {key}"
 
@@ -214,8 +216,10 @@ def check_settings(client, coach, db, email, password):
     settings = "/?view=settings"
     assert 'href="/?view=settings"' in client.visit()
     page = client.visit(settings)
+    coach_page = coach.visit(settings)
     assert "Account settings" in page and email in page and email not in other.visit(settings)
-    assert 'name="new_email"' in page and 'name="new_email"' in coach.visit(settings)
+    assert 'name="new_email"' in page and 'name="new_email"' in coach_page
+    assert 'value="delete_empty"' not in page and 'value="delete_empty"' not in coach_page
     call = db.execute("SELECT id FROM discovery_calls WHERE email=?", (email,)).fetchone()[0]
     owner, recovery = db.execute("SELECT id, recovery FROM users WHERE email=?", (email,)).fetchone()
     other.post("login", email=email, password=password)
@@ -308,6 +312,10 @@ def check_public_checkout(url, coach, db, other):
         dashboard = submit(buy, browser=client, action="dashboard", key=key(html))
         assert "Free discovery call" in dashboard and "Guest Tester" in dashboard
         assert "No purchases yet" in section(dashboard, "Purchase history")
+        assert 'value="delete_empty"' not in dashboard
+        settings = client.visit("/?view=settings")
+        assert "Remove my account" in settings and 'value="delete_empty"' in settings
+        assert "Your discovery call will stay booked as a guest." in settings
         client.balance(0, 0, 0)
         return client
 
@@ -593,7 +601,10 @@ def check(url, code, db):
     coach.post("activate", code=code, password=password, expected=forbidden)
     empty = Browser(url)
     empty.post("register", **dict(client, email="Jenny@simplybayan.com"), expected=invalid)
-    empty.post("register", **dict(client, email="empty@example.test"))
+    dashboard = empty.post("register", **dict(client, email="empty@example.test"))
+    assert 'value="delete_empty"' not in dashboard
+    settings = empty.visit("/?view=settings")
+    assert "Remove this empty account" in settings and 'value="delete_empty"' in settings
     empty.post("delete_empty")
     empty.post("login", email="empty@example.test", password=password, expected=invalid)
     print("Passed registration, access controls, simulated checkout, booking, cancellation, attendance and recovery.")

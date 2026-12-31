@@ -1,5 +1,6 @@
 .wrap { width: min(88%, 1080px); }
 body { overflow-wrap: anywhere; }
+.portal { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .bar, .bar nav, .row, .slot-form, .entry nav, .session-heading {
   display: flex;
   align-items: center;
@@ -94,6 +95,7 @@ input:not([type=radio]) {
 .overview dd { margin-top: 4px; font-size: 2rem; }
 .sessions h2 { font-size: clamp(26px, 2.5vw, 32px); margin-bottom: 8px; }
 .records section + section { margin-top: 32px; }
+#previous > .note { padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 .start-time { white-space: nowrap; }
 .records .row { padding-block: 12px; }
 .records .row p { margin-top: 4px; padding: 0; }
@@ -218,9 +220,10 @@ form.choices button { margin-top: 10px; }
 .choices label:has(:checked) { border-color: var(--teal); background: #edf6f5; }
 .choices label:hover { border-color: var(--teal); }
 .choices input { flex: none; accent-color: var(--teal); width: 18px; height: 18px; margin: 0; }
-.remove { font-size: .86rem; margin-top: 28px; }
+.remove { grid-column: 1 / -1; font-size: .86rem; border-top: 1px solid var(--rule); }
+.remove[open] { padding-bottom: 20px; }
 .remove summary { cursor: pointer; }
-footer { padding-block: 25px; gap: 14px; }
+footer { margin-top: auto; padding-block: 25px; gap: 14px; }
 @media (max-width: 800px) {
   .access, .dashboard.split { grid-template-columns: minmax(0, 1fr); }
   .session-balance { grid-auto-flow: row; grid-template-columns: 1fr 1fr; row-gap: 22px; }
