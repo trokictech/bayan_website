@@ -19,6 +19,8 @@ require __DIR__ . '/account.php';
 require __DIR__ . '/ledger.php';
 require __DIR__ . '/views.php';
 
+const SETTINGS_ACTIONS = ['change_password', 'send_email_code', 'change_email', 'cancel_email'];
+
 function redirectTo(string $path, string $message = ''): never
 {
     if ($message !== '') {
@@ -46,6 +48,21 @@ function handlePost(PDO $db, ?array $user): never
     if ($action === 'logout') {
         newSession();
         redirectTo('/');
+    }
+    if (in_array($action, SETTINGS_ACTIONS, true)) {
+        requirePreviewHost();
+        if ($action === 'send_email_code') {
+            sendEmailChangeCode($db, $user);
+            redirectTo('/?view=settings');
+        }
+        if ($action === 'cancel_email') {
+            unset($_SESSION['email_change']);
+            redirectTo('/?view=settings', 'Email change cancelled. Your sign-in address is unchanged.');
+        }
+        changeCredentials($db, $user, $action);
+        redirectTo('/?view=settings', $action === 'change_password'
+            ? 'Password updated. Your other sessions have been signed out.'
+            : 'Email updated. Use your new address the next time you sign in.');
     }
     $id = (int)field('id');
     if ($user['role'] === 'coach') {
@@ -145,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (DomainException $exception) {
         http_response_code(422);
         $error = $exception->getMessage();
-        $screen = field('action');
+        $screen = in_array(field('action'), SETTINGS_ACTIONS, true) ? 'settings' : field('action');
         $plan = (int)field('plan');
         $clientId = (int)field('client');
         if (!$user && isset($_SESSION['uid'])) {
@@ -158,7 +175,8 @@ if ($user) {
 }
 $notice = $_SESSION['notice'] ?? '';
 $recovery = $_SESSION['recovery'] ?? '';
-$openPurchase = ($user['role'] ?? '') === 'client'
+$settings = $user && $screen === 'settings';
+$openPurchase = !$settings && ($user['role'] ?? '') === 'client'
     && (isset(PLANS[$plan]) || in_array($screen, ['add', 'checkout', 'simulate_payment', 'cancel_checkout'], true));
 unset($_SESSION['notice'], $_SESSION['recovery']);
 ?>
@@ -167,7 +185,7 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= ($user['role'] ?? '') === 'coach' ? 'Coach dashboard' : 'Client area' ?> | Simply Bayan preview</title>
+  <title><?= $settings ? 'Account settings' : (($user['role'] ?? '') === 'coach' ? 'Coach dashboard' : 'Client area') ?> | Simply Bayan preview</title>
   <link rel="icon" href="/assets/simply-bayan-mark.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/portal.css?v=<?= filemtime(__DIR__ . '/portal.css') ?>">
@@ -178,6 +196,7 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   <nav aria-label="Account">
     <?php if ($user): ?>
       <a href="/"><?= $user['role'] === 'coach' ? 'Dashboard' : 'My sessions' ?></a>
+      <a href="/?view=settings"<?= $settings ? ' aria-current="page"' : '' ?>>Account settings</a>
       <?php actionButton('logout', 'Sign out'); ?>
     <?php else: ?>
       <a href="<?= HOME ?>/">Back to home</a>
@@ -195,6 +214,8 @@ unset($_SESSION['notice'], $_SESSION['recovery']);
   <?php
   if (!$user) {
       signIn(is_string($screen) ? $screen : 'login', $plan);
+  } elseif ($settings) {
+      accountSettings($user);
   } elseif ($user['role'] === 'coach') {
       coachView($db, $clientId);
   } else {

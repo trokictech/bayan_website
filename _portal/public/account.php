@@ -33,6 +33,7 @@ function database(): PDO
         version INTEGER NOT NULL DEFAULT 1,
         created_at INTEGER NOT NULL
     );
+    CREATE UNIQUE INDEX IF NOT EXISTS single_coach ON users(role) WHERE role='coach';
     CREATE TABLE IF NOT EXISTS attempts (
         bucket TEXT PRIMARY KEY, failures INTEGER NOT NULL, expires INTEGER NOT NULL
     )");
@@ -164,14 +165,15 @@ function authenticateAccount(PDO $db, string $action, ?array $guest = null): arr
     } else {
         if ($coach) {
             $hash = is_file(__DIR__ . '/bootstrap.php') ? require __DIR__ . '/bootstrap.php' : '';
-            if ($user || !$hash || !hash_equals($hash, hash('sha256', $code))) {
+            if ($user || !$hash || !hash_equals($hash, hash('sha256', $code)) ||
+                $db->query("SELECT 1 FROM users WHERE role='coach'")->fetchColumn()) {
                 throw new DomainException('This setup code is invalid or has already been used.');
             }
         }
         [$name, $last, $age] = $coach ? ['Jenny', '', null] : clientDetails(
             $guest['name'] ?? field('name'), $guest['last_name'] ?? field('last_name'), (string)($guest['age'] ?? field('age')));
         $insert = $db->prepare('INSERT INTO users (role,email,name,last_name,age,password,recovery,created_at)
-            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING');
+            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING');
         if ((!$coach && $email === COACH) || $user ||
             !$insert->execute([$coach ? 'coach' : 'client', $email, $name, $last, $age, passwordHash($password), hash('sha256', $recovery), time()]) ||
             !$insert->rowCount()) {
@@ -181,6 +183,102 @@ function authenticateAccount(PDO $db, string $action, ?array $guest = null): arr
     }
     $db->prepare('DELETE FROM attempts WHERE bucket=?')->execute([$key]);
     return [$user, $action === 'login' ? '' : $recovery];
+}
+
+function confirmCurrentPassword(PDO $db, array $user): void
+{
+    /* Reuse the sign-in limits, always with the signed-in account's address. */
+    [$login] = authenticateAccount($db, 'login', $user);
+    if ($login['id'] !== $user['id'] || $login['version'] !== $_SESSION['version']) {
+        throw new DomainException('Your account has changed. Please sign in again.');
+    }
+}
+
+function sendEmailChangeCode(PDO $db, array $user): void
+{
+    confirmCurrentPassword($db, $user);
+    $email = strtolower(trim(field('new_email')));
+    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) || $email === $user['email']) {
+        throw new DomainException('Enter a different, valid email address.');
+    }
+    if (($user['role'] !== 'coach' && $email === COACH) ||
+        ledgerQuery($db, 'SELECT 1 FROM users WHERE email=?', [$email])->fetchColumn()) {
+        throw new DomainException('This address is unavailable. Please use another email.');
+    }
+    limitCodeMail($db, 'email', $user['id'], $email);
+    $code = (string)random_int(10000000, 99999999);
+    $body = "Use this code in Account settings to confirm your new Simply Bayan preview email address.\n\n"
+        . "$code\n\nIt expires in 10 minutes. If you didn’t request this change, ignore this email.";
+    if (!previewMail($email, '[Simply Bayan preview] Confirm your new email address', $body, 'email')) {
+        throw new DomainException('We couldn’t send the code. Your email address is unchanged.');
+    }
+    /* Only this authenticated session can finish the change. */
+    $_SESSION['email_change'] = [
+        'email' => $email, 'digest' => password_hash($code, PASSWORD_DEFAULT),
+        'expires' => time() + 600, 'attempts' => 0,
+    ];
+}
+
+function verifiedNewEmail(): string
+{
+    $pending = $_SESSION['email_change'] ?? null;
+    if (!$pending || $pending['expires'] <= time()) {
+        unset($_SESSION['email_change']);
+        throw new DomainException('Please request a new email verification code.');
+    }
+    $code = trim(field('code'));
+    if (!preg_match('/^[0-9]{8}$/D', $code) || !password_verify($code, $pending['digest'])) {
+        if (++$_SESSION['email_change']['attempts'] >= 5) {
+            unset($_SESSION['email_change']);
+            throw new DomainException('Too many incorrect attempts. Please request a new code.');
+        }
+        throw new DomainException('Check the eight-digit code sent to your new address.');
+    }
+    unset($_SESSION['email_change']);
+    return $pending['email'];
+}
+
+function changeCredentials(PDO $db, array $user, string $action): void
+{
+    $email = $password = null;
+    if ($action === 'change_password') {
+        confirmCurrentPassword($db, $user);
+        $new = field('new_password');
+        if ($new !== field('confirm_password')) {
+            throw new DomainException('The new passwords don’t match.');
+        }
+        if ($new === field('password')) {
+            throw new DomainException('Choose a different password.');
+        }
+        $password = passwordHash($new);
+    } elseif ($action === 'change_email') {
+        $email = verifiedNewEmail();
+    } else {
+        throw new DomainException('This change is unavailable.');
+    }
+
+    $recovery = bin2hex(random_bytes(16));
+    $client = $user['id'];
+    $version = $_SESSION['version'];
+    ledgerWrite($db, function () use ($db, $client, $version, $email, $password, $recovery, $user) {
+        $updated = ledgerQuery($db, 'UPDATE OR IGNORE users SET email=COALESCE(?,email),
+            password=COALESCE(?,password), recovery=?, version=version+1 WHERE id=? AND version=?',
+            [$email, $password, hash('sha256', $recovery), $client, $version]);
+        if (!$updated->rowCount()) {
+            throw new DomainException('Your account changed or that address is unavailable. Please try again.');
+        }
+        if ($email !== null && $user['role'] === 'client') {
+            /* Keep the original call ID and never adopt a guest booking by matching email. */
+            if (discoveryFor($db, $client) && ledgerQuery($db, 'SELECT 1 FROM discovery_calls d
+                JOIN slots s ON s.id=d.slot_id WHERE d.email=? AND s.starts>?', [$email, time()])->fetchColumn()) {
+                throw new DomainException('Both addresses have an upcoming call. Contact Jenny before changing your email.');
+            }
+            ledgerQuery($db, 'UPDATE discovery_calls SET email=?
+                WHERE id IN (SELECT call_id FROM discovery_links WHERE client_id=?)', [$email, $client]);
+        }
+    });
+    newSession(['id' => $client, 'version' => $version + 1]);
+    $_SESSION['recovery'] = $recovery;
 }
 
 /* The original confirmation proves possession of this specific guest booking. */

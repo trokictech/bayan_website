@@ -86,6 +86,8 @@ def section(html, title):
 def check_dashboard(client, has_package):
     html = client.visit()
     assert "Review package" in checkout_dialog(html, opened=False)
+    assert html.index('id="upcoming"') < html.index('id="previous"') < html.index('id="purchases"')
+    assert "No previous sessions yet." in section(html, "Previous sessions")
     label = "Add more sessions" if has_package else "Add sessions"
     assert re.search(r'<a\b[^>]*href="#add-sessions"[^>]*>[^<]*' + label, html)
     choices = checkout_dialog(client.visit("/?view=add"), opened=True)
@@ -158,12 +160,21 @@ def check_discovery_changes(client, other, db, slot, replacement):
     assert db.execute("SELECT id FROM unbooked_slots WHERE id=?", (slot,)).fetchone()
     client.balance(0, 0, 0)
 
-    # Move the test call inside the notice period, then restore it to cancel.
+    # Move the test call inside the notice period and into the past, then restore it to cancel.
     starts = db.execute("SELECT starts FROM slots WHERE id=?", (replacement,)).fetchone()[0]
     db.execute("UPDATE slots SET starts=? WHERE id=?", (int(time.time()) + 11 * 3600, replacement))
     db.commit()
     client.post("move_discovery", call=call, id=slot, expected=invalid)
     client.post("cancel_discovery", id=call, expected=invalid)
+    db.execute("UPDATE slots SET starts=? WHERE id=?", (int(time.time()) - 3600, replacement))
+    db.commit()
+    dashboard = client.visit()
+    previous = section(dashboard, "Previous sessions")
+    assert "Free discovery call" in previous and "No previous sessions yet." not in previous
+    assert 'value="cancel_discovery"' not in previous and 'value="move_discovery"' not in previous
+    assert "Free discovery call" not in section(dashboard, "Upcoming sessions")
+    assert "Free discovery call" not in section(other.visit(), "Previous sessions")
+    client.balance(0, 0, 0)
     db.execute("UPDATE slots SET starts=? WHERE id=?", (starts, replacement))
     db.commit()
     client.post("cancel_discovery", id=call)
@@ -182,6 +193,94 @@ def discovery_code(client, db, email):
     code = re.search(r"\b[0-9]{8}\b", message)[0]
     assert code not in prompt
     return code
+
+
+def email_change_code(browser, log, password, target):
+    before = log.read_text(encoding="utf-8") if log.exists() else ""
+    prompt = browser.post("send_email_code", password=password, new_email=target.upper())
+    message = log.read_text(encoding="utf-8")[len(before):]
+    assert target in message and 'value="change_email"' in prompt
+    code = re.search(r"\b[0-9]{8}\b", message)[0]
+    assert code not in prompt
+    return code
+
+
+def check_settings(client, coach, db, email, password):
+    # Start a new rate-limit window for the paid client with a linked discovery call.
+    db.execute("DELETE FROM attempts")
+    db.commit()
+    invalid = (422,)
+    other = Browser(client.url)
+    settings = "/?view=settings"
+    assert 'href="/?view=settings"' in client.visit()
+    page = client.visit(settings)
+    assert "Account settings" in page and email in page and email not in other.visit(settings)
+    assert 'name="new_email"' in page and 'name="new_email"' in coach.visit(settings)
+    call = db.execute("SELECT id FROM discovery_calls WHERE email=?", (email,)).fetchone()[0]
+    owner, recovery = db.execute("SELECT id, recovery FROM users WHERE email=?", (email,)).fetchone()
+    other.post("login", email=email, password=password)
+    new_password = secrets.token_urlsafe(24)
+    change = dict(password=password, new_password=new_password, confirm_password=new_password)
+    client.post("change_password", **dict(change, password="wrong"), expected=invalid)
+    client.post("change_password", **dict(change, new_password="short", confirm_password="short"), expected=invalid)
+    client.post("change_password", **dict(change, confirm_password=password), expected=invalid)
+    client.post("change_password", **change, csrf="invalid", expected=(403,))
+    other.balance(4, 0, 4)
+    updated = client.post("change_password", **change)
+    password_recovery = re.search(r"<code>([0-9a-f]+)</code>", updated)[1]
+    assert hashlib.sha256(password_recovery.encode()).hexdigest() != recovery
+    assert password_recovery not in client.visit(settings)
+    assert email not in other.visit(settings)
+    other.post("login", email=email, password=password, expected=invalid)
+    other.post("login", email=email, password=new_password)
+    client.balance(4, 0, 4)
+
+    target = "updated@example.test"
+    log = Path(db.execute("PRAGMA database_list").fetchone()[2]).with_name("email-mail.log")
+
+    client.post("send_email_code", password=password, new_email=target, expected=invalid)
+    for address in ("invalid", "FIRST@example.test", "Jenny@simplybayan.com"):
+        client.post("send_email_code", password=new_password, new_email=address, expected=invalid)
+    coach.post("send_email_code", password="wrong", new_email=target, expected=invalid)
+    assert not log.exists()
+    cancelled = email_change_code(client, log, new_password, target)
+    client.post("cancel_email")
+    client.post("change_email", code=cancelled, expected=invalid)
+    code = email_change_code(client, log, new_password, target)
+    other.post("change_email", code=code, expected=invalid)
+    client.post("change_email", code="00000000", expected=invalid)
+    assert db.execute("SELECT email FROM users WHERE id=?", (owner,)).fetchone() == (email,)
+    assert db.execute("SELECT email FROM discovery_calls WHERE id=?", (call,)).fetchone() == (email,)
+    other.balance(4, 0, 4)
+    updated = client.post("change_email", code=code, new_email="override@example.test")
+    email_recovery = re.search(r"<code>([0-9a-f]+)</code>", updated)[1]
+    assert email_recovery != password_recovery and email_recovery not in client.visit(settings)
+    assert db.execute("SELECT email FROM users WHERE id=?", (owner,)).fetchone() == (target,)
+    assert db.execute("SELECT email FROM discovery_calls WHERE id=?", (call,)).fetchone() == (target,)
+    assert 'id="available"' not in other.visit()
+    client.post("change_email", code=code, expected=invalid)
+    other.post("login", email=email, password=new_password, expected=invalid)
+    other.post("recover", email=target, code=password_recovery, password=password, expected=invalid)
+    other.post("login", email=target, password=new_password)
+    for browser in (client, other):
+        browser.balance(4, 0, 4)
+        assert "Free discovery call" in section(browser.visit(), "Upcoming sessions")
+    print("Passed settings changes, recovery rotation, email confirmation, session invalidation and booking retention.")
+
+
+def check_coach_settings(coach, db, password):
+    target = "coach@example.test"
+    new_password = secrets.token_urlsafe(24)
+    log = Path(db.execute("PRAGMA database_list").fetchone()[2]).with_name("email-mail.log")
+    coach.post("change_password", password=password, new_password=new_password, confirm_password=new_password)
+    code = email_change_code(coach, log, new_password, target)
+    coach.post("change_email", code=code)
+    assert db.execute("SELECT email FROM users WHERE role='coach'").fetchall() == [(target,)]
+    coach.post("logout")
+    coach.post("login", email="jenny@simplybayan.com", password=new_password, expected=(422,))
+    dashboard = coach.post("login", email=target, password=new_password)
+    assert "First Tester" in section(dashboard, "Clients")
+    assert "mailto:jenny@simplybayan.com" in dashboard
 
 
 def check_public_checkout(url, coach, db, other):
@@ -356,6 +455,7 @@ def check_public_checkout(url, coach, db, other):
     client.balance(4, 0, 4)
     print("Passed later signup, guest call verification, code ownership, expiry, replay and coach linking.")
     print("Passed guest calls, optional signup and sign-in, cookie-free checkout, replay checks and dashboard handoff.")
+    check_settings(client, coach, db, **user)
 
 
 def check(url, code, db):
@@ -438,7 +538,7 @@ def check(url, code, db):
     cancelled = first.visit()
     upcoming = section(cancelled, "Upcoming sessions")
     assert "Cancel session" not in upcoming and "Cancelled" not in upcoming
-    assert "Cancelled" in section(cancelled, "Session history")
+    assert "Cancelled" in section(cancelled, "Previous sessions")
     second.post("book", id=1)
     second.balance(1, 1, 0)
     coach.post("add_slot", starts=f"{day}T14:00")
@@ -448,12 +548,16 @@ def check(url, code, db):
     db.execute("UPDATE slots SET starts = ? WHERE id = 1", (past,))
     db.execute("UPDATE bookings SET starts = ? WHERE slot_id = 1", (past,))
     db.commit()
+    assert "Awaiting attendance" in section(second.visit(), "Previous sessions")
     second.post("complete", id=2, expected=forbidden)
+    coach.post("forfeit", id=2)
+    assert "Forfeited" in section(second.visit(), "Previous sessions")
+    coach.post("undo", id=2)
     coach.post("complete", id=2)
     second.balance(1, 0, 0, completed=1)
     completed = second.visit()
     assert "Completed" not in section(completed, "Upcoming sessions")
-    assert "Completed" in section(completed, "Session history")
+    assert "Completed" in section(completed, "Previous sessions")
     second.post("checkout", plan=6)
     closed = second.post("cancel_checkout", id=3)
     assert "Review package" in checkout_dialog(closed, opened=False)
@@ -484,9 +588,11 @@ def check(url, code, db):
     first.balance(3, 0, 3)
     check_future_month(coach, first)
     check_public_checkout(url, coach, db, second)
+    check_coach_settings(coach, db, password)
     coach.post("logout")
     coach.post("activate", code=code, password=password, expected=forbidden)
     empty = Browser(url)
+    empty.post("register", **dict(client, email="Jenny@simplybayan.com"), expected=invalid)
     empty.post("register", **dict(client, email="empty@example.test"))
     empty.post("delete_empty")
     empty.post("login", email="empty@example.test", password=password, expected=invalid)

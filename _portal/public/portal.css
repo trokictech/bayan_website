@@ -10,6 +10,7 @@ body { overflow-wrap: anywhere; }
 .bar { padding-block: 18px; }
 .bar nav { font-size: .92rem; font-weight: 650; }
 .bar nav a, .entry nav a { text-decoration: none; }
+.bar nav a[aria-current] { color: var(--teal); text-decoration: underline; }
 button { cursor: pointer; border: 0; }
 button.text-link { background: transparent; padding-inline: 0; }
 .button { padding: 14px 24px; }
@@ -76,6 +77,10 @@ input:not([type=radio]) {
 .dashboard h2 { margin-bottom: 15px; }
 .dashboard * + h2 { margin-top: 38px; }
 .dashboard p + p, .row + p { margin-top: 14px; }
+.settings:has([name=new_email]) > section { align-self: stretch; display: flex; flex-direction: column; }
+.settings .stack { margin-top: 18px; flex: 1; }
+.settings .button { align-self: end; justify-self: start; min-width: min(100%, 14rem); }
+.settings .text-link { margin-top: 8px; }
 .row { border-bottom: 1px solid var(--rule); padding-block: 20px; }
 .row > div { flex: 1 1 200px; }
 .row .button { padding: 10px 20px; }
@@ -93,8 +98,6 @@ input:not([type=radio]) {
 .records .row { padding-block: 12px; }
 .records .row p { margin-top: 4px; padding: 0; }
 .history summary { padding-block: 14px; }
-.history summary h2 { font: 650 .95rem/1.5 var(--sans); letter-spacing: normal; margin: 0; }
-.history .row:last-child { border: none; }
 #guest-booking .note { padding-bottom: 8px; }
 .history .stack { margin-bottom: 12px; }
 .history input[type=checkbox] { display: inline; width: auto; margin: 0; accent-color: var(--teal); }
@@ -233,8 +236,12 @@ footer { padding-block: 25px; gap: 14px; }
   .overview .session-balance { row-gap: 12px; }
   .records { display: contents; }
   .records section + section { margin: 0; }
-  #upcoming { order: -1; }
+  #upcoming, #previous { order: -1; }
   .times .button, .choices .button { width: 100%; }
+}
+@media (max-width: 630px) {
+  .bar nav:has(form) { width: 100%; }
+  .settings .button { justify-self: stretch; }
 }
 @media (max-width: 379px) {
   .times { --schedule-row: 96px; }

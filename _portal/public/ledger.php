@@ -325,6 +325,33 @@ function bookingsFor(PDO $db, int $client): array
         WHERE client_id = ? ORDER BY starts, id', [$client])->fetchAll(PDO::FETCH_ASSOC);
 }
 
+function clientBookings(PDO $db, int $client): array
+{
+    $now = time();
+    $upcoming = $previous = [];
+    foreach (bookingsFor($db, $client) as $row) {
+        if ($row['status'] === 'scheduled' && $row['starts'] > $now) {
+            $upcoming[] = $row;
+        } else {
+            $previous[] = $row;
+        }
+    }
+    /* Only linked calls belong on the dashboard. They have no package or attendance status. */
+    $call = null;
+    $calls = ledgerQuery($db, 'SELECT d.id, s.starts FROM discovery_links l
+        JOIN discovery_calls d ON d.id=l.call_id JOIN slots s ON s.id=d.slot_id
+        WHERE l.client_id=?', [$client]);
+    foreach ($calls as $row) {
+        if ($row['starts'] > $now) {
+            $call = $row;
+        } else {
+            $previous[] = $row;
+        }
+    }
+    usort($previous, static fn($a, $b) => $b['starts'] <=> $a['starts'] ?: $b['id'] <=> $a['id']);
+    return [$upcoming, $previous, $call];
+}
+
 /* Check availability inside the same write transaction that reserves the slot. */
 function slotStart(PDO $db, int $slot): int
 {
@@ -392,22 +419,28 @@ function discoveryFor(PDO $db, int $client): ?array
         WHERE l.client_id = ? AND s.starts > ?', [$client, time()])->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
+function limitCodeMail(PDO $db, string $purpose, int $client, string $email): void
+{
+    $now = time();
+    $db->exec('DELETE FROM attempts WHERE expires <= ' . $now);
+    foreach (['ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'cli') => 15, 'client:' . $client => 5, 'email:' . $email => 5] as $source => $limit) {
+        $sent = ledgerQuery($db, 'INSERT INTO attempts VALUES (?, 1, ?)
+            ON CONFLICT(bucket) DO UPDATE SET failures=failures+1 RETURNING failures',
+            [hash('sha256', $purpose . '-mail:' . $source), $now + 3600])->fetchColumn();
+        if ($sent > $limit) {
+            throw new DomainException('Please wait before requesting another code.');
+        }
+    }
+}
+
 /* An account email is self-reported. Only send proof to the booking address. */
 function sendDiscoveryCode(PDO $db, int $client): void
 {
     requirePreviewHost();
     $now = time();
-    $db->exec('DELETE FROM attempts WHERE expires <= ' . $now);
     $db->exec('DELETE FROM discovery_codes WHERE expires <= ' . $now);
     $email = ledgerQuery($db, "SELECT email FROM users WHERE id=? AND role='client'", [$client])->fetchColumn();
-    foreach (['ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'cli') => 15, 'email:' . $email => 5] as $source => $limit) {
-        $sent = ledgerQuery($db, 'INSERT INTO attempts VALUES (?, 1, ?)
-            ON CONFLICT(bucket) DO UPDATE SET failures=failures+1 RETURNING failures',
-            [hash('sha256', 'discovery-mail:' . $source), $now + 3600])->fetchColumn();
-        if ($sent > $limit) {
-            throw new DomainException('Please wait before requesting another code or contact Jenny.');
-        }
-    }
+    limitCodeMail($db, 'discovery', $client, $email);
     $guest = ledgerQuery($db, "SELECT d.id, d.email, u.version FROM users u
         JOIN discovery_calls d ON d.email=u.email JOIN slots s ON s.id=d.slot_id
         LEFT JOIN discovery_links l ON l.call_id=d.id

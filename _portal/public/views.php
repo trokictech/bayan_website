@@ -54,7 +54,7 @@ function signIn(string $view, int $plan): void
           <?php if ($view === 'activate'): ?>
             <p class="lead">Set a password for <strong><?= COACH ?></strong> using your one-time setup code.</p>
           <?php elseif ($view === 'recover'): ?>
-            <p class="lead">Enter the recovery code you saved when you created your account. You’ll receive a new code when you reset your password.</p>
+            <p class="lead">Enter your most recent recovery code. You’ll receive a new code when you reset your password.</p>
           <?php elseif ($selected): ?>
             <p class="lead"><strong><?= packageName($plan) ?></strong><br>$<?= PLANS[$plan][1] ?> USD · 60 minutes each</p>
             <p>Review your package and simulate payment to add the sessions to your account immediately.</p>
@@ -84,6 +84,78 @@ function signIn(string $view, int $plan): void
             <a class="text-link" href="/">Back to sign in</a>
           <?php endif ?>
         </div>
+      </section>
+    </div>
+    <?php
+}
+
+function currentPasswordField(string $email): void
+{
+    ?>
+    <input type="hidden" name="username" autocomplete="username" value="<?= h($email) ?>">
+    <label>Current password
+      <input type="password" name="password" autocomplete="current-password" required maxlength="72">
+    </label>
+    <?php
+}
+
+function accountSettings(array $user): void
+{
+    $pending = $_SESSION['email_change'] ?? null;
+    if ($pending && $pending['expires'] <= time()) {
+        unset($_SESSION['email_change']);
+        $pending = null;
+    }
+    ?>
+    <div class="wash">
+      <div class="wrap intro overview">
+        <p class="eyebrow">Preview · <?= fullName($user) ?></p>
+        <h1>Account <em>settings.</em></h1>
+        <p class="note">Changing your password or email signs you out on other devices and gives you a new recovery code.</p>
+      </div>
+    </div>
+    <div class="wrap dashboard split settings">
+      <section>
+        <h2>Email address</h2>
+        <p>Signed in as <strong><?= h($user['email']) ?></strong></p>
+        <?php if ($pending): ?>
+          <p class="note">Enter the eight-digit code sent to <strong><?= h($pending['email']) ?></strong>. It expires in 10 minutes. Your current address stays active until you confirm.</p>
+          <?php formStart('change_email', 'stack'); ?>
+            <label>Verification code
+              <input name="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required>
+            </label>
+            <button class="button">Confirm new email</button>
+          </form>
+          <?php actionButton('cancel_email', 'Cancel email change'); ?>
+        <?php else: ?>
+          <?php formStart('send_email_code', 'stack'); ?>
+            <label>New email address
+              <input type="email" name="new_email" autocomplete="email" required maxlength="254" value="<?= h(field('new_email')) ?>">
+            </label>
+            <?php currentPasswordField($user['email']); ?>
+            <p class="note">The preview sends a real code to your new inbox.
+              <?php if ($user['role'] === 'coach'): ?>
+                Client messages and refund requests still go to <?= COACH ?>.
+              <?php else: ?>
+                You’ll keep your purchases and linked bookings.
+              <?php endif ?>
+            </p>
+            <button class="button">Send verification code</button>
+          </form>
+        <?php endif ?>
+      </section>
+      <section>
+        <h2>Change password</h2>
+        <?php formStart('change_password', 'stack'); ?>
+          <?php currentPasswordField($user['email']); ?>
+          <label>New password <span class="note">· At least 12 characters</span>
+            <input type="password" name="new_password" autocomplete="new-password" required minlength="12" maxlength="72">
+          </label>
+          <label>Confirm new password
+            <input type="password" name="confirm_password" autocomplete="new-password" required minlength="12" maxlength="72">
+          </label>
+          <button class="button">Update password</button>
+        </form>
       </section>
     </div>
     <?php
@@ -373,16 +445,6 @@ function showDiscovery(array $call, array $slots): void
 
 function showBookings(array $bookings, int $client = 0, ?array $call = null, array $slots = [], string $email = ''): void
 {
-    $history = [];
-    if (!$client) {
-        $now = time();
-        foreach ($bookings as $key => $row) {
-            if ($row['status'] !== 'scheduled' || $row['starts'] <= $now) {
-                $history[] = $row;
-                unset($bookings[$key]);
-            }
-        }
-    }
     ?>
     <h2><?= $client ? 'Appointments' : 'Upcoming sessions' ?></h2>
     <?php if ($call) showDiscovery($call, $slots); ?>
@@ -391,13 +453,7 @@ function showBookings(array $bookings, int $client = 0, ?array $call = null, arr
     <?php if (!$client && $bookings): ?>
       <p class="note">Cancel at least 12 hours ahead to get your credit back. To reschedule, cancel and choose another time.</p>
     <?php endif ?>
-    <?php if (!$client && !$call) guestBooking($email); ?>
-    <?php if ($history): ?>
-      <details class="history">
-        <summary><h2>Session history</h2></summary>
-        <?php bookingRows(array_reverse($history), 0); ?>
-      </details>
-    <?php endif;
+    <?php if (!$client && !$call) guestBooking($email);
 }
 
 function bookingRows(array $bookings, int $client): void
@@ -408,9 +464,13 @@ function bookingRows(array $bookings, int $client): void
       <div class="row">
         <div>
           <strong><?= date('D, M j, Y', $row['starts']) ?> · <span class="start-time"><?= date('g:i a T', $row['starts']) ?></span></strong>
-          <p class="note">Package #<?= $row['plan_id'] ?> · <?= $started && $row['status'] === 'scheduled' ? 'Awaiting attendance' : ucfirst($row['status']) ?></p>
+          <?php if (isset($row['plan_id'])): ?>
+            <p class="note">Package #<?= $row['plan_id'] ?> · <?= $started && $row['status'] === 'scheduled' ? 'Awaiting attendance' : ucfirst($row['status']) ?></p>
+          <?php else: ?>
+            <p class="note">Free discovery call · 30 minutes</p>
+          <?php endif ?>
         </div>
-        <?php if ($row['status'] === 'scheduled'): ?>
+        <?php if (($row['status'] ?? null) === 'scheduled'): ?>
           <?php if ($client && $started): ?>
             <?php actionButton('complete', 'Mark completed', $id, $client, 'button'); ?>
             <?php actionButton('forfeit', 'Forfeit credit', $id, $client); ?>
@@ -466,7 +526,7 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
     $id = $user['id'];
     $plans = plansFor($db, $id);
     $balance = balance($db, $id);
-    $call = discoveryFor($db, $id);
+    [$upcoming, $previous, $call] = clientBookings($db, $id);
     $slots = openSlots($db);
     ?>
     <div class="wash" id="my-sessions">
@@ -483,11 +543,16 @@ function clientView(PDO $db, array $user, int $choice, bool $open, string $error
     <div class="wrap dashboard split sessions">
       <section><?php showTimes($slots, $balance['available']); ?></section>
       <div class="records">
-        <section id="upcoming"><?php showBookings(bookingsFor($db, $id), 0, $call, $slots, $user['email']); ?></section>
+        <section id="upcoming"><?php showBookings($upcoming, 0, $call, $slots, $user['email']); ?></section>
+        <section id="previous">
+          <h2>Previous sessions</h2>
+          <?php if (!$previous): ?><p class="note">No previous sessions yet.</p><?php endif ?>
+          <?php bookingRows($previous, 0); ?>
+        </section>
         <section id="purchases">
           <?php showPackages($plans); ?>
           <?php if (!$plans): ?>
-            <details class="remove"><summary><?= $call ? 'Remove my account' : 'Remove this empty account' ?></summary>
+            <details class="remove"><summary><?= $call || $previous ? 'Remove my account' : 'Remove this empty account' ?></summary>
               <p class="note">Your registration will be permanently deleted.</p>
               <?php if ($call): ?><p class="note">Your discovery call will stay booked as a guest.</p><?php endif ?>
               <?php actionButton('delete_empty', 'Delete my account'); ?>
