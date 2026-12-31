@@ -135,8 +135,8 @@ def check(output):
                 page.errors.append("missing homepage discovery, purchase or pricing link")
         if url == "/coaching-for-women/index.html":
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
-            if not pricing or f'href="{CLIENT_AREA}"' not in pricing[0].rpartition("</article>")[2]:
-                page.errors.append("missing client area link below the offers")
+            if not pricing or f'href="{CLIENT_AREA}"' not in pricing[0].partition("<article")[0]:
+                page.errors.append("missing client area link above the offers")
             for key, count in PLANS.items():
                 offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
                 label = f"Choose {count} session" + ("s" if count > 1 else "")

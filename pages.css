@@ -65,7 +65,13 @@
 .comparison .eyebrow { margin-bottom: 14px; }
 .comparison > * > p:not([class]) { font-size: calc(15px * var(--type-scale)); text-wrap: pretty; }
 .comparison h3 + p:not([class]) { margin-top: 16px; }
-.offers { margin-bottom: var(--section-gap); }
+#pricing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--section-gap);
+}
+.offers { grid-column: 1 / -1; }
 .offers article { grid-row: span 6; scroll-margin-top: 12rem; }
 .offers article:target h3 { color: var(--plum); }
 .price {
@@ -79,11 +85,12 @@
 .offers details { width: 100%; border-bottom: 0; }
 .offers summary { padding-block: 12px; font-size: calc(15px * var(--type-scale)); gap: 10px; }
 .offers details p { padding: 0 0 12px; }
-#pricing > .returning-client { display: flex; width: fit-content; margin-inline: auto; }
 @media (min-width: 901px) and (max-width: 1000px) {
   .offers .button { padding-inline: 16px; }
 }
 @media (max-width: 900px) {
+  #pricing { grid-template-columns: minmax(0, 1fr); }
+  #pricing > .returning-client { margin-top: 24px; padding-inline: 14px; }
   .comparison { display: block; padding: 0; }
   .comparison > * { display: block; padding-block: 26px 14px; }
   .comparison > :not(:last-child) { border-right: 0; padding-right: 0; }
@@ -102,7 +109,6 @@
 }
 
 @media (max-width: 800px) {
-  #pricing > .returning-client { width: 100%; padding-inline: 14px; }
   .client-quote { border-left: 0; border-top: 1px solid var(--rule); padding: 26px 0 0; }
   .spread.flip .story-copy { grid-column: auto; grid-row: 1; }
   .page-guide .story-copy h1 { font-size: calc(clamp(26px, 7.8vw, 40px) * var(--type-scale)); }
