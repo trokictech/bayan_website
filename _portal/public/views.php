@@ -239,7 +239,7 @@ function showPackages(array $plans, bool $coach = false): void
     $plans = array_filter($plans, fn($row) => $row['status'] === 'approved');
     ?>
     <h2>Purchase history</h2>
-    <?php if (!$plans): ?><p>No purchases yet.</p><?php endif ?>
+    <?php if (!$plans): ?><p class="note">No purchases yet.</p><?php endif ?>
     <?php foreach ($plans as $row): ?>
       <div class="row">
         <div>
@@ -404,7 +404,7 @@ function guestBooking(string $email): void
 {
     $sent = !empty($_SESSION['discovery_sent']);
     ?>
-    <details class="history" id="guest-booking" <?= $sent || field('action') === 'send_discovery_code' ? 'open' : '' ?>>
+    <details class="history note" id="guest-booking" <?= $sent || field('action') === 'send_discovery_code' ? 'open' : '' ?>>
       <summary>Link a guest booking</summary>
       <?php if ($sent): ?>
         <p class="note">If there’s an upcoming guest call for <strong><?= h($email) ?></strong>, check that inbox for an eight-digit code. It expires in 10 minutes.</p>
@@ -439,7 +439,7 @@ function showDiscovery(array $call, array $slots): void
       <?php endif ?>
     </div>
     <?php if ($slots && $call['starts'] >= time() + 12 * 3600): ?>
-      <details class="history">
+      <details class="history note">
         <summary>Reschedule call</summary>
         <p class="note">Choose a new time in Pacific time. Your current booking stays in place until you confirm.</p>
         <?php formStart('move_discovery', 'times move-call'); ?>
