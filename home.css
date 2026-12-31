@@ -22,6 +22,7 @@
   gap: 4px 16px;
   margin-top: 30px;
 }
+.intro .button .icon { display: none; }
 .intro .call-details, .intro .text-link {
   font-size: calc(13.5px * var(--type-scale));
   font-weight: 550;
@@ -91,9 +92,6 @@
   .intro .actions { column-gap: 12px; }
   .hero { grid-template-columns: 52% 42%; }
 }
-@media (min-width: 801px) and (max-width: 900px) {
-  .intro .button .icon { display: none; }
-}
 @media (max-width: 800px) {
   html { scroll-padding-top: 58px; }
   .section-nav {
@@ -162,9 +160,6 @@
 @media (max-width: 370px) {
   .intro .eyebrow { font-size: calc(10px * var(--type-scale)); letter-spacing: .08em; }
   .intro .text-link .icon { width: 15px; }
-}
-@media (max-width: 440px) {
-  .intro .button .icon { display: none; }
 }
 @media (max-width: 800px) and (scripting: none) {
   .section-nav { position: relative; }
