@@ -4,17 +4,20 @@ import json
 import os
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 
-CHECKOUT = "https://checkout.hostinger.com/l/"
-FREE_CALL = CHECKOUT + "free-discovery-call-simply-bayan"
 REQUEST_TIME = "mailto:jenny@simplybayan.com?subject=Discovery%20call%20availability"
 CLIENT_AREA = "https://worthy-royalblue-yak-24.hostingersite.com/"
+FREE_CALL = CLIENT_AREA + "checkout.php?flow=call"
+PURCHASE = CLIENT_AREA + "checkout.php?flow=buy"
+CALL_BOOKMARK = "/#discovery-call"
 GUIDE_SIGNUP = "https://reach-forms.hostingerusercontent.com/form/ea9985d3-4fe5-4b19-a990-542e013109b6"
 PLANS = {"heart": 1, "clarity": 3, "rooted": 6}
+CHECKOUT_LINKS = {FREE_CALL, PURCHASE} | {f"{PURCHASE}&plan={count}" for count in PLANS.values()}
 PRICING = "/coaching-for-women/#pricing"
 REDIRECTS = {
     "/approach/": "/coaching-for-women/#in-session",
@@ -25,10 +28,10 @@ REDIRECTS = {
     "/product/heart-and-mind-session1/": "/coaching-for-women/#heart",
     "/product/the-clarity-journey1/": "/coaching-for-women/#clarity",
     "/product/rooted-in-yourself1/": "/coaching-for-women/#rooted",
-    "/booking/": FREE_CALL,
-    "/discovery/": FREE_CALL,
+    "/booking/": CALL_BOOKMARK,
+    "/discovery/": CALL_BOOKMARK,
     "/client/": CLIENT_AREA,
-    "/product/free-30-minute-discovery-session/": FREE_CALL,
+    "/product/free-30-minute-discovery-session/": CALL_BOOKMARK,
     "/product/book-a-remaining-coaching-session/": CLIENT_AREA,
 }
 
@@ -58,14 +61,14 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append(tag)
-        if tag == "a" and attrs.get("href", "").startswith(CHECKOUT):
-            if attrs["href"] != FREE_CALL:
-                self.errors.append("only discovery calls should open live checkout")
-            if "data-checkout" not in attrs or attrs.get("target") != "_blank" or "noopener" not in attrs.get("rel", "").split():
-                self.errors.append("checkout should open separately from the site")
-        if tag == "a" and attrs.get("href", "").startswith(CLIENT_AREA):
-            if "data-checkout" in attrs or "target" in attrs:
-                self.errors.append("client portal should open in the same tab")
+        if tag == "a" and (attrs.get("href", "").startswith(CLIENT_AREA) or "data-checkout" in attrs):
+            target = attrs.get("href")
+            if target == CLIENT_AREA and "data-checkout" not in attrs:
+                if "target" in attrs:
+                    self.errors.append("client portal should open in the same tab")
+            elif (target not in CHECKOUT_LINKS or "data-checkout" not in attrs or "target" in attrs
+                  or attrs.get("aria-haspopup") != "dialog" or attrs.get("aria-controls") != "checkout-dialog"):
+                self.errors.append("expected a preview checkout link opening the shared dialog")
         if tag == "meta" and attrs.get("name") == "description" and attrs.get("content", "").strip():
             self.tags.append("description")
         if "id" in attrs:
@@ -112,6 +115,11 @@ def check(output):
                     page.errors.append(f"missing or stale {asset}")
         if html.count('class="button header-call"') != 1 or html.count('id="navigation"') != 1:
             page.errors.append("expected one menu and one free call button in the header")
+        if 'checkout.hostinger.com' in html or '<dialog id="checkout-dialog"' not in html:
+            page.errors.append("expected preview checkout without live Hostinger links")
+        closing = re.search(r'<section class="section closing".*?</section>', html, re.S)
+        if closing and any(f'href="{link}"' not in closing[0] for link in (FREE_CALL, PURCHASE)):
+            page.errors.append("missing discovery or purchase option in the closing invitation")
         if any(urlsplit(link).path in REDIRECTS and not urlsplit(link).netloc for link in page.links):
             page.errors.append("link to a retired page")
         redirect = REDIRECTS.get(url.removesuffix("index.html"))
@@ -122,8 +130,9 @@ def check(output):
         if url == "/index.html":
             if page.ids & {"sessions", "pricing"}:
                 page.errors.append("unexpected homepage pricing section")
-            if PRICING not in page.links:
-                page.errors.append("missing homepage link to coaching prices")
+            intro = re.search(r'<section class="hero wrap".*?</section>', html, re.S)
+            if not intro or any(f'href="{link}"' not in intro[0] for link in (FREE_CALL, PURCHASE, PRICING)):
+                page.errors.append("missing homepage discovery, purchase or pricing link")
         if url == "/coaching-for-women/index.html":
             pricing = re.search(r'<section id="pricing".*?</section>', html, re.S)
             if not pricing or f'href="{CLIENT_AREA}"' not in pricing[0].rpartition("</article>")[2]:
@@ -131,7 +140,8 @@ def check(output):
             for key, count in PLANS.items():
                 offer = re.search(rf'<article id="{key}".*?</article>', html, re.S)
                 label = f"Choose {count} session" + ("s" if count > 1 else "")
-                if not offer or "<details>" not in offer[0] or f'href="{CLIENT_AREA}?plan={count}">{label} ' not in offer[0]:
+                if (not offer or "<details>" not in offer[0] or label not in offer[0]
+                    or f'href="{PURCHASE}&plan={count}"' not in unescape(offer[0])):
                     page.errors.append(f"missing {key} package details or plan selection")
         if any(link.startswith(("https://simplybayan.com/discovery", "https://simplybayan.com/product/")) for link in page.links):
             page.errors.append("obsolete booking link")

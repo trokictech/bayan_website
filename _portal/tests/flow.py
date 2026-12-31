@@ -118,6 +118,84 @@ def check_future_month(coach, client):
     assert marker in restored and f'name="id" value="{slot}"' in restored
 
 
+def check_refunds(client, other, coach, db):
+    # One of the three sessions on plan 1 is scheduled, so only two qualify.
+    invalid = (422,)
+    other.post("request_refund", id=1, quantity=1, expected=invalid)
+    for quantity in (0, 3):
+        client.post("request_refund", id=1, quantity=quantity, expected=invalid)
+    client.post("request_refund", id=1, quantity=2)
+    client.post("request_refund", id=1, quantity=1, expected=invalid)
+    log = Path(db.execute("PRAGMA database_list").fetchone()[2]).with_name("refund-mail.log")
+    mail = log.read_text(encoding="utf-8")
+    assert mail.count("jenny@simplybayan.com") == 1 and "purchase #1" in mail and "$170 USD" in mail
+    assert db.execute("SELECT email_queued FROM refund_requests WHERE plan_id=1").fetchone() == (1,)
+    other.post("withdraw_refund", id=1, expected=invalid)
+    assert "Refund requested · 2 sessions" in section(client.visit(), "Purchase history")
+    assert "First Tester" in section(coach.visit(), "Refund requests")
+    client.balance(3, 1, 2)
+    client.post("withdraw_refund", id=1)
+    assert "Refund requested" not in section(client.visit(), "Purchase history")
+    assert "Refund requests" not in coach.visit()
+    client.balance(3, 1, 2)
+
+    # The window starts at payment, even when the plan record was created today.
+    db.execute("UPDATE simulated_payments SET paid_at = ? WHERE plan_id = 1", (int(time.time()) - 31 * 86400,))
+    db.commit()
+    client.post("request_refund", id=1, quantity=1, expected=invalid)
+    client.balance(3, 1, 2)
+    assert log.read_text(encoding="utf-8") == mail
+    print("Passed refund requests, ownership, quantity, withdrawal and expiry checks.")
+
+
+def check_public_checkout(url, coach):
+    call = "/checkout.php?flow=call"
+    buy = "/checkout.php?flow=buy"
+
+    def submit(path, expected=(200,), origin=url, browser=None, **values):
+        # Each iframe step must work without any cookies from previous requests.
+        browser = browser or Browser(url)
+        browser.opener.addheaders = [("Origin", origin)]
+        return browser.visit(path, urlencode(values).encode(), expected)
+
+    times = Browser(url).visit(call)
+    assert 'class="calendar"' in times and 'name="password"' not in times
+    slot = re.search(r'type="radio" name="id" value="(\d+)"', times)[1]
+    guest = dict(id=slot, name="Guest Tester", email="guest@example.test")
+    submit(call, expected=(403,), origin="https://other.example", **guest)
+    assert 'data-checkout-screen="booked"' in submit(call, **guest)
+    submit(call, expected=(422,), **guest)
+    assert f'name="id" value="{slot}"' not in Browser(url).visit(call)
+    calls = section(coach.visit(), "Upcoming discovery calls")
+    assert guest["email"] in calls
+    coach.post("cancel_discovery", id=re.search(r'name="id" value="(\d+)"', calls)[1])
+    assert f'name="id" value="{slot}"' in Browser(url).visit(call)
+
+    user = dict(email="modal@example.test", password=secrets.token_urlsafe(24))
+    choices = Browser(url).visit(buy)
+    for count, price in [(1, 95), (3, 255), (6, 480)]:
+        assert f'name="plan" value="{count}"' in choices
+        assert f"${price} USD" in Browser(url).visit(f"{buy}&plan={count}")
+    for action, count, price, total in [("register", 3, 255, 3), ("login", 1, 95, 4)]:
+        path = f"{buy}&plan={count}&view={action}"
+        assert ('name="age"' in Browser(url).visit(path)) == (action == "register")
+        signup = dict(name="Modal Tester", age=32) if action == "register" else {}
+        review = submit(path, action=action, **user, **signup)
+        assert 'data-checkout-screen="review"' in review and f"${price} USD" in review
+        payment = dict(action="simulate_payment", key=re.search(r'name="key" value="([^"]+)"', review)[1])
+        submit(buy, expected=(403,), origin="https://other.example", **payment)
+        paid = submit(buy, plan=6, amount=1, **payment)
+        assert 'data-checkout-screen="paid"' in paid and f"${price} USD" in paid
+        submit(buy, expected=(422,), **payment)
+        handoff = dict(action="dashboard", key=re.search(r'name="key" value="([^"]+)"', paid)[1])
+        client = Browser(url)
+        dashboard = submit(buy, browser=client, **handoff)
+        assert f"${price} USD" in section(dashboard, "Purchase history")
+        client.balance(total, 0, total)
+        submit(buy, expected=(422,), **handoff)
+    print("Passed guest calls, account checkout without cookies, payment replay checks and dashboard handoff.")
+
+
 def check(url, code, db):
     first, second, coach = Browser(url), Browser(url), Browser(url)
     password = secrets.token_urlsafe(24)
@@ -190,6 +268,7 @@ def check(url, code, db):
     second.post("cancel", id=1, expected=forbidden)
     coach.post("complete", id=1, expected=invalid)
     first.balance(3, 1, 2)
+    check_refunds(first, second, coach, db)
     first.post("cancel", id=1)
     first.balance(3, 0, 3)
     cancelled = first.visit()
@@ -240,6 +319,7 @@ def check(url, code, db):
     first.post("cancel_checkout", id=5)
     first.balance(3, 0, 3)
     check_future_month(coach, first)
+    check_public_checkout(url, coach)
     coach.post("logout")
     coach.post("activate", code=code, password=password, expected=forbidden)
     empty = Browser(url)

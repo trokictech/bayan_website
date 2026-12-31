@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const PREVIEW_HOST = 'worthy-royalblue-yak-24.hostingersite.com';
+const REFUND_DAYS = 30;
 
 function ledgerInit(PDO $db): void
 {
@@ -20,6 +21,12 @@ function ledgerInit(PDO $db): void
             plan_id INTEGER PRIMARY KEY REFERENCES plans(id),
             amount_usd INTEGER NOT NULL,
             paid_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS refund_requests (
+            plan_id INTEGER PRIMARY KEY REFERENCES plans(id),
+            quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 6),
+            requested_at INTEGER NOT NULL,
+            email_queued INTEGER NOT NULL DEFAULT 0
         );
         CREATE TABLE IF NOT EXISTS slots (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +47,16 @@ function ledgerInit(PDO $db): void
         );
         CREATE UNIQUE INDEX IF NOT EXISTS taken_slot ON bookings(slot_id) WHERE status != 'cancelled';
         CREATE INDEX IF NOT EXISTS client_bookings ON bookings(client_id, plan_id);
+        CREATE TABLE IF NOT EXISTS discovery_calls (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slot_id INTEGER NOT NULL UNIQUE REFERENCES slots(id),
+            name TEXT NOT NULL,
+            email TEXT NOT NULL COLLATE NOCASE
+        );
+        CREATE VIEW IF NOT EXISTS unbooked_slots AS
+            SELECT id, starts FROM slots
+            WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')
+              AND NOT EXISTS (SELECT 1 FROM discovery_calls WHERE slot_id = slots.id);
         SQL);
 }
 
@@ -84,12 +101,17 @@ function startCheckout(PDO $db, int $client, int $count): void
     });
 }
 
-function finishPreviewCheckout(PDO $db, int $client, int $id, bool $paid): void
+function requirePreviewHost(): void
 {
     if (!in_array(PHP_SAPI, ['cli', 'cli-server'], true)
         && ($_SERVER['SERVER_NAME'] ?? '') !== PREVIEW_HOST) {
-        throw new DomainException('Simulated checkout is available on the preview only.');
+        throw new DomainException('This action is available on the preview only.');
     }
+}
+
+function finishPreviewCheckout(PDO $db, int $client, int $id, bool $paid): void
+{
+    requirePreviewHost();
     /* A payment and its credits share one transaction, even on a double submit. */
     ledgerWrite($db, function () use ($db, $client, $id, $paid) {
         $count = ledgerQuery($db, "UPDATE plans SET status = ?
@@ -162,8 +184,7 @@ function addSlot(PDO $db, int $starts): void
 
 function removeSlot(PDO $db, int $slot): void
 {
-    $removed = ledgerQuery($db, "DELETE FROM slots WHERE id = ? AND starts > ?
-        AND NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')",
+    $removed = ledgerQuery($db, 'DELETE FROM slots WHERE id IN (SELECT id FROM unbooked_slots WHERE id = ? AND starts > ?)',
         [$slot, time()]);
     if (!$removed->rowCount()) {
         throw new DomainException('Only unbooked future times can be removed.');
@@ -173,22 +194,94 @@ function removeSlot(PDO $db, int $slot): void
 function openSlots(PDO $db): array
 {
     return ledgerQuery($db, "SELECT id, starts, starts IN (SELECT starts FROM preview_slots) AS sample
-        FROM slots WHERE starts > ?
-        AND NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')
+        FROM unbooked_slots WHERE starts > ?
         ORDER BY starts", [time()])->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function plansFor(PDO $db, int $client): array
 {
-    return ledgerQuery($db, "SELECT p.*, payment.amount_usd, payment.paid_at,
+    return ledgerQuery($db, "SELECT p.*, payment.amount_usd, payment.paid_at, refund.quantity AS requested, refund.email_queued,
         CASE WHEN p.status = 'approved' THEN p.count - COUNT(b.id) ELSE 0 END AS available,
         COUNT(CASE WHEN b.status = 'scheduled' THEN 1 END) AS scheduled,
         COUNT(CASE WHEN b.status = 'completed' THEN 1 END) AS completed,
         COUNT(CASE WHEN b.status = 'forfeited' THEN 1 END) AS forfeited
         FROM plans p LEFT JOIN simulated_payments payment ON payment.plan_id = p.id
+        LEFT JOIN refund_requests refund ON refund.plan_id = p.id
         LEFT JOIN bookings b
           ON b.client_id = p.client_id AND b.plan_id = p.id AND b.status != 'cancelled'
         WHERE p.client_id = ? GROUP BY p.id ORDER BY p.id DESC", [$client])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function refundEligible(array $plan): bool
+{
+    return $plan['status'] === 'approved' && $plan['available'] > 0 &&
+        ($plan['paid_at'] ?? $plan['created_at']) + REFUND_DAYS * 86400 >= time();
+}
+
+/* A request is for review only. Recheck the available credits inside the booking lock. */
+function requestRefund(PDO $db, int $client, int $id, int $quantity): void
+{
+    requirePreviewHost();
+    $now = time();
+    ledgerWrite($db, function () use ($db, $client, $id, $quantity, $now, &$purchase) {
+        foreach (plansFor($db, $client) as $plan) {
+            if ((int)$plan['id'] !== $id) continue;
+            if ($plan['requested']) {
+                throw new DomainException('A refund request is already pending for this purchase.');
+            }
+            if (!refundEligible($plan) || $quantity < 1 || $quantity > $plan['available']) break;
+            /* Withdrawing a request must not bypass the email rate limit. */
+            ledgerQuery($db, 'DELETE FROM attempts WHERE expires <= ?', [$now]);
+            foreach (['client:' . $client, 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'cli')] as $source) {
+                $sent = ledgerQuery($db, 'INSERT INTO attempts VALUES (?, 1, ?)
+                    ON CONFLICT(bucket) DO UPDATE SET failures=failures+1 RETURNING failures',
+                    [hash('sha256', 'refund:' . $source), $now + 3600])->fetchColumn();
+                if ($sent > 5) {
+                    throw new DomainException('Please wait before submitting another request or email Jenny.');
+                }
+            }
+            $purchase = $plan;
+            ledgerQuery($db, 'INSERT INTO refund_requests (plan_id, quantity, requested_at) VALUES (?, ?, ?)',
+                [$id, $quantity, $now]);
+            return;
+        }
+        throw new DomainException('Check the purchase date and available sessions before requesting a refund.');
+    });
+    /* Notify only after commit. A mail failure must never lose the request. */
+    if (notifyRefund($purchase, $quantity)) {
+        ledgerQuery($db, 'UPDATE refund_requests SET email_queued=1 WHERE plan_id=? AND requested_at=?', [$id, $now]);
+    }
+}
+
+function notifyRefund(array $plan, int $quantity): bool
+{
+    $id = $plan['id'];
+    $client = $plan['client_id'];
+    $amount = $quantity * ($plan['amount_usd'] ?? PLANS[$plan['count']][1]) / $plan['count'];
+    $subject = "[Simply Bayan preview] Refund request for purchase #$id";
+    $body = "Hi Jenny,\n\nThis is a preview request. No money has moved.\n\n"
+        . "Client #$client requested a refund for " . $quantity . " of " . $plan['count'] . " sessions.\n"
+        . PLANS[$plan['count']][0] . " (purchase #$id, " . date('M j, Y', $plan['paid_at'] ?? $plan['created_at']) . ")\n"
+        . "Requested refund of $" . $amount . " USD\n\n"
+        . "Sign in to review the current request and balance.\nhttps://" . PREVIEW_HOST . "/?client=$client\n";
+    if (in_array(PHP_SAPI, ['cli', 'cli-server'], true)) {
+        return file_put_contents(dirname(__DIR__) . '/private/refund-mail.log',
+            COACH . "\n$subject\n$body\n", FILE_APPEND | LOCK_EX) !== false;
+    }
+    return function_exists('mail') && mail(COACH, $subject, $body, [
+        'From' => 'Simply Bayan preview <no-reply@' . PREVIEW_HOST . '>',
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+}
+
+function withdrawRefund(PDO $db, int $client, int $id): void
+{
+    requirePreviewHost();
+    $removed = ledgerQuery($db, 'DELETE FROM refund_requests WHERE plan_id = ?
+        AND EXISTS (SELECT 1 FROM plans WHERE id=refund_requests.plan_id AND client_id=?)', [$id, $client]);
+    if (!$removed->rowCount()) {
+        throw new DomainException('There is no pending request for this purchase.');
+    }
 }
 
 function balance(PDO $db, int $client): array
@@ -211,15 +304,64 @@ function bookingsFor(PDO $db, int $client): array
         WHERE client_id = ? ORDER BY starts, id', [$client])->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/* Check availability inside the same write transaction that reserves the slot. */
+function slotStart(PDO $db, int $slot): int
+{
+    $starts = ledgerQuery($db, 'SELECT starts FROM unbooked_slots WHERE id = ? AND starts > ?',
+        [$slot, time()])->fetchColumn();
+    if (!$starts) {
+        throw new DomainException('That time is no longer available. Please choose another.');
+    }
+    return (int)$starts;
+}
+
+function bookDiscovery(PDO $db, int $slot, string $name, string $email): int
+{
+    requirePreviewHost();
+    $name = trim($name);
+    $email = strtolower(trim($email));
+    if ($name === '' || strlen($name) > 120 || preg_match('/[\x00-\x1f]/', $name)) {
+        throw new DomainException('Please enter your name.');
+    }
+    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new DomainException('Please enter a valid email address.');
+    }
+    /* Limit guest requests separately from account sign-ins. */
+    $db->exec('DELETE FROM attempts WHERE expires <= ' . time());
+    $source = hash('sha256', 'discovery:' . ($_SERVER['REMOTE_ADDR'] ?? 'cli'));
+    $requests = ledgerQuery($db, 'INSERT INTO attempts (bucket, failures, expires) VALUES (?, 1, ?)
+        ON CONFLICT(bucket) DO UPDATE SET failures = failures + 1 RETURNING failures',
+        [$source, time() + 900])->fetchColumn();
+    if ($requests > 10) {
+        throw new DomainException('Please wait 15 minutes before trying again.');
+    }
+    ledgerWrite($db, function () use ($db, $slot, $name, $email, &$starts) {
+        $starts = slotStart($db, $slot);
+        $existing = ledgerQuery($db, 'SELECT 1 FROM discovery_calls d JOIN slots s ON d.slot_id = s.id
+            WHERE d.email = ? AND s.starts > ?', [$email, time()])->fetchColumn();
+        if ($existing) {
+            throw new DomainException('Only one upcoming discovery call is available per email address.');
+        }
+        /* A 30-minute call reserves the entire preview slot, without touching client credits. */
+        ledgerQuery($db, 'INSERT INTO discovery_calls (slot_id, name, email) VALUES (?, ?, ?)', [$slot, $name, $email]);
+    });
+    return $starts;
+}
+
+function cancelDiscovery(PDO $db, int $id): void
+{
+    requirePreviewHost();
+    $deleted = ledgerQuery($db, 'DELETE FROM discovery_calls WHERE id = ? AND slot_id IN
+        (SELECT id FROM slots WHERE starts > ?)', [$id, time()]);
+    if (!$deleted->rowCount()) {
+        throw new DomainException('This discovery call is no longer scheduled.');
+    }
+}
+
 function bookSlot(PDO $db, int $client, int $slot): void
 {
     ledgerWrite($db, function () use ($db, $client, $slot) {
-        $starts = ledgerQuery($db, "SELECT starts FROM slots WHERE id = ? AND starts > ?
-            AND NOT EXISTS (SELECT 1 FROM bookings WHERE slot_id = slots.id AND status != 'cancelled')",
-            [$slot, time()])->fetchColumn();
-        if (!$starts) {
-            throw new DomainException('That time is no longer available. Please choose another.');
-        }
+        $starts = slotStart($db, $slot);
         foreach (array_reverse(plansFor($db, $client)) as $plan) {
             if ($plan['available'] > 0) {
                 ledgerQuery($db, "INSERT INTO bookings (client_id, plan_id, slot_id, starts, status)

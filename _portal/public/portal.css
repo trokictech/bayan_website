@@ -94,6 +94,22 @@ input:not([type=radio]) {
 .history summary { padding-block: 14px; }
 .history summary h2 { font: 650 .95rem/1.5 var(--sans); letter-spacing: normal; margin: 0; }
 .history .row:last-child { border: none; }
+.refund { border: none; }
+.refund summary { width: fit-content; gap: 8px; padding: 8px 0 0; }
+.refund .stack { gap: 8px; margin-top: 12px; }
+.refund select {
+  display: block;
+  margin-top: 4px;
+  padding: 9px 12px;
+  width: 100%;
+  background: white;
+  font: 500 16px/1.5 var(--sans);
+  color: var(--ink);
+  border: 1px solid #9bafbd;
+  border-radius: 6px;
+}
+.refund .button { justify-self: start; }
+.refund-status { color: var(--teal); font-weight: 650; }
 /* Both views use six rows. The calendar takes five and the selected day's times take one. */
 .times { --schedule-row: 73px; }
 .times [hidden] { display: none; }

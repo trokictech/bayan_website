@@ -29,9 +29,13 @@ rooted:
     - A change at home or at work can bring an old pattern into focus. Six conversations give us room to explore what’s behind it and practice setting boundaries in everyday life.
     - We’ll return to your needs, boundaries, and sense of purpose as you try new choices. Over time, you can learn to trust your own voice and feel more rooted in yourself.
 
-# Package choices use this preview portal with ?plan=<count>.
+# Both checkout forms and the client area use the same preview portal.
 remaining:
   url: https://worthy-royalblue-yak-24.hostingersite.com/
 
 discovery:
-  checkout: https://checkout.hostinger.com/l/free-discovery-call-simply-bayan
+  url: /#discovery-call
+  checkout: checkout.php?flow=call
+
+purchase:
+  checkout: checkout.php?flow=buy

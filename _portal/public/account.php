@@ -85,7 +85,7 @@ function passwordHash(string $password): string
     return password_hash($password, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT);
 }
 
-function account(PDO $db, string $action): void
+function authenticateAccount(PDO $db, string $action): array
 {
     $coach = $action === 'activate';
     $email = $coach ? COACH : strtolower(trim(field('email')));
@@ -152,6 +152,12 @@ function account(PDO $db, string $action): void
         $user = ['id' => (int)$db->lastInsertId(), 'version' => 1, 'role' => $coach ? 'coach' : 'client'];
     }
     $db->prepare('DELETE FROM attempts WHERE bucket=?')->execute([$key]);
+    return [$user, $action === 'login' ? '' : $recovery];
+}
+
+function account(PDO $db, string $action): void
+{
+    [$user, $recovery] = authenticateAccount($db, $action);
     newSession($user);
     if ($action !== 'login') {
         $_SESSION['recovery'] = $recovery;

@@ -30,8 +30,8 @@ group: details
     </section>
     <section id="request-refund">
       <h2><span>03</span>Requesting a refund</h2>
-      <p>To request a refund for unused package sessions, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> with your order details within {{ site.data.policy.refund_days }} days of purchase. Cancelling an appointment does not automatically issue a refund.</p>
-      <a class="text-link" href="mailto:{{ site.email }}">Email Jenny about a refund <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      {% include refund-instructions.html %}
+      <a class="text-link" href="{{ site.data.offers.remaining.url }}">Open the client portal <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </section>
     <p>Have a question about your booking? <a href="mailto:{{ site.email }}">Email Jenny</a>.</p>
   </div>

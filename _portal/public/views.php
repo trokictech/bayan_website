@@ -73,19 +73,7 @@ function signIn(string $view, int $plan): void
           <?php endif ?>
           <?php formStart($view, 'stack'); ?>
             <?php if ($selected): ?><input type="hidden" name="plan" value="<?= $plan ?>"><?php endif ?>
-            <?php if ($view === 'register'): ?>
-              <label>First name<input name="name" autocomplete="given-name" required maxlength="40" value="<?= h(field('name')) ?>"></label>
-              <label>Age in years <span class="note">· Adults only</span><input name="age" type="number" min="18" max="120" inputmode="numeric" required value="<?= h(field('age')) ?>"></label>
-            <?php endif ?>
-            <?php if ($view !== 'activate'): ?>
-              <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required value="<?= h(field('email')) ?>"></label>
-            <?php endif ?>
-            <?php if ($view === 'activate' || $view === 'recover'): ?>
-              <label><?= $view === 'activate' ? 'Setup' : 'Recovery' ?> code<input name="code" type="password" required autocomplete="off"></label>
-            <?php endif ?>
-            <label><?= $view === 'login' ? 'Password' : 'New password <span class="note">· At least 12 characters</span>' ?>
-              <input type="password" name="password" required minlength="12" maxlength="72" autocomplete="<?= $view === 'login' ? 'current-password' : 'new-password' ?>">
-            </label>
+            <?php accountFields($view); ?>
             <button class="button"><?= $button ?></button>
           </form>
           <?php if ($view === 'login'): ?>
@@ -98,6 +86,25 @@ function signIn(string $view, int $plan): void
         </div>
       </section>
     </div>
+    <?php
+}
+
+function accountFields(string $view): void
+{
+    ?>
+    <?php if ($view === 'register'): ?>
+      <label>First name<input name="name" autocomplete="given-name" required maxlength="40" value="<?= h(field('name')) ?>"></label>
+      <label>Age in years <span class="note">· Adults only</span><input name="age" type="number" min="18" max="120" inputmode="numeric" required value="<?= h(field('age')) ?>"></label>
+    <?php endif ?>
+    <?php if ($view !== 'activate'): ?>
+      <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required value="<?= h(field('email')) ?>"></label>
+    <?php endif ?>
+    <?php if ($view === 'activate' || $view === 'recover'): ?>
+      <label><?= $view === 'activate' ? 'Setup' : 'Recovery' ?> code<input name="code" type="password" required autocomplete="off"></label>
+    <?php endif ?>
+    <label><?= $view === 'login' ? 'Password' : 'New password <span class="note">· At least 12 characters</span>' ?>
+      <input type="password" name="password" required minlength="12" maxlength="72" autocomplete="<?= $view === 'login' ? 'current-password' : 'new-password' ?>">
+    </label>
     <?php
 }
 
@@ -130,7 +137,7 @@ function showCheckout(array $plan): void
     <?php
 }
 
-function showPackages(array $plans): void
+function showPackages(array $plans, bool $coach = false): void
 {
     $plans = array_filter($plans, fn($row) => $row['status'] === 'approved');
     ?>
@@ -143,6 +150,32 @@ function showPackages(array $plans): void
           <p class="note">#<?= $row['id'] ?> · <?= date('M j, Y', $row['paid_at'] ?? $row['created_at']) ?> · $<?= $row['amount_usd'] ?? PLANS[$row['count']][1] ?> USD<?= $row['paid_at'] ? ' · Simulated payment' : '' ?></p>
           <p><?= $row['completed'] ?> completed · <?= $row['scheduled'] ?> scheduled
             <?= $row['forfeited'] ? ' · ' . $row['forfeited'] . ' forfeited' : '' ?> · <strong><?= $row['available'] ?> available</strong></p>
+          <?php if ($row['requested']): ?>
+            <p class="refund-status" role="status">Refund requested · <?= $row['requested'] ?> <?= $row['requested'] === 1 ? 'session' : 'sessions' ?> · Pending review</p>
+            <?php if (!$coach && !$row['email_queued']): ?>
+              <p class="note">Your request is on Jenny’s dashboard, but the email couldn’t be sent. <a href="mailto:<?= COACH ?>?subject=Refund%20request%20%23<?= $row['id'] ?>">Email Jenny</a></p>
+            <?php endif ?>
+            <?php if (!$coach) actionButton('withdraw_refund', 'Withdraw request', $row['id']); ?>
+          <?php elseif (!$coach && refundEligible($row)): ?>
+            <details class="refund">
+              <summary>Request refund</summary>
+              <?php formStart('request_refund', 'stack'); ?>
+                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                <label>Unused sessions
+                  <select name="quantity" required>
+                    <?php $rate = ($row['amount_usd'] ?? PLANS[$row['count']][1]) / $row['count'];
+                    for ($n = $row['available']; $n > 0; $n--): ?>
+                      <option value="<?= $n ?>"><?= $n ?> <?= $n === 1 ? 'session' : 'sessions' ?> · $<?= $rate * $n ?> USD</option>
+                    <?php endfor ?>
+                  </select>
+                </label>
+                <p class="note">Request a refund within <?= REFUND_DAYS ?> days of purchase. Submitting this preview request emails Jenny and saves it on her dashboard. No money, bookings or credits will change. <a href="<?= HOME ?>/terms/#refunds">Refund terms</a></p>
+                <button class="button">Submit request</button>
+              </form>
+            </details>
+          <?php elseif (!$coach && $row['scheduled'] && !$row['available']): ?>
+            <p class="note">This purchase has no available sessions. <a href="<?= HOME ?>/terms/#refunds">Refund terms</a></p>
+          <?php endif ?>
         </div>
       </div>
     <?php endforeach;
@@ -227,10 +260,6 @@ function showCalendar(array $days): void
 
 function showTimes(array $slots, int $available): void
 {
-    $days = [];
-    foreach ($slots as $slot) {
-        $days[date('Y-m-d', $slot['starts'])][] = $slot;
-    }
     ?>
     <h2 id="schedule">Schedule a session</h2>
     <?php if (!$available): ?>
@@ -241,26 +270,37 @@ function showTimes(array $slots, int $available): void
     <?php else: ?>
       <p class="note">60 minutes · Pacific time<?= array_sum(array_column($slots, 'sample')) ? ' · Sample times for testing' : '' ?></p>
       <?php formStart('book', 'times'); ?>
-        <?php showCalendar($days); ?>
-        <fieldset aria-labelledby="schedule" <?= $available ? '' : 'disabled' ?>>
-          <?php foreach ($days as $date => $times): ?>
-            <div class="day" data-date="<?= $date ?>">
-              <strong><?= date('D, M j', $times[0]['starts']) ?></strong>
-              <div>
-                <?php foreach ($times as $slot): ?>
-                  <label>
-                    <input type="radio" name="id" value="<?= $slot['id'] ?>" required
-                      aria-label="<?= date('l, F j, Y, g:i a T', $slot['starts']) ?>">
-                    <span><?= date('g:i a', $slot['starts']) ?></span>
-                  </label>
-                <?php endforeach ?>
-              </div>
-            </div>
-          <?php endforeach ?>
-        </fieldset>
+        <?php timeFields($slots, $available); ?>
         <?php if ($available): ?><button class="button">Schedule session</button><?php endif ?>
       </form>
     <?php endif;
+}
+
+function timeFields(array $slots, int $available): void
+{
+    $days = [];
+    foreach ($slots as $slot) {
+        $days[date('Y-m-d', $slot['starts'])][] = $slot;
+    }
+    showCalendar($days);
+    ?>
+    <fieldset aria-labelledby="schedule" <?= $available ? '' : 'disabled' ?>>
+      <?php foreach ($days as $date => $times): ?>
+        <div class="day" data-date="<?= $date ?>">
+          <strong><?= date('D, M j', $times[0]['starts']) ?></strong>
+          <div>
+            <?php foreach ($times as $slot): ?>
+              <label>
+                <input type="radio" name="id" value="<?= $slot['id'] ?>" required
+                  aria-label="<?= date('l, F j, Y, g:i a T', $slot['starts']) ?>">
+                <span><?= date('g:i a', $slot['starts']) ?></span>
+              </label>
+            <?php endforeach ?>
+          </div>
+        </div>
+      <?php endforeach ?>
+    </fieldset>
+    <?php
 }
 
 function showBookings(array $bookings, int $client = 0): void
@@ -332,11 +372,7 @@ function purchaseDialog(array $plans, int $choice, bool $open, string $error): v
           <h2 id="purchase-title" tabindex="-1">Add <em>sessions.</em></h2>
           <p class="note">Each session lasts 60 minutes. No payment will be taken.</p>
           <?php formStart('checkout', 'choices'); ?>
-            <?php foreach (PLANS as $count => [$name, $price]): ?>
-              <label><input type="radio" name="plan" value="<?= $count ?>" <?= $choice === $count ? 'checked' : '' ?> required>
-                <span><strong><?= h($name) ?></strong><br><?= $count ?> <?= $count === 1 ? 'session' : 'sessions' ?> · $<?= $price ?> USD</span>
-              </label>
-            <?php endforeach ?>
+            <?php planChoices($choice); ?>
             <button class="button">Review package</button>
           </form>
         </section>
@@ -344,6 +380,15 @@ function purchaseDialog(array $plans, int $choice, bool $open, string $error): v
     </dialog>
     <script src="/portal.js?v=<?= filemtime(__DIR__ . '/portal.js') ?>" defer></script>
     <?php
+}
+
+function planChoices(int $choice): void
+{
+    foreach (PLANS as $count => [$name, $price]): ?>
+      <label><input type="radio" name="plan" value="<?= $count ?>" <?= $choice === $count ? 'checked' : '' ?> required>
+        <span><strong><?= h($name) ?></strong><br><?= $count ?> <?= $count === 1 ? 'session' : 'sessions' ?> · $<?= $price ?> USD</span>
+      </label>
+    <?php endforeach;
 }
 
 function clientView(PDO $db, array $user, int $choice, bool $open, string $error): void
@@ -401,15 +446,19 @@ function coachView(PDO $db, int $client): void
           </div>
         </div>
         <div class="wrap dashboard split">
-          <section><?php showPackages(plansFor($db, $client)); ?></section>
+          <section><?php showPackages(plansFor($db, $client), true); ?></section>
           <section><?php showBookings(bookingsFor($db, $client), $client); ?></section>
         </div>
         <?php
         return;
     }
     $clients = $db->query("SELECT id, name, email FROM users WHERE role='client' ORDER BY name")->fetchAll();
+    $refunds = $db->query('SELECT r.*, u.id AS client, u.name, p.count FROM refund_requests r
+        JOIN plans p ON p.id = r.plan_id JOIN users u ON u.id = p.client_id ORDER BY r.requested_at')->fetchAll();
     $schedule = $db->query("SELECT b.starts, u.id, u.name FROM bookings b JOIN users u ON b.client_id=u.id
         WHERE b.status='scheduled' ORDER BY b.starts")->fetchAll();
+    $calls = ledgerQuery($db, 'SELECT d.id, d.name, d.email, s.starts FROM discovery_calls d
+        JOIN slots s ON d.slot_id = s.id WHERE s.starts > ? ORDER BY s.starts', [time()])->fetchAll();
     ?>
     <div class="wash">
       <div class="wrap intro">
@@ -421,6 +470,15 @@ function coachView(PDO $db, int $client): void
     </div>
     <div class="wrap dashboard split">
       <section>
+        <?php if ($refunds): ?>
+          <h2>Refund requests</h2>
+          <?php foreach ($refunds as $row): ?>
+            <div class="row"><div>
+              <a href="/?client=<?= $row['client'] ?>"><strong><?= h($row['name']) ?></strong> · Purchase #<?= $row['plan_id'] ?></a>
+              <p class="note"><?= h(PLANS[$row['count']][0]) ?> · <?= $row['quantity'] ?> of <?= $row['count'] ?> requested · <?= date('M j, Y', $row['requested_at']) ?></p>
+            </div></div>
+          <?php endforeach ?>
+        <?php endif ?>
         <h2>Clients</h2>
         <?php if (!$clients): ?><p>No registrations yet.</p><?php endif ?>
         <?php foreach ($clients as $row): ?>
@@ -435,6 +493,17 @@ function coachView(PDO $db, int $client): void
         <?php foreach ($schedule as $row): ?>
           <div class="row"><a href="/?client=<?= $row['id'] ?>"><?= h($row['name']) ?> · <?= date('M j, Y · g:i a T', $row['starts']) ?></a>
             <?= $row['starts'] <= time() ? 'Record attendance' : '' ?></div>
+        <?php endforeach ?>
+        <h2>Upcoming discovery calls</h2>
+        <?php if (!$calls): ?><p>No discovery calls scheduled yet.</p><?php endif ?>
+        <?php foreach ($calls as $row): ?>
+          <div class="row">
+            <div>
+              <strong><?= date('D, M j, Y · g:i a T', $row['starts']) ?> · 30 minutes</strong>
+              <p class="note"><?= h($row['name']) ?> · <?= h($row['email']) ?></p>
+            </div>
+            <?php actionButton('cancel_discovery', 'Cancel call', $row['id']); ?>
+          </div>
         <?php endforeach ?>
       </section>
       <section><?php showCoachTimes(openSlots($db)); ?></section>

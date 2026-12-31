@@ -43,20 +43,58 @@ function plainClick(event) {
     !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 }
 
-/* Hostinger blocks framing checkout. Keep the original page and its scroll position. */
-for (const link of document.querySelectorAll('a[data-checkout]')) {
-  link.addEventListener('click', event => {
-    if (!plainClick(event)) return;
-    const width = Math.min(1200, screen.availWidth);
-    const height = Math.min(940, screen.availHeight);
-    const left = Math.round(window.screenX + (window.outerWidth - width) / 2);
-    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-    const checkout = window.open('', '_blank', `popup,width=${width},height=${height},left=${left},top=${top},resizable,scrollbars`);
-    if (!checkout) return;
-    checkout.opener = null;
-    checkout.location.replace(link.href);
-    event.preventDefault();
+const checkout = document.querySelector('#checkout-dialog');
+if (checkout?.showModal) {
+  const frame = checkout.querySelector('iframe');
+  const status = checkout.querySelector('[role="status"]');
+  const portal = document.querySelector('.returning-client').origin;
+  let timer;
+
+  function openCheckout(link) {
+    const call = new URL(link.href).searchParams.get('flow') === 'call';
+    frame.title = call ? 'Book a free discovery call' : 'Purchase sessions';
+    checkout.setAttribute('aria-label', frame.title);
+    status.textContent = call ? 'Loading available times…' : 'Loading sessions…';
+    status.hidden = false;
+    checkout.showModal();
+    frame.src = link.href;
+    timer = setTimeout(() => {
+      status.textContent = 'We couldn’t load the form. Close this window and try again.';
+    }, 20000);
+  }
+
+  for (const link of document.querySelectorAll('a[data-checkout]')) {
+    link.addEventListener('click', event => {
+      if (!plainClick(event)) return;
+      event.preventDefault();
+      openCheckout(link);
+    });
+  }
+  window.addEventListener('message', event => {
+    if (!checkout.open || event.origin !== portal || event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (data?.type === 'bayan:close') checkout.close();
+    if (data?.type === 'bayan:resize' && Number.isFinite(data.height) && data.height > 0) {
+      clearTimeout(timer);
+      status.hidden = true;
+      checkout.style.height = Math.ceil(data.height) + 'px';
+    }
   });
+  checkout.querySelector('button').addEventListener('click', () => checkout.close());
+  checkout.addEventListener('close', () => {
+    clearTimeout(timer);
+    frame.removeAttribute('src');
+    checkout.style.removeProperty('height');
+  });
+
+  /* Old discovery links land on the homepage with this fragment. */
+  if (location.hash === '#discovery-call') {
+    const call = document.querySelector('#discovery-call [data-checkout]');
+    if (call) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      openCheckout(call);
+    }
+  }
 }
 
 const guideDialog = document.querySelector('#guide-dialog');

@@ -10,11 +10,12 @@ group: home
     <h1 id="title">Come back<br><em>to yourself.</em></h1>
     <p class="lead">Running on empty while living up to what the world expects of you? I’m Jenny. I help you uncover what you really want and find your way back to you.</p>
     <p class="welcome">I offer coaching for women who want to explore personal growth and mindset shifts through an <a href="/coaching-for-women/#faith">Islamic lens</a>.</p>
-    <div class="actions">
-      {% include discovery-button.html %}
+    <div class="actions" id="discovery-call">
+      {% include discovery-button.html short=true %}
+      {% include purchase-button.html %}
+      <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>30 minutes <i></i> Zoom</p>
       <a class="text-link" href="{{ site.data.navigation.links.pricing.url }}">See pricing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
-    <p class="call-details"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>30 minutes <i></i> Zoom <i></i> No obligation</p>
   </div>
   {% include photo.html key="sunset" class="portrait" priority=true %}
 </section>
@@ -112,7 +113,7 @@ group: home
     <details>
       <summary>What happens on the free discovery call?</summary>
       <p>We spend 30 minutes on Zoom talking about what brought you here. You can ask questions and decide whether you’d like to work together. There’s no payment or commitment.</p>
-      <p>Select “See available times” to check dates before entering your details. Can’t find a time? <a href="{% include redirect-url.html target='request-time' %}">Send me your availability and time zone.</a> I’ll reply within two business days. A request doesn’t reserve a time.</p>
+      <p>You can try the calendar here using sample times in Pacific time. To arrange a real call, <a href="{% include redirect-url.html target='request-time' %}">send me your availability and time zone.</a> I’ll reply within two business days. A request doesn’t reserve a time.</p>
     </details>
     {% include faq-contact.html %}
   </div>

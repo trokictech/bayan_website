@@ -21,7 +21,8 @@ digest = hashlib.sha256(setup.read_text(encoding="utf-8").splitlines()[-1].encod
 output = site / "_site" / "portal"
 output.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(output / "portal.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-    for filename in [".htaccess", "account.php", "index.php", "ledger.php", "views.php", "portal.css", "portal.js"]:
+    for filename in [".htaccess", "account.php", "index.php", "ledger.php", "views.php", "portal.css", "portal.js",
+                     "checkout.php", "checkout.css", "checkout.js"]:
         archive.write(project / "public" / filename, filename)
     archive.writestr("bootstrap.php", f"<?php return '{digest}';\n")
     for filename in [

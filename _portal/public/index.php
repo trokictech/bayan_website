@@ -62,6 +62,9 @@ function handlePost(PDO $db, ?array $user): never
             case 'remove_slot':
                 removeSlot($db, $id);
                 redirectTo('/', 'Time removed.');
+            case 'cancel_discovery':
+                cancelDiscovery($db, $id);
+                redirectTo('/', 'Discovery call cancelled. The time is available again.');
             case 'complete':
             case 'forfeit':
             case 'cancel':
@@ -73,6 +76,12 @@ function handlePost(PDO $db, ?array $user): never
     } else {
         $client = $user['id'];
         switch ($action) {
+            case 'request_refund':
+                requestRefund($db, $client, $id, (int)filter_var(field('quantity'), FILTER_VALIDATE_INT));
+                redirectTo('/#purchases', 'Refund requested in the preview. Your balance and bookings are unchanged.');
+            case 'withdraw_refund':
+                withdrawRefund($db, $client, $id);
+                redirectTo('/#purchases', 'Refund request withdrawn.');
             case 'checkout':
                 startCheckout($db, $client, (int)field('plan'));
                 redirectTo('/?view=add');

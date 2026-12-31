@@ -21,11 +21,11 @@ Edit Jenny’s approach and the meaning of Bayan in the homepage `index.html`. H
 
 For a new article, copy an existing article under `resources/`, set its `topic` and choose a unique `order`. Set `related_article` to the folder name of a relevant article. Use a plain `<h2>` for each section after the introduction. The contents links and Resources library update automatically. Keep existing section order stable where other pages link to numbered sections.
 
-Free calls use the live Hostinger appointment link configured in `_data/offers.yml`. Keep the discovery call visible on the Payment links channel. Keep `/booking/` as a redirect for old bookmarks only.
+Free calls and package purchases open in a shared dialog. The preview portal serves `checkout.php?flow=call` and `checkout.php?flow=buy`. Older discovery bookmarks open the dialog on Home. Calls use the same sample calendar as coaching sessions. Each 30-minute call holds one slot without requiring an account or using credits. The coach can cancel it from the dashboard.
 
-Returning clients, `/client/` and old prepaid bookmarks go to the separate Hostinger preview configured as `remaining.url` in `_data/offers.yml`. At `/coaching-for-women/#pricing`, `_includes/offers.html` adds `?plan=1`, `?plan=3` or `?plan=6` to this URL. Clients sign in or register, giving their age once at registration. They review their selection and choose “Simulate payment” to credit their account immediately. The portal saves accounts and session balances separately from the live store and does not take payments. Deploy `_portal/` separately from Jekyll. Keep client data and credentials out of Git and the static site.
+Returning clients, `/client/` and old prepaid bookmarks go to the separate Hostinger preview configured as `remaining.url` in `_data/offers.yml`. The pricing buttons pass the session count to the purchase dialog. Clients sign in or register, giving their age once. They review their selection and choose “Simulate payment” to credit their account immediately. The checkout uses short-lived, single-use form keys across the two domains. Only “View my sessions” opens the signed-in dashboard. Deploy `_portal/` separately from Jekyll. Keep client data and credentials out of Git and the static site.
 
-Hostinger checkout rejects frames. Shared checkout links request a separate window with a native link fallback. The guide form supports a dialog and loads only on request. In Reach, “Simply Bayan - Free guide” redirects to `https://bayan.trokic.tech/assets/free-guide.pdf`. Its “Hostinger AI Builder free guide form” tag feeds the existing “Free Guide Sign Up” segment. When changing domains, review the form redirect, PDF links on page 8, checkout terms URL and preview privacy notices.
+The guide form supports a dialog and loads only on request. In Reach, “Simply Bayan - Free guide” redirects to `https://bayan.trokic.tech/assets/free-guide.pdf`. Its “Hostinger AI Builder free guide form” tag feeds the existing “Free Guide Sign Up” segment. When changing domains, review the form redirect, PDF links on page 8, the checkout frame origin in PHP and JS, and the preview privacy notices.
 
 Retired URLs use `_layouts/redirect.html` with a `destination` or an `offer` key and optional `fragments` for old bookmarks. Fragment targets can be local URLs, offer keys or `request-time` to email Jenny about availability. Link directly to current pages internally. Update `REDIRECTS` in `scripts/check_site.py` when changing destinations.
 
@@ -39,7 +39,7 @@ python scripts/check_site.py _site
 python -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. The guide form and discovery checkout are live. Avoid submitting them while testing.
+Open [the generated preview](http://127.0.0.1:4000/). The check compares all routes, headers, footers, release versions, metadata, IDs, local URLs and assets. Test mobile navigation and any changed interaction before pushing. Guide signup is live. Submitting a refund request on the hosted preview emails Jenny. Use the isolated tests to exercise notifications.
 
 ## Client portal preview
 
@@ -56,3 +56,5 @@ Deploy the contents of `_site/portal/portal.zip` directly at the temporary site'
 Test with fictional adults only. **Next available** shows the first six open dates. **Calendar** shows all months with availability. The temporary Hostinger preview adds sample weekday times in Pacific time from two days ahead through day 90. Jenny can remove samples or add her own times. The window extends daily unless coach-created slots exist. Keep this test database separate from any live calendar.
 
 Use **Add more sessions** to simulate another purchase in a dialog on the dashboard. Clients can schedule immediately after a simulated purchase without entering card details or waiting for approval. Each scheduled hour reserves one credit from the oldest available package. Cancelling at least 12 hours ahead releases the credit. After the start time Jenny records completion or forfeiture. The preview does not verify email ownership, sync orders, send reminders or reserve Zoom meetings. Keep live purchases separate until these integrations are ready.
+
+Purchase history accepts requests for available sessions within 30 days. Keep REFUND_DAYS in ledger.php aligned with _data/policy.yml. Each request appears on the coach dashboard and triggers a preview email to the coach. Clients can withdraw requests. No money or credits change. The local PHP test server captures mail in private/refund-mail.log.

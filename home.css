@@ -15,7 +15,14 @@
 .welcome { margin-top: 18px; max-width: 31em; line-height: 1.6; text-wrap: pretty; }
 .welcome a { color: var(--blue); font-weight: 650; text-decoration-thickness: 1px; }
 .welcome a:hover { color: var(--plum); }
-.intro .actions { margin-top: 30px; }
+.intro .actions {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  justify-items: center;
+  gap: 4px 16px;
+  margin-top: 30px;
+}
+.intro .call-details { margin: 0; }
 .section-nav { display: none; }
 
 /* The Simply Bayan approach */
@@ -72,13 +79,15 @@
 .faq h2 { margin-bottom: 18px; }
 
 @media (max-width: 1160px) {
-  .intro .actions { gap: 19px; }
   .intro .button { padding: 17px 22px; gap: 14px; }
 }
 @media (max-width: 1000px) {
-  .intro .button { padding: 16px 18px; }
-  .intro .actions { gap: 14px; }
+  .intro .button { padding: 16px 14px; }
+  .intro .actions { column-gap: 12px; }
   .hero { grid-template-columns: 52% 42%; }
+}
+@media (min-width: 801px) and (max-width: 900px) {
+  .intro .button .icon { display: none; }
 }
 @media (max-width: 800px) {
   html { scroll-padding-top: 58px; }
@@ -130,7 +139,7 @@
   .principles > div:first-of-type { padding-top: 0; }
   .hero { grid-template-columns: 1fr; gap: var(--section-gap); padding: 34px 0 var(--section-space); }
   .hero h1 { font-size: calc(clamp(38px, 11.4vw, 60px) * var(--type-scale)); }
-  .intro .actions { gap: 24px; margin-top: 24px; }
+  .intro .actions { margin-top: 24px; }
   .intro .button { padding: 17px 22px; }
   .about .copy { grid-row: 1; }
   .faq h2 { margin-bottom: 8px; }
@@ -139,19 +148,18 @@
 @media (max-width: 560px) {
   .hero { padding-top: 30px; }
   .welcome { margin-top: 16px; }
-  .intro .actions { justify-content: space-between; gap: 8px; }
+  .intro .actions { grid-template-columns: 1fr 1fr; column-gap: 8px; }
   .intro .button, .intro .text-link { font-size: calc(clamp(12px, 3.45vw, 14px) * var(--type-scale)); }
-  .intro .button { gap: 10px; padding-inline: 16px; }
+  .intro .button { width: 100%; gap: 8px; padding-inline: 8px; }
+  .intro .call-details { gap: 5px; font-size: 12px; }
   .intro .text-link { gap: 4px; }
 }
 @media (max-width: 370px) {
   .intro .eyebrow { font-size: calc(10px * var(--type-scale)); letter-spacing: .08em; }
-  .intro .button { padding-inline: 14px; gap: 8px; }
   .intro .text-link .icon { width: 15px; }
 }
-@media (max-width: 359px) {
+@media (max-width: 440px) {
   .intro .button .icon { display: none; }
-  .intro .button { padding-inline: 13px; }
 }
 @media (max-width: 800px) and (scripting: none) {
   .section-nav { position: relative; }

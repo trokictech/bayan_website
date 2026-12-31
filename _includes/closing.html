@@ -2,5 +2,8 @@
   <span class="bayan-mark" aria-hidden="true"></span>
   <h2 id="close-title">{{ include.heading }}</h2>
   <p>{{ include.text }}</p>
-  {% include discovery-button.html %}
+  <div class="actions">
+    {% include discovery-button.html %}
+    {% include purchase-button.html %}
+  </div>
 </section>
